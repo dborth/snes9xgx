@@ -550,9 +550,7 @@ SmbConnectResult WutSmbDriver::connect(const SmbShareInfo & info)
 		if(smb2_stat(ctx, shareFolder.c_str(), &folderStat) < 0 || folderStat.smb2_type != SMB2_TYPE_DIRECTORY)
 		{
 			snprintf(g_lastError, sizeof(g_lastError), "Folder '%s' not found in the share", shareFolder.c_str());
-			smb2_disconnect_share(ctx);
-			smb2_destroy_context(ctx);
-			ctx = nullptr;
+			disconnect(); // the usual way out: it bounds the blocking tree-disconnect with a timeout
 			return SmbConnectResult::ConnectFailed;
 		}
 	}
