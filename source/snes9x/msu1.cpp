@@ -10,6 +10,7 @@
 #include "msu1.h"
 #include "msu1audio.h"
 #include "msu1prefetch.h"
+#include "msu1stream.h"
 #include "apu/blargg_endian.h"
 #include <fstream>
 #include <sys/stat.h>
@@ -83,7 +84,15 @@ STREAM S9xMSU1OpenFile(const char *msu_ext, bool skip_unpacked)
 
 	if (!skip_unpacked)
 	{
+#ifdef SNES9XGX
+		// Aligned block-cache stream: bypasses zlib's 256 KiB refill-per-seek and its misaligned buffer (msu1stream.h).
+		bool exists;
+		file = S9xMSU1OpenPlainStream(filename, exists);
+		if (!file && exists)
+			file = OPEN_STREAM(filename, "rb");		// gzip-compressed (or no cache buffer available): old path
+#else
 		file = OPEN_STREAM(filename, "rb");
+#endif
 		if (file)
 			printf("Using msu file %s.\n", filename);
 	}
