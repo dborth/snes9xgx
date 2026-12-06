@@ -9,6 +9,13 @@
  * The list is kept in a text file, one path per line, called favorites.txt.
  * It lives in the preferences folder - the folder settings.xml is in.
  *
+ * The device part of a stored path is a fixed tag (sd, usb, usb2, usb3, smb, ...), NOT the
+ * platform's own prefix: the Wii U's SD card is "/vol/external01/" and its USB drives are
+ * "usb1:/" ..., while the Wii uses "sd:/" and "usb:/". An SD card that is used in both
+ * consoles must read the same file on both. Paths are converted when they are added to the
+ * list and when they are used (ResolveFavoritePath()). Lines written with a platform prefix
+ * by earlier versions are still accepted and converted when the file is read.
+ *
  * Two copies of the list are kept in memory:
  *  - favorites:      the full paths. Needed for the "Favorites" folder and for
  *                    writing the file back.
@@ -44,7 +51,6 @@
 #include "fileop.h"
 #include "preferences.h"
 #include "menu/menu.h"
-#include "widgets/GuiGameBrowser.h" // FILE_PAGESIZE
 #include "drivers/Platform.h"
 #include "drivers/FileSystemDriver.h"
 #include "drivers/Mutex.h"
@@ -61,6 +67,11 @@
 static std::vector<std::string> favorites;     // full paths, in the order they were added
 static std::vector<uint32_t> favoriteHashes;   // sorted hashes of the paths above
 static bool favoritesLoaded = false;           // false: list not read yet, or its file could not be reached
+static char lastFavoriteLoaded[MAXJOLIET + 1] = { 0 }; // stored path of the favorite launched last (this session)
+
+// IsFavoriteFile(): the folder that was converted last, and its stored form (under favoritesLock)
+static char hashDirSource[MAXPATHLEN + 1] = { 0 };
+static char hashDirStored[MAXPATHLEN + 1] = { 0 };
 static char favoritesPathLoaded[MAXPATHLEN] = { 0 };
 
 // snapshot of the list that SaveFavoritesTask() writes
@@ -143,6 +154,100 @@ static void BuildPendingSave()
 	favoritesDirty = true;
 }
 
+/****************************************************************************
+ * Device tags - how the device is written in favorites.txt
+ ***************************************************************************/
+struct FavDeviceTag
+{
+	int device;
+	const char * tag;
+};
+
+static const FavDeviceTag favDeviceTags[] =
+{
+	{ DEVICE_SD, "sd" },
+	{ DEVICE_USB, "usb" },
+	{ DEVICE_USB2, "usb2" },
+	{ DEVICE_USB3, "usb3" },
+	{ DEVICE_DVD, "dvd" },
+	{ DEVICE_SMB, "smb" },
+	{ DEVICE_SD_SLOTA, "carda" },
+	{ DEVICE_SD_SLOTB, "cardb" },
+	{ DEVICE_SD_PORT2, "port2" },
+	{ DEVICE_SD_GCLOADER, "gcloader" }
+};
+
+static const char * TagForDevice(int device)
+{
+	for(size_t i = 0; i < sizeof(favDeviceTags) / sizeof(favDeviceTags[0]); i++)
+	{
+		if(favDeviceTags[i].device == device)
+			return favDeviceTags[i].tag;
+	}
+	return NULL;
+}
+
+// Does path start with "<tag>:/"? Sets *device and *restOffset (where the part after "<tag>:/" begins).
+static bool ParseTag(const char * path, int * device, size_t * restOffset)
+{
+	for(size_t i = 0; i < sizeof(favDeviceTags) / sizeof(favDeviceTags[0]); i++)
+	{
+		size_t n = strlen(favDeviceTags[i].tag);
+		if(strncmp(path, favDeviceTags[i].tag, n) == 0 && path[n] == ':' && path[n + 1] == '/')
+		{
+			if(device != NULL)
+				*device = favDeviceTags[i].device;
+			if(restOffset != NULL)
+				*restOffset = n + 2;
+			return true;
+		}
+	}
+	return false;
+}
+
+// A real path on this platform ("/vol/external01/roms/" or "sd:/roms/") -> the stored form
+// ("sd:/roms/"). False if the path is not on a known device.
+static bool ToStoredPath(const char * path, char * out, size_t outSize)
+{
+	int device;
+
+	// (FindDevice() only reads the text)
+	if(!FindDevice(const_cast<char *>(path), &device))
+		return false;
+
+	const char * tag = TagForDevice(device);
+	const char * prefix = platform->getFileSystem()->getDevicePrefix(device);
+	if(tag == NULL || prefix == NULL || prefix[0] == 0)
+		return false;
+
+	// FindDevice() ignores the prefix's trailing '/': "sd:" alone is not a path in the device
+	size_t prefixLen = strlen(prefix);
+	if(strncmp(path, prefix, prefixLen) != 0)
+		return false;
+
+	return FormatString(out, outSize, "%s:/%s", tag, path + prefixLen);
+}
+
+bool ResolveFavoritePath(const char * stored, char * out, size_t outSize, int * device)
+{
+	int dev;
+	size_t rest;
+
+	if(!ParseTag(stored, &dev, &rest))
+		return false;
+
+	const char * prefix = platform->getFileSystem()->getDevicePrefix(dev);
+	if(prefix == NULL || prefix[0] == 0)
+		return false; // this device does not exist on this platform
+
+	if(!FormatString(out, outSize, "%s%s", prefix, stored + rest))
+		return false;
+
+	if(device != NULL)
+		*device = dev;
+	return true;
+}
+
 // "sd:/snes9xgx/roms/Game.smc" -> dir "sd:/snes9xgx/roms/", name "Game.smc"
 static bool SplitPath(const char * full, char * dir, size_t dirSize, char * name, size_t nameSize)
 {
@@ -198,9 +303,24 @@ bool IsFavoriteFile(const char * dir, const char * filename)
 	if(!favoritesLoaded) // (set once, after the lock exists)
 		return false;
 
-	uint32_t hash = HashPathPart(HashPathPart(FAV_HASH_START, dir), filename);
+	if(dir[0] == 0)
+		return false;
 
 	MutexLock lock(FavoritesLock());
+
+	// Every file of a folder asks with the same dir: convert it to its stored form once
+	if(strcmp(dir, hashDirSource) != 0)
+	{
+		hashDirSource[0] = 0;
+		if(!ToStoredPath(dir, hashDirStored, sizeof(hashDirStored)) ||
+		   !FormatString(hashDirSource, sizeof(hashDirSource), "%s", dir))
+		{
+			hashDirSource[0] = 0;
+			return false;
+		}
+	}
+
+	uint32_t hash = HashPathPart(HashPathPart(FAV_HASH_START, hashDirStored), filename);
 	return std::binary_search(favoriteHashes.begin(), favoriteHashes.end(), hash);
 }
 
@@ -214,9 +334,11 @@ bool IsFavoriteFile(const char * dir, const char * filename)
  * destroy anything.
  ***************************************************************************/
 
-// A line is usable when it is a ROM path on a known device ("sd:/dir/Game.smc") without
-// control characters (no NUL, tab, CR in the middle, ...) and without "." / ".." parts.
-static bool IsValidFavoriteLine(const char * line, size_t len)
+// A line is usable when it is a ROM path on a known device without control characters (no NUL,
+// tab, CR in the middle, ...) and without "." / ".." parts. The line is either in the stored form
+// ("sd:/dir/Game.smc") or - written by an earlier version - with this platform's device prefix
+// ("/vol/external01/dir/Game.smc"). stored (MAXJOLIET + 1 bytes) receives the stored form.
+static bool NormalizeFavoriteLine(const char * line, size_t len, char * stored)
 {
 	if(len == 0 || len > MAXJOLIET) // longer paths do not fit in a browser entry
 		return false;
@@ -232,16 +354,17 @@ static bool IsValidFavoriteLine(const char * line, size_t len)
 	memcpy(path, line, len);
 	path[len] = 0;
 
-	// "<known device>:/..." - FindDevice() alone only compares the start of the text
-	const char * colon = strchr(path, ':');
-	int device;
-	if(colon == NULL || colon[1] != '/' || !FindDevice(path, &device))
+	// A stored tag is accepted even if this platform does not have that device (eg. a card
+	// shared with a GameCube): the entry is kept, it just can't be launched here.
+	if(ParseTag(path, NULL, NULL))
+		memcpy(stored, path, len + 1);
+	else if(!ToStoredPath(path, stored, MAXJOLIET + 1))
 		return false;
 
-	if(strstr(path, "/../") != NULL || strstr(path, "/./") != NULL)
+	if(strstr(stored, "/../") != NULL || strstr(stored, "/./") != NULL)
 		return false;
 
-	const char * slash = strrchr(path, '/');
+	const char * slash = strrchr(stored, '/');
 	return slash[1] != 0 && HasRomExtension(slash + 1);
 }
 
@@ -258,10 +381,11 @@ static void AddFavoriteLine(std::vector<std::string> & list, char * line, size_t
 	while(start < len && line[start] == ' ')
 		start++;
 
-	if(list.size() >= MAX_FAVORITES || !IsValidFavoriteLine(line + start, len - start))
+	char stored[MAXJOLIET + 1];
+	if(list.size() >= MAX_FAVORITES || !NormalizeFavoriteLine(line + start, len - start, stored))
 		return;
 
-	std::string path(line + start, len - start);
+	std::string path(stored);
 	for(size_t i = 0; i < list.size(); i++)
 	{
 		if(strcasecmp(list[i].c_str(), path.c_str()) == 0)
@@ -513,6 +637,8 @@ static int ShowFavorites()
 
 static int LeaveFavorites()
 {
+	lastFavoriteLoaded[0] = 0;
+
 	HaltParseThread();
 	browser.dir[0] = 0;
 	ResetBrowser();
@@ -529,8 +655,11 @@ static int LeaveFavorites()
 static int OpenFavoriteSz()
 {
 	char full[MAXPATHLEN + 1];
-	if(!FormatString(full, sizeof(full), "%s", browserList[browser.selIndex].filename))
+	if(!ResolveFavoritePath(browserList[browser.selIndex].filename, full, sizeof(full), NULL))
+	{
+		ErrorPrompt("Device not found!");
 		return ShowFavorites();
+	}
 
 	RemapUsbPathIfNeeded(full, sizeof(full));
 
@@ -619,38 +748,57 @@ bool FavoritesChangeFolder(int * result)
 	return false;
 }
 
+// Puts the selection on the favorite launched last: exactly that one if it is known (this
+// session), else a favorite with the file name that settings.xml remembers.
+static void SelectLastFavorite()
+{
+	int found = -1;
+
+	for(int i = 1; i < browser.numEntries && found < 0 && lastFavoriteLoaded[0] != 0; i++)
+	{
+		if(strcmp(browserList[i].filename, lastFavoriteLoaded) == 0)
+			found = i;
+	}
+
+	for(int i = 1; i < browser.numEntries && found < 0 && EmuSettings.lastFileLoaded[0] != 0; i++)
+	{
+		const char * slash = strrchr(browserList[i].filename, '/');
+		if(slash != NULL && strcmp(slash + 1, EmuSettings.lastFileLoaded) == 0)
+			found = i;
+	}
+
+	SelectBrowserEntry(found);
+}
+
 // OpenGameList(): if the Favorites folder was open last time (see ShowFavorites), open it again
 bool OpenFavoritesIfRemembered(int * result)
 {
 	if(strcmp(EmuSettings.loadFolder, FAVORITES_DIR) != 0)
 		return false;
 
-	// Nothing to show: the device listing opens instead. If that is only because the list can't
-	// be reached right now (-1), the setting stays, so the next start can still open the favorites.
 	int count = CountFavorites();
-	if(count <= 0)
+
+	// Nothing to show: the device listing opens instead
+	if(count == 0)
 	{
-		if(count == 0)
-			EmuSettings.loadFolder[0] = 0;
+		EmuSettings.loadFolder[0] = 0;
 		return false;
 	}
 
-	*result = ShowFavorites();
-
-	// select the game played last, like the normal browser does
-	char dir[MAXPATHLEN + 1];
-	char name[MAXJOLIET + 1];
-	for(int i = 1; i < browser.numEntries; i++)
+	// The list can't be reached right now: show the device listing, but keep the setting so a
+	// later start can still open the favorites (the normal path would clear it)
+	if(count < 0)
 	{
-		if(SplitPath(browserList[i].filename, dir, sizeof(dir), name, sizeof(name)) &&
-		   strcmp(name, EmuSettings.lastFileLoaded) == 0)
-		{
-			browser.selIndex = i;
-			if(i >= FILE_PAGESIZE)
-				browser.pageIndex = std::max(0, std::min(i / FILE_PAGESIZE * FILE_PAGESIZE, browser.numEntries - FILE_PAGESIZE));
-			break;
-		}
+		HaltParseThread();
+		browser.dir[0] = 0;
+		ResetBrowser();
+		browser.numEntries = AddDeviceListing();
+		*result = browser.numEntries;
+		return true;
 	}
+
+	*result = ShowFavorites();
+	SelectLastFavorite();
 	return true;
 }
 
@@ -689,9 +837,16 @@ int BrowserLoadFavorite()
 
 	snprintf(full, sizeof(full), "%s", browserList[sel].filename);
 
-	// A USB drive can be in another slot than when the favorite was added (usb:/ -> usb2:/)
+	// stored path -> this platform's path
 	char moved[MAXJOLIET + 1];
-	memcpy(moved, full, sizeof(full));
+	if(!ResolveFavoritePath(full, moved, sizeof(moved), NULL))
+	{
+		snprintf(browser.dir, sizeof(browser.dir), "%s", FAVORITES_DIR);
+		ErrorPrompt("Device not found!");
+		return 0;
+	}
+
+	// A USB drive can be in another slot than when the favorite was added (usb:/ -> usb2:/)
 	RemapUsbPathIfNeeded(moved, sizeof(moved));
 
 	if(!SplitPath(moved, dir, sizeof(dir), name, sizeof(name)) || !FormatString(browser.dir, sizeof(browser.dir), "%s", dir))
@@ -711,7 +866,12 @@ int BrowserLoadFavorite()
 
 	// (On success the list is left as it is: loadFolder still says "favorites:/", so after the game
 	// the Favorites folder opens again.)
-	if(!loaded)
+	if(loaded)
+	{
+		// the favorite to select when the Favorites folder opens again after the game
+		snprintf(lastFavoriteLoaded, sizeof(lastFavoriteLoaded), "%s", full);
+	}
+	else
 	{
 		snprintf(browserList[sel].filename, sizeof(browserList[sel].filename), "%s", full);
 		snprintf(browser.dir, sizeof(browser.dir), "%s", FAVORITES_DIR);
@@ -765,9 +925,11 @@ int ToggleFavoriteOnSelection()
 	if(inSz || browser.dir[0] == 0 || isdir || !HasRomExtension(filename))
 		return FAVORITE_NOT_USABLE;
 
-	char full[MAXPATHLEN + 1];
-	if(strlen(browser.dir) + strlen(filename) > MAXJOLIET || !FormatString(full, sizeof(full), "%s%s", browser.dir, filename))
-		return FAVORITE_NOT_USABLE; // would not fit in a browser entry
+	char real[MAXPATHLEN + 1];
+	char full[MAXJOLIET + 1];
+	if(strlen(browser.dir) + strlen(filename) > MAXJOLIET || !FormatString(real, sizeof(real), "%s%s", browser.dir, filename) ||
+	   !ToStoredPath(real, full, sizeof(full)))
+		return FAVORITE_NOT_USABLE; // would not fit in a browser entry, or not on a known device
 
 	BROWSERENTRY * e = FindBrowserEntry(filename);
 

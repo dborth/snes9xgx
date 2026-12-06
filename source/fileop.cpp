@@ -628,6 +628,13 @@ void FindAndSelectLastLoadedFile ()
 		}
 	}
 
+	SelectBrowserEntry(indexFound);
+}
+
+// Moves the selection (and the page) to entry indexFound - nothing moves if it is not > 0 - and
+// marks the selecting as done
+void SelectBrowserEntry(int indexFound)
+{
 	// move to this file
 	if(indexFound > 0)
 	{

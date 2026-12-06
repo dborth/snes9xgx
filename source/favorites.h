@@ -30,6 +30,12 @@ enum
 
 bool InFavoritesView();
 
+// Favorites are stored with a device tag instead of the platform's own prefix ("sd:/" instead of
+// "/vol/external01/" on Wii U), so a card works in every console. Converts a stored path to this
+// platform's path, eg. "sd:/roms/Game.smc" -> "/vol/external01/roms/Game.smc". *device may be NULL.
+// False if the device does not exist on this platform.
+bool ResolveFavoritePath(const char * stored, char * out, size_t outSize, int * device);
+
 // OpenGameList(): reopen the Favorites folder if it was open last time. Returns true if it
 // did; *result is then OpenGameList()'s return value.
 bool OpenFavoritesIfRemembered(int * result);

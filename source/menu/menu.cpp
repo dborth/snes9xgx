@@ -981,16 +981,17 @@ static bool ResolvePreviewImagePath(void *, int index, char * outPath, size_t ou
 {
 	if(InFavoritesView())
 	{
-		// favorites live on different devices: each entry's filename is its full path
+		// favorites live on different devices: each entry's filename is its stored path
 		if(browser.numEntries <= 0 || index <= 0 || index >= browser.numEntries || browserList[index].isdir)
 			return false;
 
 		char full[MAXJOLIET + 1];
-		snprintf(full, sizeof(full), "%s", browserList[index].filename);
-
 		int device;
+		if(!ResolveFavoritePath(browserList[index].filename, full, sizeof(full), &device))
+			return false;
+
 		const char * slash = strrchr(full, '/');
-		if(slash == nullptr || !FindDevice(full, &device))
+		if(slash == nullptr)
 			return false;
 
 		char imageBase[MAXJOLIET + 1];

@@ -61,6 +61,7 @@ bool ConnectShare(bool silent);
 void CloseShare();
 void CreateAppPath(char * origpath);
 void FindAndSelectLastLoadedFile();
+void SelectBrowserEntry(int indexFound);
 int ParseDirectory(bool waitParse = false, bool filter = true, const char * namePrefix = nullptr);
 bool DirExists(const char * path);
 bool CreateDirectory(char * path);
