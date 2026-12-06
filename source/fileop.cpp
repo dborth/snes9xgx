@@ -599,12 +599,12 @@ void CreateAppPath(char * origpath)
 	free(path);
 }
 
-static char *GetExt(char *file)
+static const char *GetExt(const char *file)
 {
 	if(!file)
 		return nullptr;
 
-	char *ext = strrchr(file,'.');
+	const char *ext = strrchr(file,'.');
 	if(ext != nullptr)
 	{
 		ext++;
@@ -613,6 +613,29 @@ static char *GetExt(char *file)
 			return nullptr;
 	}
 	return ext;
+}
+
+/****************************************************************************
+ * The file types of this emulator - the one place that lists them
+ ***************************************************************************/
+
+// ext: a file extension without the dot ("smc"). ROM formats only, no archives.
+bool IsRomExtension(const char * ext)
+{
+	return strcasecmp(ext, "bs") == 0 || strcasecmp(ext, "smc") == 0 ||
+	       strcasecmp(ext, "fig") == 0 || strcasecmp(ext, "sfc") == 0 ||
+	       strcasecmp(ext, "swc") == 0;
+}
+
+// The files the game list shows: ROMs, and the archives that can hold one
+bool IsGameFileName(const char * filename)
+{
+	const char * ext = GetExt(filename);
+
+	if(ext == nullptr)
+		return false;
+
+	return IsRomExtension(ext) || strcasecmp(ext, "zip") == 0 || strcasecmp(ext, "7z") == 0;
 }
 
 void FindAndSelectLastLoadedFile () 
@@ -661,7 +684,6 @@ static bool ParseDirEntries(int batchSize)
 	if(!dir)
 		return false;
 
-	char *ext;
 	struct dirent *entry = nullptr;
 	int isdir;
 	bool listFull = false;
@@ -691,19 +713,8 @@ static bool ParseDirEntries(int batchSize)
 			isdir = 0;
 
 		// don't show the file if it's not a valid ROM
-		if(parseFilter && !isdir)
-		{
-			ext = GetExt(entry->d_name);
-			
-			if(ext == nullptr)
-				continue;
-
-			if(	strcasecmp(ext, "bs") != 0 && strcasecmp(ext, "smc") != 0 &&
-				strcasecmp(ext, "fig") != 0 && strcasecmp(ext, "sfc") != 0 &&
-				strcasecmp(ext, "swc") != 0 && strcasecmp(ext, "zip") != 0 &&
-				strcasecmp(ext, "7z") != 0)
-				continue;
-		}
+		if(parseFilter && !isdir && !IsGameFileName(entry->d_name))
+			continue;
 
 		if(!AddBrowserEntry())
 		{

@@ -1,11 +1,11 @@
 /****************************************************************************
- * Snes9x GX - Favorites
+ * Snes9x GX
+ *
+ * Daryl Borth 2026
  *
  * favorites.cpp
  *
- * Overview
- * --------
- * A favorite is a ROM's full path, e.g. "sd:/snes9xgx/roms/Contra III.smc".
+ * A favorite is a ROM's full path, e.g. "sd:/roms/Contra III.rom".
  * The list is kept in a text file, one path per line, called favorites.txt.
  * It lives in the preferences folder - the folder settings.xml is in.
  *
@@ -45,7 +45,6 @@
 #include <vector>
 #include <algorithm>
 
-#include "snes9xgx.h"
 #include "filebrowser.h"
 #include "favorites.h"
 #include "fileop.h"
@@ -103,7 +102,7 @@ static bool GetFavoritesPath(char * path, size_t pathSize)
 }
 
 // Case-folded FNV-1a (the same hash preferences.cpp uses for its change check). The folding
-// matches how FAT treats names, so "GAME.SMC" and "Game.smc" are one ROM. The hash is fed in
+// matches how FAT treats names, so "GAME.ROM" and "Game.rom" are one ROM. The hash is fed in
 // two parts so the browser can hash "<folder>/" and "<file name>" without joining them first.
 #define FAV_HASH_START  2166136261u
 
@@ -248,7 +247,7 @@ bool ResolveFavoritePath(const char * stored, char * out, size_t outSize, int * 
 	return true;
 }
 
-// "sd:/snes9xgx/roms/Game.smc" -> dir "sd:/snes9xgx/roms/", name "Game.smc"
+// "sd:/roms/Game.rom" -> dir "sd:/roms/", name "Game.rom"
 static bool SplitPath(const char * full, char * dir, size_t dirSize, char * name, size_t nameSize)
 {
 	const char * slash = strrchr(full, '/');
@@ -263,20 +262,6 @@ static bool SplitPath(const char * full, char * dir, size_t dirSize, char * name
 	dir[dirLen] = 0;
 	memcpy(name, slash + 1, strlen(slash + 1) + 1);
 	return true;
-}
-
-// The files the game list shows (see the filter in ParseDirEntries()). A folder is
-// never a favorite, and neither is anything inside a 7z - but the 7z itself is.
-static bool HasRomExtension(const char * filename)
-{
-	const char * p = strrchr(filename, '.');
-	if(p == NULL)
-		return false;
-
-	return strcasecmp(p, ".smc") == 0 || strcasecmp(p, ".sfc") == 0 ||
-	       strcasecmp(p, ".fig") == 0 || strcasecmp(p, ".swc") == 0 ||
-	       strcasecmp(p, ".bs")  == 0 || strcasecmp(p, ".zip") == 0 ||
-	       strcasecmp(p, ".7z")  == 0;
 }
 
 static bool IsSelectionValid()
@@ -336,8 +321,8 @@ bool IsFavoriteFile(const char * dir, const char * filename)
 
 // A line is usable when it is a ROM path on a known device without control characters (no NUL,
 // tab, CR in the middle, ...) and without "." / ".." parts. The line is either in the stored form
-// ("sd:/dir/Game.smc") or - written by an earlier version - with this platform's device prefix
-// ("/vol/external01/dir/Game.smc"). stored (MAXJOLIET + 1 bytes) receives the stored form.
+// ("sd:/dir/Game.rom") or - written by an earlier version - with this platform's device prefix
+// ("/vol/external01/dir/Game.rom"). stored (MAXJOLIET + 1 bytes) receives the stored form.
 static bool NormalizeFavoriteLine(const char * line, size_t len, char * stored)
 {
 	if(len == 0 || len > MAXJOLIET) // longer paths do not fit in a browser entry
@@ -365,7 +350,7 @@ static bool NormalizeFavoriteLine(const char * line, size_t len, char * stored)
 		return false;
 
 	const char * slash = strrchr(stored, '/');
-	return slash[1] != 0 && HasRomExtension(slash + 1);
+	return slash[1] != 0 && IsGameFileName(slash + 1);
 }
 
 // Adds one line from the file to list, unless it is unusable or already there
@@ -922,7 +907,7 @@ int ToggleFavoriteOnSelection()
 
 	// normal browser: only ROM files (and 7z files) - no folders, nothing inside a 7z, and not
 	// on the device listing
-	if(inSz || browser.dir[0] == 0 || isdir || !HasRomExtension(filename))
+	if(inSz || browser.dir[0] == 0 || isdir || !IsGameFileName(filename))
 		return FAVORITE_NOT_USABLE;
 
 	char real[MAXPATHLEN + 1];

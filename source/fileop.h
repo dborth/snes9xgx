@@ -60,6 +60,8 @@ bool ChangeInterface(char * filepath, bool silent);
 bool ConnectShare(bool silent);
 void CloseShare();
 void CreateAppPath(char * origpath);
+bool IsRomExtension(const char * ext);        // ext without the dot; ROM formats, no archives
+bool IsGameFileName(const char * filename);   // what the game list shows: ROMs, .zip and .7z
 void FindAndSelectLastLoadedFile();
 void SelectBrowserEntry(int indexFound);
 int ParseDirectory(bool waitParse = false, bool filter = true, const char * namePrefix = nullptr);

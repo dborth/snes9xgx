@@ -620,11 +620,7 @@ static bool IsValidROM()
 
 			if(p != nullptr)
 			{
-				if (strcasecmp(p, ".bs") == 0 ||
-					strcasecmp(p, ".fig") == 0 ||
-					strcasecmp(p, ".sfc") == 0 ||
-					strcasecmp(p, ".smc") == 0 ||
-					strcasecmp(p, ".swc") == 0)
+				if (IsRomExtension(p + 1))
 				{
 					if(zippedFilename) free(zippedFilename);
 					return true;

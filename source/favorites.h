@@ -1,9 +1,11 @@
 /****************************************************************************
- * Snes9x GX - Favorites
+ * Snes9x GX
+ *
+ * Daryl Borth 2026
  *
  * favorites.h
- *
- * Mark ROMs as favorites and browse them in a virtual "Favorites" folder
+ * 
+ * Favorites - mark ROMs as favorites and browse them in a virtual folder
  * that shows up next to SD / USB / ... on the device listing screen.
  * The list is stored in favorites.txt, next to settings.xml.
  ***************************************************************************/
@@ -32,7 +34,7 @@ bool InFavoritesView();
 
 // Favorites are stored with a device tag instead of the platform's own prefix ("sd:/" instead of
 // "/vol/external01/" on Wii U), so a card works in every console. Converts a stored path to this
-// platform's path, eg. "sd:/roms/Game.smc" -> "/vol/external01/roms/Game.smc". *device may be NULL.
+// platform's path, eg. "sd:/roms/Game.rom" -> "/vol/external01/roms/Game.rom". *device may be NULL.
 // False if the device does not exist on this platform.
 bool ResolveFavoritePath(const char * stored, char * out, size_t outSize, int * device);
 
@@ -40,7 +42,7 @@ bool ResolveFavoritePath(const char * stored, char * out, size_t outSize, int * 
 // did; *result is then OpenGameList()'s return value.
 bool OpenFavoritesIfRemembered(int * result);
 
-// ParseDirEntries(): is dir + filename ("sd:/roms/" + "Game.smc") in the list? Thread-safe.
+// ParseDirEntries(): is dir + filename ("sd:/roms/" + "Game.rom") in the list? Thread-safe.
 // The folder reader stores the answer in BROWSERENTRY.favorite, once per file.
 bool IsFavoriteFile(const char * dir, const char * filename);
 
