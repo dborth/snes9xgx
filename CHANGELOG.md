@@ -3,6 +3,7 @@
 All notable changes to Snes9x GX are recorded here, newest first. For the current features and setup instructions, see [README.md](README.md).
 
 ## Unreleased
+* **Favorites.** Press + (Start on GameCube) on a game to mark it with a star. All favorites are collected in a **Favorites** folder at the bottom of the device list (thanks TeleTubby666!)
 * Fixed ZIP file loading failures (from archives created from some tools), and ZIP load errors are now reported consistently
 * Exiting no longer hangs if a background thread is stuck
 

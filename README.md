@@ -26,6 +26,7 @@ Snes9x GX is homebrew — it isn't signed by Nintendo, so your console needs to 
   - [Artwork](#artwork)
   - [Network](#network)
 - [File Browser](#file-browser)
+  - [Favorites](#favorites)
 - [Gameplay](#gameplay)
 - [Saves](#saves)
 - [Cheats](#cheats)
@@ -71,7 +72,7 @@ Every push builds automatically. Grab the latest continuous-integration build:
 - SNES Superscope, Mouse, and Justifier support, remappable per input device
 - **USB mouse** support on **Wii and Wii U** — it moves the pointer in the menus and aims the Super Scope, Justifier and SNES Mouse (left click is A, right click is B, middle click is X; the Super Scope's middle click pauses)
 - **USB pen tablet** support on **Wii** (Wacom, XP-Pen, Huion and other tablets that describe their pen to the system) — the pen points like the mouse: the tip is A, the lower side switch B, the upper one X
-- **Favorites** — press **+** (**Start** on GameCube) on a game to mark it with a star. All favorites are collected in a **Favorites** folder on the device list, across SD, USB and SMB. The list is kept in `favorites.txt` next to `settings.xml`
+- **Favorites** — press **+** (**Start** on GameCube) on a game to mark it with a star. All favorites are collected in a **Favorites** folder on the device list, across SD, USB and SMB, and the game list reopens there after a game or a restart. See [Favorites](#favorites)
 - Cheat code support (`.cht` files)
 - Cover art / screenshot / artwork preview support
 - Satellaview (BS-X) support
@@ -332,6 +333,14 @@ Network Shares (SMB) uses `libsmb2` on all three platforms, with the SMB dialect
 ## File Browser
 
 The File Browser loads automatically on startup and lists the contents of your `snes9xgx/roms` folder (or wherever you've pointed Load Folder — see [Storage](#storage)). Click a game — uncompressed, or zipped in a `.zip`/`.7z` archive — to load it, or click **Up One Level** to navigate.
+
+### Favorites
+
+Press **+** (**Start** on GameCube) on a game in the list to add it to your favorites, and again to remove it. A favorite has a star at the right end of its row. Folders and files inside a 7z archive can't be favorites; the 7z itself can.
+
+The **Favorites** entry at the bottom of the device list opens a folder with all your favorites, from every device, sorted by name. Games load from it like from any other folder, and **+** removes an entry. After a game or a restart, the game list opens in Favorites again if that is where you left it.
+
+The list is kept in `favorites.txt` next to `settings.xml`, one path per line, up to 300 favorites.
 
 ## Gameplay
 
