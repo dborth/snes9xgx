@@ -729,6 +729,40 @@ static bool FavSortLess(const FavSortItem & a, const FavSortItem & b)
 	return strcasecmp(a.display.c_str(), b.display.c_str()) < 0;
 }
 
+const char * DeviceChipLabel(int device)
+{
+	switch(device)
+	{
+		case DEVICE_SD:
+		case DEVICE_SD_SLOTA:
+		case DEVICE_SD_SLOTB:
+		case DEVICE_SD_PORT2:
+		case DEVICE_SD_GCLOADER:
+			return "SD";
+		case DEVICE_USB:
+		case DEVICE_USB2:
+		case DEVICE_USB3:
+			return "USB";
+		case DEVICE_SMB:
+			return "SMB";
+		case DEVICE_DVD:
+			return "DVD";
+		default:
+			return NULL;
+	}
+}
+
+const char * StoredPathDeviceLabel(const char * stored)
+{
+	int device;
+	size_t rest;
+
+	if(!ParseTag(stored, &device, &rest))
+		return NULL;
+
+	return DeviceChipLabel(device);
+}
+
 int FavoritesCount()
 {
 	EnsureLoaded();

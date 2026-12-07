@@ -23,6 +23,19 @@
 #define MENU_BTN_LARGE_H	92
 #define MENU_BAR_TOP_H		96
 #define MENU_BAR_BOTTOM_H	112
+
+// The game list page uses shorter bars than the other pages (so the list, its hint row and the
+// controls all fit with room between them), and a smaller button. Every control stays inside
+// the area TVs that crop the picture still show: MENU_PAGE_MARGIN at the sides, at least
+// MENU_LIST_SAFE_BOTTOM above the bottom edge and MENU_LIST_SAFE_TOP below the top edge.
+#define MENU_LIST_BAR_TOP_H		84
+#define MENU_LIST_BAR_BOTTOM_H	88
+#define MENU_LIST_SAFE_TOP		24
+#define MENU_LIST_SAFE_BOTTOM	32
+#define MENU_BTN_COMPACT_W		190
+#define MENU_BTN_COMPACT_H		40
+#define MENU_BTN_COMPACT_RADIUS	20.0f
+#define MENU_BTN_COMPACT_LABEL_INSET	18
 // space kept clear at each side of the screen, for TVs that crop the picture
 #define MENU_PAGE_MARGIN	44
 // shapes that touch the screen edge are drawn this much larger than the screen,
@@ -94,6 +107,23 @@
 #define MENU_PREVIEW_W		248
 #define MENU_PREVIEW_H		MENU_LIST_H
 
+// the game list page, with its shorter bars (the list card, the detail card beside it, and the
+// hint row under the list; the mode tabs sit in the header)
+#define MENU_GAMELIST_X			20
+#define MENU_GAMELIST_Y			94
+#define MENU_GAMELIST_W			330
+#define MENU_GAMELIST_H			252		// context strip + 8 rows, with 5 pixels above and below them
+#define MENU_GAMELIST_STRIP_H	26
+#define MENU_GAMELIST_DETAIL_X	364
+#define MENU_GAMELIST_DETAIL_W	256
+#define MENU_GAMELIST_ART_H		140		// the cover's box, at the top of the detail card
+#define MENU_GAMELIST_ART_W		220
+#define MENU_GAMELIST_HINT_Y	(MENU_GAMELIST_Y + MENU_GAMELIST_H + 6)
+#define MENU_GAMELIST_HINT_H	28
+#define MENU_GAMELIST_TABS_X	MENU_PAGE_MARGIN
+#define MENU_GAMELIST_TABS_Y	27
+#define MENU_GAMELIST_LOGO_Y	20
+
 // option browser
 #define MENU_OPTIONS_W		552
 #define MENU_OPTIONS_H		MENU_LIST_H
@@ -132,37 +162,37 @@ static inline GuiPaint MenuButtonPressedPaint()
 //!Resting, highlighted and pressed looks shared by the long and large buttons.
 //!Highlight: warmer face, accent outline and a pale glow that reads on the chrome
 //!as well as on the page.
-static inline GuiShapeStyle MenuButtonStyle()
+static inline GuiShapeStyle MenuButtonStyle(bool compact = false)
 {
 	const MenuPalette& p = MenuPaletteCurrent();
 
 	GuiPaint rest = GuiPaint()
 		.gradient(p.surfaceRaised, MenuMix(p.surface, p.outline, 0.45f))
 		.stroke(2.0f, p.chromeDark)
-		.shadow(8.0f, MenuRGBA(0, 0, 0, 100), 0.0f, 2.0f);
+		.shadow(compact ? 4.0f : 8.0f, MenuRGBA(0, 0, 0, compact ? 80 : 100), 0.0f, compact ? 1.0f : 2.0f);
 
 	return GuiShapeStyle(rest).onFocus(MenuButtonLitPaint()).onPress(MenuButtonPressedPaint());
 }
 
 //!The header bar: light at the top darkening downward, a fine light edge and a soft
 //!shadow onto the page below.
-static inline GuiPaint MenuBarTopPaint()
+static inline GuiPaint MenuBarTopPaint(bool compact = false)
 {
 	const MenuPalette& p = MenuPaletteCurrent();
 	return GuiPaint()
 		.gradient(p.chromeLight, p.chromeDark)
 		.stroke(1.5f, p.chromeEdge)
-		.shadow(18.0f, MenuRGBA(0, 0, 0, 150), 0.0f, 4.0f);
+		.shadow(compact ? 8.0f : 18.0f, MenuRGBA(0, 0, 0, compact ? 90 : 150), 0.0f, compact ? 2.0f : 4.0f);
 }
 
 //!The footer bar: same chrome, shadow cast upward.
-static inline GuiPaint MenuBarBottomPaint()
+static inline GuiPaint MenuBarBottomPaint(bool compact = false)
 {
 	const MenuPalette& p = MenuPaletteCurrent();
 	return GuiPaint()
 		.gradient(MenuMix(p.chromeLight, p.chromeDark, 0.15f), MenuMix(p.chromeDark, p.chromeLight, 0.05f))
 		.stroke(1.5f, p.chromeEdge)
-		.shadow(18.0f, MenuRGBA(0, 0, 0, 150), 0.0f, -4.0f);
+		.shadow(compact ? 8.0f : 18.0f, MenuRGBA(0, 0, 0, compact ? 90 : 150), 0.0f, compact ? -2.0f : -4.0f);
 }
 
 //!The page behind everything: a quiet vertical gradient. (It replaces the striped
@@ -382,6 +412,55 @@ static inline GuiShapeStyle MenuStepperStyle()
 //!Arrow colors for a button in the bar look: dark on the white resting face, white on the dark highlighted one
 static inline PixelColor MenuBarArrowRest() { return MenuRGBA(56, 56, 56); }
 static inline PixelColor MenuBarArrowLit() { return MenuRGBA(255, 255, 255); }
+
+//!The recessed track behind the game list's mode tabs: dark glass on the header chrome
+static inline GuiPaint MenuTrackPaint()
+{
+	return GuiPaint().color(MenuRGBA(0, 0, 0, 70)).stroke(1.0f, MenuRGBA(255, 255, 255, 30));
+}
+
+//!The tab that is open: a white pill, like the buttons, with a hint of a shadow
+static inline GuiPaint MenuTabActivePaint()
+{
+	const MenuPalette& p = MenuPaletteCurrent();
+	return GuiPaint()
+		.gradient(p.surfaceRaised, MenuMix(p.surface, p.outline, 0.3f))
+		.shadow(3.0f, MenuRGBA(0, 0, 0, 80), 0.0f, 1.0f);
+}
+
+//!A tab the pointer is on
+static inline GuiPaint MenuTabHoverPaint() { return GuiPaint().color(MenuRGBA(255, 255, 255, 52)); }
+
+//!A tab at rest: nothing but its label on the track
+static inline GuiPaint MenuTabRestPaint() { return GuiPaint().color(MenuRGBA(255, 255, 255, 0)); }
+
+//!The pill under the game list that shows what the buttons do: chrome-colored, so the light button
+//!glyphs on it read the way they do on the bars
+static inline GuiPaint MenuHintPillPaint()
+{
+	const MenuPalette& p = MenuPaletteCurrent();
+	return GuiPaint()
+		.gradient(p.chromeLight, p.chromeDark)
+		.stroke(1.0f, p.chromeEdge)
+		.shadow(3.0f, MenuRGBA(0, 0, 0, 70), 0.0f, 1.0f);
+}
+
+//!The card beside the game list: a quiet translucent panel for the cover and what is known about the game
+static inline GuiPaint MenuDetailCardPaint()
+{
+	const MenuPalette& p = MenuPaletteCurrent();
+	return GuiPaint()
+		.color(MenuRGBA(255, 255, 255, 140))
+		.stroke(1.0f, p.outline)
+		.shadow(3.0f, MenuRGBA(0, 0, 0, 50), 0.0f, 1.0f);
+}
+
+//!The small pill that says which device a game is on (SD, USB, ...) at the end of a list row
+static inline GuiPaint MenuRowChipPaint()
+{
+	const MenuPalette& p = MenuPaletteCurrent();
+	return GuiPaint().color(MenuMix(p.surface, p.outline, 0.35f)).stroke(1.0f, p.outline);
+}
 
 //!Text on the chrome bars (the page title and the hint line)
 static inline PixelColor MenuChromeText() { return MenuRGBA(255, 255, 255); }

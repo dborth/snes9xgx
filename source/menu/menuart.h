@@ -24,13 +24,14 @@
 class MenuButtonShape : public GuiShape
 {
 	public:
-		enum Kind { LONG, LARGE, NORMAL, SHORT, SMALL };
+		//!COMPACT is the smaller button of the game list page, with its lighter shadow
+		enum Kind { LONG, LARGE, NORMAL, SHORT, SMALL, COMPACT };
 
 		MenuButtonShape(Kind kind) :
 			GuiShape(widthOf(kind), heightOf(kind)), kind(kind)
 		{
 			setCorners(GuiCorners(radiusOf(kind)));
-			setStyle(MenuButtonStyle());
+			setStyle(MenuButtonStyle(kind == COMPACT));
 		}
 
 		//!A button with this shape stretches to fit its label (see GuiButton::setAutoFit())
@@ -42,6 +43,7 @@ class MenuButtonShape : public GuiShape
 				case LARGE: return MENU_BTN_LARGE_LABEL_INSET;
 				case SHORT: return MENU_BTN_SHORT_LABEL_INSET;
 				case SMALL: return MENU_BTN_SMALL_LABEL_INSET;
+				case COMPACT: return MENU_BTN_COMPACT_LABEL_INSET;
 				default: return MENU_BTN_NORMAL_LABEL_INSET;
 			}
 		}
@@ -58,6 +60,7 @@ class MenuButtonShape : public GuiShape
 				case LARGE: return MENU_BTN_LARGE_W;
 				case SHORT: return MENU_BTN_SHORT_W;
 				case SMALL: return MENU_BTN_SMALL_W;
+				case COMPACT: return MENU_BTN_COMPACT_W;
 				default: return MENU_BTN_NORMAL_W;
 			}
 		}
@@ -69,6 +72,7 @@ class MenuButtonShape : public GuiShape
 				case LARGE: return MENU_BTN_LARGE_H;
 				case SHORT: return MENU_BTN_SHORT_H;
 				case SMALL: return MENU_BTN_SMALL_H;
+				case COMPACT: return MENU_BTN_COMPACT_H;
 				default: return MENU_BTN_NORMAL_H;
 			}
 		}
@@ -80,6 +84,7 @@ class MenuButtonShape : public GuiShape
 				case LARGE: return MENU_BTN_LARGE_RADIUS;
 				case SHORT: return MENU_BTN_SHORT_RADIUS;
 				case SMALL: return MENU_BTN_SMALL_RADIUS;
+				case COMPACT: return MENU_BTN_COMPACT_RADIUS;
 				default: return MENU_BTN_NORMAL_RADIUS;
 			}
 		}
@@ -233,7 +238,8 @@ class MenuBarShape : public GuiShape
 
 		MenuBarShape(Edge edge) :
 			GuiShape(platform->getVideo()->getScreenWidth() + 2 * MENU_BAR_BLEED,
-					(edge == TOP ? MENU_BAR_TOP_H : MENU_BAR_BOTTOM_H) + MENU_BAR_BLEED)
+					(edge == TOP ? MENU_BAR_TOP_H : MENU_BAR_BOTTOM_H) + MENU_BAR_BLEED),
+			edge(edge)
 		{
 			setPaint(edge == TOP ? MenuBarTopPaint() : MenuBarBottomPaint());
 			if(edge == TOP)
@@ -247,6 +253,17 @@ class MenuBarShape : public GuiShape
 				setPosition(-MENU_BAR_BLEED, MENU_BAR_BLEED);
 			}
 		}
+
+		//!Makes the bar this tall on screen (the part that bleeds off the edge is extra). A page that
+		//!sets a different height must put the standard one back when it ends. compact: the lighter shadow.
+		void setBarHeight(int h, bool compact)
+		{
+			setSize(platform->getVideo()->getScreenWidth() + 2 * MENU_BAR_BLEED, h + MENU_BAR_BLEED);
+			setPaint(edge == TOP ? MenuBarTopPaint(compact) : MenuBarBottomPaint(compact));
+		}
+
+	private:
+		Edge edge;
 };
 
 //!The page behind everything: a vertical gradient over the whole screen

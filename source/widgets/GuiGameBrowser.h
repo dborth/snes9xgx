@@ -15,7 +15,7 @@
 class GuiImage;
 class GuiShape;
 
-#define FILE_PAGESIZE 			9
+#define FILE_PAGESIZE 			8		// rows per page (MAX_RECENT, the length of the Recent list, is one page)
 
 //!Resolves the source PNG path for a preview image, given a browser index.
 //!Return false (leaving outPath untouched) if entry index has no preview image.
@@ -30,7 +30,9 @@ typedef void (*GuiPreviewImageChangedCB)(void * context, GuiImage * target, bool
 class GuiGameBrowser : public GuiElement
 {
 	public:
-		GuiGameBrowser(int w, int h);
+		//!\param stripH Height of the context strip across the top of the card (0: none). The rows and
+		//!the scrollbar use the card below it.
+		GuiGameBrowser(int w, int h, int stripH = 0);
 		~GuiGameBrowser();
 		void resetState();
 		void setFocus(int f);
@@ -48,7 +50,22 @@ class GuiGameBrowser : public GuiElement
 		//!Forces the next update() to re-resolve and re-request the current selection's preview,
 		//!and drops every cached/in-flight entry.
 		void refreshPreview();
+
+		//!Sets the strip's text (where the list is, or what it holds) and, at its right end, where the selection is in it
+		void setContext(const char * text, const char * position);
 	protected:
+		int stripH;
+		int trackY;
+		GuiShape * stripShape;
+		GuiShape * stripLine;
+		GuiText * stripText;
+		GuiText * stripPos;
+
+		// a small pill at the end of a row that says which device its game is on (Favorites and Recent)
+		GuiShape * chipShape[FILE_PAGESIZE];
+		GuiText * chipText[FILE_PAGESIZE];
+		bool chipOn[FILE_PAGESIZE];
+
 		GuiText * fileListText[FILE_PAGESIZE];
 		GuiShape * fileListBg[FILE_PAGESIZE];
 		GuiImage * fileListIcon[FILE_PAGESIZE];
