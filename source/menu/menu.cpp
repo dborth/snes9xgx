@@ -1196,19 +1196,6 @@ static bool AutoSaveLeavingGame()
 	return RunWithGuiUpdates(AutoSaveTask, nullptr, job);
 }
 
-// What the game list's context strip says: where Browse is (the last two folders, so the one you
-// are in is always readable), what Favorites and Recent hold, or the 7z that is open. position says
-// where the selection is in the list.
-static const char * DeviceDisplayName(int device)
-{
-	const char * label = DeviceChipLabel(device);
-	if(label == nullptr) return nullptr;
-	if(strcmp(label, "SD") == 0) return "SD Card";
-	if(strcmp(label, "USB") == 0) return "USB Drive";
-	if(strcmp(label, "SMB") == 0) return "Network Share";
-	return "Data DVD";
-}
-
 static void BuildListContext(char * text, size_t textSize, char * position, size_t positionSize)
 {
 	position[0] = 0;
@@ -1251,7 +1238,7 @@ static void BuildListContext(char * text, size_t textSize, char * position, size
 
 	const char * prefix = platform->getFileSystem()->getDevicePrefix(device);
 	const char * rest = browser.dir + ((prefix != nullptr && strncmp(browser.dir, prefix, strlen(prefix)) == 0) ? strlen(prefix) : 0);
-	const char * name = DeviceDisplayName(device);
+	const char * name = DeviceChipLabel(device);
 
 	// the folders below the device, as (start, length) pairs
 	const char * start[48];
