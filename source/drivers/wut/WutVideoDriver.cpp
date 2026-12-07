@@ -898,6 +898,11 @@ void WutGlyphRenderer::destroyTexture(void * texturePtr)
 
 void WutGlyphRenderer::drawQuad(void * texturePtr, int16_t screenX, int16_t screenY, uint16_t width, uint16_t height, const PixelColor& color)
 {
+	drawQuadF(texturePtr, screenX, screenY, width, height, color);
+}
+
+void WutGlyphRenderer::drawQuadF(void * texturePtr, float screenX, float screenY, float width, float height, const PixelColor& color)
+{
 	if(!texturePtr || !driver->isForeground())
 		return;
 

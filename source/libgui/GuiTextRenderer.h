@@ -56,8 +56,8 @@ struct FontOffset {
 //!\ingroup grp_core
 struct GlyphData {
 	int16_t renderOffsetX = 0; //!< Horizontal offset from the pen position to the bitmap's left edge
-	uint16_t glyphAdvanceX = 0; //!< Horizontal pen advance after this glyph
-	uint16_t glyphAdvanceY = 0; //!< Vertical pen advance after this glyph
+	uint16_t glyphAdvanceX = 0; //!< Horizontal pen advance after this glyph, in 1/64 design pixels (26.6), so fractions survive uiScale
+	uint16_t glyphAdvanceY = 0; //!< Vertical pen advance after this glyph, in 1/64 design pixels
 	bool rendered = false; //!< The bitmap and texture below exist (or failed to): they are made on first draw, not on first measure
 	uint32_t glyphIndex = 0; //!< FreeType glyph index
 
@@ -69,8 +69,11 @@ struct GlyphData {
 	//!Design-pixel dims to actually draw the quad at (textureWidth/Height
 	//!divided back down by uiScale) - keeps text laid out and sized
 	//!identically to uiScale 1.0 while the texture itself is crisper.
-	uint16_t drawWidth = 0;
-	uint16_t drawHeight = 0; //!< Height counterpart of drawWidth
+	//!Fractional: rounding them to whole design pixels stretched the bitmap by up to half a design pixel.
+	float drawWidth = 0;
+	float drawHeight = 0; //!< Height counterpart of drawWidth
+	float drawOffsetX = 0; //!< Fractional design-pixel offset from the pen position to the quad's left edge
+	float drawOffsetY = 0; //!< Fractional design-pixel height of the quad's top edge above the baseline
 
 	int16_t renderOffsetY = 0; //!< Height of the bitmap's top edge above the baseline
 	int16_t renderOffsetMax = 0; //!< Height of the glyph bitmap above the baseline (feeds FontOffset::max)
