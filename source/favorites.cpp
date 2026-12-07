@@ -9,6 +9,11 @@
  * The list is kept in a text file, one path per line, called favorites.txt.
  * It lives in the preferences folder - the folder settings.xml is in.
  *
+ * The Recent list is the same thing for the last MAX_RECENT games played, newest first, in
+ * recent.txt next to it. It is kept in memory in order, and needs no hashes: a star on one of its
+ * rows is a lookup in the favorites. Both lists, and the three modes of the game list (Browse,
+ * Favorites, Recent), are handled here.
+ *
  * The device part of a stored path is a fixed tag (sd, usb, usb2, usb3, smb, ...), NOT the
  * platform's own prefix: the Wii U's SD card is "/vol/external01/" and its USB drives are
  * "usb1:/" ..., while the Wii uses "sd:/" and "usb:/". An SD card that is used in both
@@ -47,6 +52,7 @@
 
 #include "filebrowser.h"
 #include "favorites.h"
+#include "recentlist.h"
 #include "fileop.h"
 #include "preferences.h"
 #include "menu/menu.h"
@@ -66,7 +72,14 @@
 static std::vector<std::string> favorites;     // full paths, in the order they were added
 static std::vector<uint32_t> favoriteHashes;   // sorted hashes of the paths above
 static bool favoritesLoaded = false;           // false: list not read yet, or its file could not be reached
-static char lastFavoriteLoaded[MAXJOLIET + 1] = { 0 }; // stored path of the favorite launched last (this session)
+static char lastFavoriteLoaded[MAXJOLIET + 1] = { 0 }; // stored path of the favorite or recent game launched last (this session)
+
+// The Recent list: stored paths, newest first (under favoritesLock, like the favorites)
+static std::vector<std::string> recents;
+static bool recentsLoaded = false;             // false: not read yet, or its file could not be reached
+static char recentsPathLoaded[MAXPATHLEN] = { 0 };
+static std::string pendingRecentSave;
+static bool recentsDirty = false;
 
 // IsFavoriteFile(): the folder that was converted last, and its stored form (under favoritesLock)
 static char hashDirSource[MAXPATHLEN + 1] = { 0 };
@@ -77,8 +90,15 @@ static char favoritesPathLoaded[MAXPATHLEN] = { 0 };
 static std::string pendingSave;
 static bool favoritesDirty = false;
 
-// A 7z opened from the Favorites folder: "Up One Level" returns there, not to the 7z's folder
-static bool szOpenedFromFavorites = false;
+// A 7z opened from the Favorites or Recent list (BROWSE_MODE_*, or 0): "Up One Level" returns
+// there, not to the 7z's folder
+static int szOpenedFromList = 0;
+
+// Where the Browse mode was when another mode was shown, and what each list had selected
+static int savedBrowseDevice = 0;                       // EmuSettings.loadDevice (0 = the device listing)
+static char savedBrowseFolder[MAXPATHLEN] = { 0 };      // EmuSettings.loadFolder
+static char savedBrowseSelected[MAXJOLIET + 1] = { 0 }; // the selected file name
+static char listSelected[BROWSE_MODE_COUNT][MAXJOLIET + 1] = { { 0 } }; // stored path, by mode
 
 // Created on first use: a Mutex needs the platform, which does not exist yet while static
 // objects are being constructed. The first use is EnsureLoaded(), before any other thread asks.
@@ -354,7 +374,7 @@ static bool NormalizeFavoriteLine(const char * line, size_t len, char * stored)
 }
 
 // Adds one line from the file to list, unless it is unusable or already there
-static void AddFavoriteLine(std::vector<std::string> & list, char * line, size_t len, bool tooLong)
+static void AddFavoriteLine(std::vector<std::string> & list, char * line, size_t len, bool tooLong, size_t maxItems)
 {
 	if(tooLong)
 		return;
@@ -367,7 +387,7 @@ static void AddFavoriteLine(std::vector<std::string> & list, char * line, size_t
 		start++;
 
 	char stored[MAXJOLIET + 1];
-	if(list.size() >= MAX_FAVORITES || !NormalizeFavoriteLine(line + start, len - start, stored))
+	if(list.size() >= maxItems || !NormalizeFavoriteLine(line + start, len - start, stored))
 		return;
 
 	std::string path(stored);
@@ -381,7 +401,7 @@ static void AddFavoriteLine(std::vector<std::string> & list, char * line, size_t
 
 // Reads at most FAV_FILE_MAX bytes, a few hundred at a time, so no big buffer is needed
 // (and a file without a single line break cannot grow a line without bound).
-static void ReadFavoritesFile(FILE * fp, std::vector<std::string> & list)
+static void ReadFavoritesFile(FILE * fp, std::vector<std::string> & list, size_t maxItems)
 {
 	char line[MAXJOLIET + 2]; // one more than the longest valid line, so too long lines are noticed
 	size_t len = 0;
@@ -410,7 +430,7 @@ static void ReadFavoritesFile(FILE * fp, std::vector<std::string> & list)
 
 			if(c == '\n')
 			{
-				AddFavoriteLine(list, line, len, tooLong);
+				AddFavoriteLine(list, line, len, tooLong, maxItems);
 				len = 0;
 				tooLong = false;
 			}
@@ -424,7 +444,7 @@ static void ReadFavoritesFile(FILE * fp, std::vector<std::string> & list)
 	// The last line has no line break at the end of the file - but if reading stopped at the size
 	// limit instead, that line is cut off somewhere and must not be used.
 	if(!endedOnLineBreak && total < FAV_FILE_MAX)
-		AddFavoriteLine(list, line, len, tooLong);
+		AddFavoriteLine(list, line, len, tooLong, maxItems);
 }
 
 /****************************************************************************
@@ -453,7 +473,7 @@ static void EnsureLoaded()
 
 	if(fp != NULL)
 	{
-		ReadFavoritesFile(fp, list);
+		ReadFavoritesFile(fp, list, MAX_FAVORITES);
 		fclose(fp);
 	}
 	else
@@ -471,9 +491,12 @@ static void EnsureLoaded()
 	favoritesLoaded = true;
 }
 
+static void EnsureRecentLoaded();
+
 int FavoritesLoadTask(void *)
 {
 	EnsureLoaded();
+	EnsureRecentLoaded();
 	return 1;
 }
 
@@ -512,11 +535,187 @@ int SaveFavoritesTask(void *)
 }
 
 /****************************************************************************
- * Favorites view
+ * The Recent list: load / save / record
+ *
+ * Same rules as the favorites: a file that can't be reached is never treated as an empty list
+ * (the next change would overwrite it), and every line is checked on its own.
+ ***************************************************************************/
+static bool GetRecentPath(char * path, size_t pathSize)
+{
+	char folder[MAXPATHLEN];
+
+	if(!GetPrefsFolder(folder, sizeof(folder)))
+		return false;
+
+	return FormatString(path, pathSize, "%s/%s", folder, RECENT_FILE);
+}
+
+static void EnsureRecentLoaded()
+{
+	char path[MAXPATHLEN];
+	if(!GetRecentPath(path, sizeof(path)))
+		return;
+
+	{
+		MutexLock lock(FavoritesLock());
+		if(recentsLoaded && strcmp(path, recentsPathLoaded) == 0)
+			return;
+	}
+
+	if(!ChangeInterface(path, SILENT))
+		return;
+
+	std::vector<std::string> list;
+	FILE * fp = fopen(path, "rb");
+
+	if(fp != NULL)
+	{
+		ReadFavoritesFile(fp, list, MAX_RECENT);
+		fclose(fp);
+	}
+	else
+	{
+		// No recent.txt yet is fine - but only if the folder it would be in is really there
+		char folder[MAXPATHLEN];
+		if(!GetPrefsFolder(folder, sizeof(folder)) || !DirExists(folder))
+			return;
+	}
+
+	MutexLock lock(FavoritesLock());
+	recents.swap(list);
+	snprintf(recentsPathLoaded, sizeof(recentsPathLoaded), "%s", path);
+	recentsLoaded = true;
+}
+
+// (caller holds favoritesLock)
+static void BuildPendingRecentSave()
+{
+	pendingRecentSave.clear();
+	for(size_t i = 0; i < recents.size(); i++)
+	{
+		pendingRecentSave += recents[i];
+		pendingRecentSave += '\n';
+	}
+	if(pendingRecentSave.empty())
+		pendingRecentSave = "\n"; // never write a 0-byte file
+	recentsDirty = true;
+}
+
+int SaveRecentTask(void *)
+{
+	std::string data;
+	{
+		MutexLock lock(FavoritesLock());
+		if(!recentsDirty)
+			return 1;
+		data = pendingRecentSave;
+	}
+
+	char path[MAXPATHLEN];
+	if(!GetRecentPath(path, sizeof(path)))
+		return 0;
+
+	if(!ChangeInterface(path, SILENT))
+		return 0;
+
+	FILE * fp = fopen(path, "wb");
+	if(fp == NULL)
+		return 0; // eg. read-only card
+
+	bool ok = fwrite(data.data(), 1, data.size(), fp) == data.size();
+	if(fclose(fp) != 0)
+		ok = false;
+
+	if(ok)
+	{
+		MutexLock lock(FavoritesLock());
+		if(pendingRecentSave == data) // not changed again while writing
+			recentsDirty = false;
+	}
+	return ok ? 1 : 0;
+}
+
+// BrowserLoadFile() calls this once the ROM is loaded, while the browser still points at it.
+// A game inside a 7z is recorded as the 7z (opening it lists what is inside, like Favorites).
+void RecordRecentLoad()
+{
+	if(browser.numEntries <= 0 || browser.selIndex < 0 || browser.selIndex >= browser.numEntries)
+		return;
+
+	char real[MAXPATHLEN + 1];
+	char stored[MAXJOLIET + 1];
+
+	if(inSz)
+	{
+		// browser.dir is the archive's own path, with a '/' at the end
+		size_t len = strlen(browser.dir);
+		if(len < 2 || len >= sizeof(real))
+			return;
+		memcpy(real, browser.dir, len - 1);
+		real[len - 1] = 0;
+	}
+	else if(!FormatString(real, sizeof(real), "%s%s", browser.dir, browserList[browser.selIndex].filename))
+		return;
+
+	if(!ToStoredPath(real, stored, sizeof(stored)))
+		return;
+
+	const char * slash = strrchr(stored, '/');
+	if(slash == NULL || slash[1] == 0 || !IsGameFileName(slash + 1))
+		return;
+
+	MutexLock lock(FavoritesLock());
+
+	// The file was not read (device out of reach): it must not be overwritten
+	if(!recentsLoaded)
+		return;
+
+	if(RecentPromote(recents, stored, MAX_RECENT))
+		BuildPendingRecentSave();
+}
+
+/****************************************************************************
+ * Browse modes
  ***************************************************************************/
 bool InFavoritesView()
 {
 	return strcmp(browser.dir, FAVORITES_DIR) == 0;
+}
+
+bool InRecentView()
+{
+	return strcmp(browser.dir, RECENT_DIR) == 0;
+}
+
+bool InVirtualListView()
+{
+	return InFavoritesView() || InRecentView();
+}
+
+int CurrentBrowseMode()
+{
+	if(InFavoritesView())
+		return BROWSE_MODE_FAVORITES;
+	if(InRecentView())
+		return BROWSE_MODE_RECENT;
+	if(inSz && szOpenedFromList != 0)
+		return szOpenedFromList;
+	return BROWSE_MODE_FILES;
+}
+
+const char * BrowseModeName(int mode)
+{
+	switch(mode)
+	{
+		case BROWSE_MODE_FAVORITES: return "Favorites";
+		case BROWSE_MODE_RECENT: return "Recent";
+		default: return "Browse";
+	}
+}
+
+static const char * ListDir(int mode)
+{
+	return mode == BROWSE_MODE_RECENT ? RECENT_DIR : FAVORITES_DIR;
 }
 
 struct FavSortItem
@@ -530,8 +729,7 @@ static bool FavSortLess(const FavSortItem & a, const FavSortItem & b)
 	return strcasecmp(a.display.c_str(), b.display.c_str()) < 0;
 }
 
-// Number of favorites, or -1 if the list can't be used (its file is out of reach)
-static int CountFavorites()
+int FavoritesCount()
 {
 	EnsureLoaded();
 
@@ -539,35 +737,50 @@ static int CountFavorites()
 	return favoritesLoaded ? (int)favorites.size() : -1;
 }
 
-// Fills the game list with the favorites.
-static int ShowFavorites()
+// Number of games in the list of this mode, or -1 if its file is out of reach
+static int ListCount(int mode)
 {
-	EnsureLoaded();
+	if(mode != BROWSE_MODE_RECENT)
+		return FavoritesCount();
+
+	EnsureRecentLoaded();
+
+	MutexLock lock(FavoritesLock());
+	return recentsLoaded ? (int)recents.size() : -1;
+}
+
+static bool IsStoredFavorite(const std::string & path)
+{
+	MutexLock lock(FavoritesLock());
+	return FindFavorite(path.c_str()) >= 0;
+}
+
+// Fills the game list with the favorites (A to Z) or the recent games (newest first). There is
+// no "Up One Level" row: the modes are tabs, and the lists are always entered with them.
+static int ShowList(int mode)
+{
+	const bool recent = (mode == BROWSE_MODE_RECENT);
 
 	std::vector<std::string> paths;
+	if(recent)
+		EnsureRecentLoaded();
+	else
+		EnsureLoaded();
+
 	{
 		MutexLock lock(FavoritesLock());
-		paths = favorites;
+		paths = recent ? recents : favorites;
 	}
 
 	HaltParseThread();
 	ResetBrowser();
-	snprintf(browser.dir, sizeof(browser.dir), "%s", FAVORITES_DIR);
-	szOpenedFromFavorites = false;
+	snprintf(browser.dir, sizeof(browser.dir), "%s", ListDir(mode));
+	szOpenedFromList = 0;
 
-	// Remember that the Favorites folder is open: the settings keep "favorites:/" as the last
+	// Remember which list is open: the settings keep "favorites:/" or "recent:/" as the last
 	// folder, so after a game or a restart the list opens here again (see OpenFavoritesIfRemembered)
-	snprintf(EmuSettings.loadFolder, sizeof(EmuSettings.loadFolder), "%s", FAVORITES_DIR);
+	snprintf(EmuSettings.loadFolder, sizeof(EmuSettings.loadFolder), "%s", ListDir(mode));
 	EmuSettings.loadDevice = DEVICE_AUTO;
-
-	// ".." entry so the user can go back to the device listing. The list is never empty, so
-	// BrowserChangeFolder() does not throw the user out to the device listing.
-	if(!AddBrowserEntry())
-		return 0;
-	sprintf(browserList[0].filename, "..");
-	sprintf(browserList[0].displayname, "Up One Level");
-	browserList[0].isdir = 1;
-	browserList[0].icon = ICON_FOLDER;
 
 	std::vector<FavSortItem> items;
 	for(size_t i = 0; i < paths.size(); i++)
@@ -588,7 +801,9 @@ static int ShowFavorites()
 		item.path = paths[i];
 		items.push_back(item);
 	}
-	std::sort(items.begin(), items.end(), FavSortLess);
+
+	if(!recent)
+		std::sort(items.begin(), items.end(), FavSortLess);
 
 	// The same game can be on two devices: say which is which ("Super Metroid [usb]")
 	for(size_t i = 0; i < items.size(); i++)
@@ -611,8 +826,12 @@ static int ShowFavorites()
 		snprintf(e.displayname, sizeof(e.displayname), "%s", items[i].display.c_str());
 		e.isdir = 0;
 		e.icon = ICON_NONE;
+		// a star on the rows of the Recent list that are favorites too (every row of the
+		// Favorites list is one, so no star there)
+		e.favorite = (recent && IsStoredFavorite(items[i].path)) ? 1 : 0;
 	}
 
+	// The list may be empty: the game list then shows that, and the other modes are one L/R away
 	browser.numEntries = browser.size;
 	browser.selIndex = 0;
 	browser.pageIndex = 0;
@@ -620,37 +839,109 @@ static int ShowFavorites()
 	return browser.numEntries;
 }
 
-static int LeaveFavorites()
+// Puts the selection on the game with this stored path, if it is in the list
+static void SelectListEntry(const char * storedPath)
 {
-	lastFavoriteLoaded[0] = 0;
+	int found = -1;
 
-	HaltParseThread();
-	browser.dir[0] = 0;
-	ResetBrowser();
-	browser.numEntries = AddDeviceListing();
+	for(int i = 0; i < browser.numEntries && found < 0 && storedPath[0] != 0; i++)
+	{
+		if(strcmp(browserList[i].filename, storedPath) == 0)
+			found = i;
+	}
 
-	// same as BrowserChangeFolder() does for the device listing
-	EmuSettings.loadFolder[0] = 0;
-	EmuSettings.loadDevice = DEVICE_AUTO;
-	return browser.numEntries;
+	SelectBrowserEntry(found);
 }
 
-// A 7z in the Favorites folder was clicked: list what is inside, like the normal browser does.
-// browser.dir becomes the archive's real path, so everything from here on is the normal 7z code.
-static int OpenFavoriteSz()
+// Where Browse is now, so it can be put back
+static void SaveBrowseLocation()
 {
+	snprintf(savedBrowseFolder, sizeof(savedBrowseFolder), "%s", EmuSettings.loadFolder);
+	savedBrowseDevice = EmuSettings.loadDevice;
+	savedBrowseSelected[0] = 0;
+
+	// Inside a 7z the folder is the archive's own: go back to the folder it is in, with the archive selected
+	char * sz = strcasestr(savedBrowseFolder, ".7z");
+	if(sz != NULL)
+	{
+		char * start = sz;
+		while(start > savedBrowseFolder && start[-1] != '/')
+			start--;
+		snprintf(savedBrowseSelected, sizeof(savedBrowseSelected), "%.*s", (int)(sz + 3 - start), start);
+		*start = 0;
+	}
+	else if(IsSelectionValid())
+		snprintf(savedBrowseSelected, sizeof(savedBrowseSelected), "%s", browserList[browser.selIndex].filename);
+}
+
+// Reopens the folder Browse was in, as OpenGameList() does at startup, with the same game selected
+static int RestoreBrowse()
+{
+	HaltParseThread();
+	CloseSzIfOpen();
+	ResetBrowser();
+	browser.dir[0] = 0;
+
+	// OpenGameList() selects the game named by lastFileLoaded: lend it the one that was selected,
+	// then give back the name of the game that was really loaded last
+	char loadedLast[MAXPATHLEN];
+	snprintf(loadedLast, sizeof(loadedLast), "%s", EmuSettings.lastFileLoaded);
+
+	EmuSettings.loadDevice = savedBrowseDevice;
+	snprintf(EmuSettings.loadFolder, sizeof(EmuSettings.loadFolder), "%s", savedBrowseFolder);
+	snprintf(EmuSettings.lastFileLoaded, sizeof(EmuSettings.lastFileLoaded), "%s", savedBrowseSelected);
+	selectLoadedFile = 1; // wait for the whole folder to be read, so the selection can be found
+
+	int result = OpenGameList();
+
+	snprintf(EmuSettings.lastFileLoaded, sizeof(EmuSettings.lastFileLoaded), "%s", loadedLast);
+	return result;
+}
+
+int SwitchBrowseMode(int mode)
+{
+	if(mode < 0 || mode >= BROWSE_MODE_COUNT)
+		return browser.numEntries;
+
+	const int current = CurrentBrowseMode();
+	if(mode == current && !inSz)
+		return browser.numEntries;
+
+	// leave the current mode the way it can be found again
+	if(current == BROWSE_MODE_FILES)
+		SaveBrowseLocation();
+	else if(IsSelectionValid() && !inSz && !browserList[browser.selIndex].isdir)
+		snprintf(listSelected[current], sizeof(listSelected[current]), "%s", browserList[browser.selIndex].filename);
+
+	CloseSzIfOpen();
+	szOpenedFromList = 0;
+
+	if(mode == BROWSE_MODE_FILES)
+		return RestoreBrowse();
+
+	int result = ShowList(mode);
+	SelectListEntry(listSelected[mode]);
+	return result;
+}
+
+// A 7z in the Favorites or Recent list was clicked: list what is inside, like the normal browser
+// does. browser.dir becomes the archive's real path, so everything from here on is the normal 7z code.
+static int OpenListSz()
+{
+	const int mode = CurrentBrowseMode();
+
 	char full[MAXPATHLEN + 1];
 	if(!ResolveFavoritePath(browserList[browser.selIndex].filename, full, sizeof(full), NULL))
 	{
 		ErrorPrompt("Device not found!");
-		return ShowFavorites();
+		return ShowList(mode);
 	}
 
 	RemapUsbPathIfNeeded(full, sizeof(full));
 
 	char dir[MAXPATHLEN + 1];
 	if(!FormatString(dir, sizeof(dir), "%s/", full) || !ChangeInterface(dir, NOTSILENT))
-		return ShowFavorites(); // the user is told why; the list stays as it was
+		return ShowList(mode); // the user is told why; the list stays as it was
 
 	HaltParseThread();
 	ResetBrowser();
@@ -658,94 +949,54 @@ static int OpenFavoriteSz()
 
 	if(BrowserLoadSz() > 0)
 	{
-		szOpenedFromFavorites = true;
+		szOpenedFromList = mode;
 		return browser.numEntries;
 	}
 
-	return ShowFavorites(); // BrowserLoadSz() has shown the error
+	return ShowList(mode); // BrowserLoadSz() has shown the error
 }
 
 bool FavoritesChangeFolder(int * result)
 {
-	// Whatever is clicked next, the "7z opened from Favorites" state is over - unless it is
+	// Whatever is clicked next, the "7z opened from a list" state is over - unless it is
 	// "Up One Level" inside that 7z, which is handled right below.
-	bool wasOpenedFromFavorites = szOpenedFromFavorites;
-	szOpenedFromFavorites = false;
+	const int openedFrom = szOpenedFromList;
+	szOpenedFromList = 0;
 
 	if(!IsSelectionValid())
 		return false;
 
-	const char * selected = browserList[browser.selIndex].filename;
-
-	// click on "Favorites" in the device listing
-	if(browser.dir[0] == 0 && strcmp(selected, FAVORITES_DIR) == 0)
-	{
-		int count = CountFavorites();
-
-		// Nothing to show: say why, and stay on the device listing
-		if(count <= 0)
-		{
-			if(count == 0)
-			{
-// (the prompt does not do line breaks of its own: a "\n" in the text is dropped)
-#ifdef HW_DOL
-				InfoPrompt("No favorites yet. Press Start on a game to add it.");
-#else
-				InfoPrompt("No favorites yet. Press + (Start on a GameCube controller) on a game to add it.");
-#endif
-			}
-			else
-				ErrorPrompt("Favorites can't be used: settings location not available!");
-
-			*result = browser.numEntries;
-			return true;
-		}
-
-		*result = ShowFavorites();
-		return true;
-	}
-
-	// "Up One Level" inside a 7z that was opened from the favorites: back to the favorites
-	if(wasOpenedFromFavorites && inSz && browser.selIndex == 0)
+	// "Up One Level" inside a 7z that was opened from a list: back to the list
+	if(openedFrom != 0 && inSz && browser.selIndex == 0)
 	{
 		CloseSzIfOpen();
-		*result = ShowFavorites();
+		*result = ShowList(openedFrom);
 		return true;
 	}
 
-	if(InFavoritesView())
+	// click on a 7z (anything else in a list is a ROM, which BrowserLoadFile() handles)
+	if(InVirtualListView() && IsSz())
 	{
-		// click on ".." inside the favorites view
-		if(strcmp(selected, "..") == 0)
-		{
-			*result = LeaveFavorites();
-			return true;
-		}
-
-		// click on a 7z (anything else in the list is a ROM, which BrowserLoadFile() handles)
-		if(IsSz())
-		{
-			*result = OpenFavoriteSz();
-			return true;
-		}
+		*result = OpenListSz();
+		return true;
 	}
 
 	return false;
 }
 
-// Puts the selection on the favorite launched last: exactly that one if it is known (this
-// session), else a favorite with the file name that settings.xml remembers.
-static void SelectLastFavorite()
+// Puts the selection on the game launched last: exactly that one if it is known (this
+// session), else one with the file name that settings.xml remembers.
+static void SelectLastLoaded()
 {
 	int found = -1;
 
-	for(int i = 1; i < browser.numEntries && found < 0 && lastFavoriteLoaded[0] != 0; i++)
+	for(int i = 0; i < browser.numEntries && found < 0 && lastFavoriteLoaded[0] != 0; i++)
 	{
 		if(strcmp(browserList[i].filename, lastFavoriteLoaded) == 0)
 			found = i;
 	}
 
-	for(int i = 1; i < browser.numEntries && found < 0 && EmuSettings.lastFileLoaded[0] != 0; i++)
+	for(int i = 0; i < browser.numEntries && found < 0 && EmuSettings.lastFileLoaded[0] != 0; i++)
 	{
 		const char * slash = strrchr(browserList[i].filename, '/');
 		if(slash != NULL && strcmp(slash + 1, EmuSettings.lastFileLoaded) == 0)
@@ -755,13 +1006,18 @@ static void SelectLastFavorite()
 	SelectBrowserEntry(found);
 }
 
-// OpenGameList(): if the Favorites folder was open last time (see ShowFavorites), open it again
+// OpenGameList(): if the Favorites or Recent list was open last time (see ShowList), open it again
 bool OpenFavoritesIfRemembered(int * result)
 {
-	if(strcmp(EmuSettings.loadFolder, FAVORITES_DIR) != 0)
+	int mode;
+	if(strcmp(EmuSettings.loadFolder, FAVORITES_DIR) == 0)
+		mode = BROWSE_MODE_FAVORITES;
+	else if(strcmp(EmuSettings.loadFolder, RECENT_DIR) == 0)
+		mode = BROWSE_MODE_RECENT;
+	else
 		return false;
 
-	int count = CountFavorites();
+	int count = ListCount(mode);
 
 	// Nothing to show: the device listing opens instead
 	if(count == 0)
@@ -771,7 +1027,7 @@ bool OpenFavoritesIfRemembered(int * result)
 	}
 
 	// The list can't be reached right now: show the device listing, but keep the setting so a
-	// later start can still open the favorites (the normal path would clear it)
+	// later start can still open the list (the normal path would clear it)
 	if(count < 0)
 	{
 		HaltParseThread();
@@ -782,39 +1038,27 @@ bool OpenFavoritesIfRemembered(int * result)
 		return true;
 	}
 
-	*result = ShowFavorites();
-	SelectLastFavorite();
+	*result = ShowList(mode);
+	SelectLastLoaded();
 	return true;
 }
 
-int AddFavoritesListingEntry(int index)
-{
-	if(!AddBrowserEntry())
-		return 0;
-
-	sprintf(browserList[index].filename, "%s", FAVORITES_DIR);
-	sprintf(browserList[index].displayname, "Favorites");
-	browserList[index].length = 0;
-	browserList[index].isdir = 1;
-	browserList[index].icon = ICON_STAR;
-	return 1;
-}
-
 /****************************************************************************
- * Loading a favorite
+ * Loading a game from the Favorites or Recent list
  *
  * BrowserLoadFile() and ROMLoader() work on browser.dir + selected filename,
  * so both are pointed at the real location of the ROM first. On failure
  * (ROM moved or deleted, device not there, ...) the user gets the usual error
  * message, the list is NOT rebuilt (the GUI may be reading it) - the one
  * entry we touched and browser.dir are simply put back, and the user is still
- * in the Favorites folder.
+ * in the list.
  ***************************************************************************/
 int BrowserLoadFavorite()
 {
 	if(!IsSelectionValid() || browserList[browser.selIndex].isdir)
 		return 0;
 
+	const char * listDir = InRecentView() ? RECENT_DIR : FAVORITES_DIR;
 	int sel = browser.selIndex;
 	char full[MAXJOLIET + 1];
 	char dir[MAXPATHLEN + 1];
@@ -826,7 +1070,7 @@ int BrowserLoadFavorite()
 	char moved[MAXJOLIET + 1];
 	if(!ResolveFavoritePath(full, moved, sizeof(moved), NULL))
 	{
-		snprintf(browser.dir, sizeof(browser.dir), "%s", FAVORITES_DIR);
+		snprintf(browser.dir, sizeof(browser.dir), "%s", listDir);
 		ErrorPrompt("Device not found!");
 		return 0;
 	}
@@ -836,7 +1080,7 @@ int BrowserLoadFavorite()
 
 	if(!SplitPath(moved, dir, sizeof(dir), name, sizeof(name)) || !FormatString(browser.dir, sizeof(browser.dir), "%s", dir))
 	{
-		snprintf(browser.dir, sizeof(browser.dir), "%s", FAVORITES_DIR);
+		snprintf(browser.dir, sizeof(browser.dir), "%s", listDir);
 		ErrorPrompt("Invalid favorite entry!");
 		return 0;
 	}
@@ -846,20 +1090,20 @@ int BrowserLoadFavorite()
 	if(ChangeInterface(browser.dir, NOTSILENT))
 	{
 		snprintf(browserList[sel].filename, sizeof(browserList[sel].filename), "%s", name);
-		loaded = BrowserLoadFile(); // browser.dir is no longer the favorites dir
+		loaded = BrowserLoadFile(); // browser.dir is no longer the list's dir
 	}
 
-	// (On success the list is left as it is: loadFolder still says "favorites:/", so after the game
-	// the Favorites folder opens again.)
+	// (On success the list is left as it is: loadFolder still says "favorites:/" or "recent:/", so after
+	// the game the same list opens again.)
 	if(loaded)
 	{
-		// the favorite to select when the Favorites folder opens again after the game
+		// the game to select when the list opens again after the game
 		snprintf(lastFavoriteLoaded, sizeof(lastFavoriteLoaded), "%s", full);
 	}
 	else
 	{
 		snprintf(browserList[sel].filename, sizeof(browserList[sel].filename), "%s", full);
-		snprintf(browser.dir, sizeof(browser.dir), "%s", FAVORITES_DIR);
+		snprintf(browser.dir, sizeof(browser.dir), "%s", listDir);
 	}
 	return loaded;
 }
@@ -900,9 +1144,47 @@ int ToggleFavoriteOnSelection()
 		}
 
 		int oldSel = browser.selIndex;
-		ShowFavorites();
+		ShowList(BROWSE_MODE_FAVORITES);
 		browser.selIndex = (oldSel < browser.numEntries) ? oldSel : browser.numEntries - 1;
+		if(browser.selIndex < 0)
+			browser.selIndex = 0;
 		return FAVORITE_REMOVED;
+	}
+
+	// recent list: the entry stays, its star comes and goes. (Its file name is the stored path.)
+	if(InRecentView())
+	{
+		if(isdir)
+			return FAVORITE_NOT_USABLE;
+
+		BROWSERENTRY * e = FindBrowserEntry(filename);
+
+		MutexLock lock(FavoritesLock());
+
+		if(!favoritesLoaded)
+			return FAVORITE_NO_LOCATION;
+
+		int idx = FindFavorite(filename);
+
+		if(idx >= 0)
+		{
+			favorites.erase(favorites.begin() + idx);
+			RebuildHashes();
+			BuildPendingSave();
+			if(e != NULL)
+				e->favorite = 0;
+			return FAVORITE_REMOVED;
+		}
+
+		if(favorites.size() >= MAX_FAVORITES)
+			return FAVORITE_LIST_FULL;
+
+		favorites.push_back(filename);
+		RebuildHashes();
+		BuildPendingSave();
+		if(e != NULL)
+			e->favorite = 1;
+		return FAVORITE_ADDED;
 	}
 
 	// normal browser: only ROM files (and 7z files) - no folders, nothing inside a 7z, and not

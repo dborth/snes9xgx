@@ -81,6 +81,12 @@ extern void ToggleCheat(uint32);
 // Button that toggles "favorite" in the game list.
 #define FAVORITE_TOGGLE_BUTTON INPUT_BTN_PLUS
 
+// Buttons that step through the game list's modes (Browse | Favorites | Recent). A Wiimote has no
+// shoulder buttons, so - also steps forward.
+#define BROWSE_MODE_PREV_BUTTON INPUT_TRIGGER_L
+#define BROWSE_MODE_NEXT_BUTTON INPUT_TRIGGER_R
+#define BROWSE_MODE_NEXT_ALT_BUTTON INPUT_BTN_MINUS
+
 #ifndef HW_DOL
 static GuiImageData * pointer[4];
 static GuiImage cursorImg[4];
@@ -979,10 +985,11 @@ static char* getImageFolder()
 
 static bool ResolvePreviewImagePath(void *, int index, char * outPath, size_t outPathSize)
 {
-	if(InFavoritesView())
+	if(InVirtualListView())
 	{
-		// favorites live on different devices: each entry's filename is its stored path
-		if(browser.numEntries <= 0 || index <= 0 || index >= browser.numEntries || browserList[index].isdir)
+		// favorites and recent games live on different devices: each entry's filename is its stored path
+		// (these lists have no "Up One Level" row, so index 0 is a game)
+		if(browser.numEntries <= 0 || index < 0 || index >= browser.numEntries || browserList[index].isdir)
 			return false;
 
 		char full[MAXJOLIET + 1];
@@ -1049,6 +1056,9 @@ static int ChangeInterfaceTask(void * arg) {
 }
 
 static int OpenGameListTask(void *) { FavoritesLoadTask(nullptr); return OpenGameList(); }
+
+static int browseModeToSwitchTo = BROWSE_MODE_FILES; // for BrowseModeTask(), which has no argument of its own
+static int BrowseModeTask(void *) { return SwitchBrowseMode(browseModeToSwitchTo); }
 
 static int AutoDetectDevicesTask(void *) { AutoDetectDevices(); return 0; }
 
@@ -1185,6 +1195,17 @@ static bool AutoSaveLeavingGame()
 	return RunWithGuiUpdates(AutoSaveTask, nullptr, job);
 }
 
+// The page title, until the mode tabs replace it: what the game list is showing
+static const char * BrowseModeTitle()
+{
+	switch(CurrentBrowseMode())
+	{
+		case BROWSE_MODE_FAVORITES: return "Favorites";
+		case BROWSE_MODE_RECENT: return "Recent";
+		default: return "Choose Game";
+	}
+}
+
 static int MenuGameSelection()
 {
 	int selection = MENU_NONE;
@@ -1247,6 +1268,24 @@ static int MenuGameSelection()
 	favoriteBtn.setSelectable(false);
 	buttonWindow.append(&favoriteBtn);
 
+	// L / R step through the modes from anywhere on the page (Wrapping: R on Recent goes to Browse)
+	GuiTrigger trigModePrev, trigModeNext, trigModeNextAlt;
+	trigModePrev.setButtonOnlyTrigger(-1, BROWSE_MODE_PREV_BUTTON);
+	trigModeNext.setButtonOnlyTrigger(-1, BROWSE_MODE_NEXT_BUTTON);
+	trigModeNextAlt.setButtonOnlyTrigger(-1, BROWSE_MODE_NEXT_ALT_BUTTON);
+	GuiButton modePrevBtn, modeNextBtn;
+	modePrevBtn.setSoundOver(nullptr);
+	modePrevBtn.setSoundClick(nullptr);
+	modePrevBtn.setTrigger(&trigModePrev);
+	modePrevBtn.setSelectable(false);
+	modeNextBtn.setSoundOver(nullptr);
+	modeNextBtn.setSoundClick(nullptr);
+	modeNextBtn.setTrigger(&trigModeNext);
+	modeNextBtn.setTrigger(&trigModeNextAlt);
+	modeNextBtn.setSelectable(false);
+	buttonWindow.append(&modePrevBtn);
+	buttonWindow.append(&modeNextBtn);
+
 	#ifdef __WIIU__
 	GuiButton hiddenHomeBtn;
 	hiddenHomeBtn.setSoundOver(nullptr);
@@ -1296,7 +1335,7 @@ static int MenuGameSelection()
 	if(inSz)
 		titleTxt.setRawText(szname);
 	else
-		titleTxt.setText(InFavoritesView() ? "Favorites" : "Choose Game");
+		titleTxt.setText(BrowseModeTitle());
 
 	while(selection == MENU_NONE)
 	{
@@ -1308,7 +1347,9 @@ static int MenuGameSelection()
 		const uint32_t removedMask = __atomic_exchange_n(&removedDeviceMask, 0, __ATOMIC_RELAXED);
 		if(removedMask != 0)
 		{
-			if(browser.dir[0] != 0)
+			// (The Favorites and Recent lists are not on one device. A game on a device that is gone just
+			// says "Device not found" when it is launched.)
+			if(browser.dir[0] != 0 && !InVirtualListView())
 			{
 				int currentDevice;
 				if(!FindDevice(browser.dir, &currentDevice) || (removedMask & (1u << currentDevice)))
@@ -1384,7 +1425,7 @@ static int MenuGameSelection()
 					if(inSz)
 						titleTxt.setRawText(szname);
 					else
-						titleTxt.setText(InFavoritesView() ? "Favorites" : "Choose Game");
+						titleTxt.setText(BrowseModeTitle());
 				}
 				else
 				{
@@ -1405,7 +1446,11 @@ static int MenuGameSelection()
 						}
 
 						if(GetWorkerThreadResult())
+						{
+							// the game just loaded is first in the Recent list now: write it out
+							if(!RunWithGuiUpdates(SaveRecentTask)) return MENU_EXIT;
 							selection = MENU_EXIT;
+						}
 						else
 							menu->mainWindow.setState(STATE::DEFAULT);
 					}
@@ -1415,6 +1460,36 @@ static int MenuGameSelection()
 					}
 				}
 			}
+		}
+
+		if(modePrevBtn.getState() == STATE::CLICKED || modeNextBtn.getState() == STATE::CLICKED)
+		{
+			const int step = (modePrevBtn.getState() == STATE::CLICKED) ? BROWSE_MODE_COUNT - 1 : 1;
+			modePrevBtn.resetState();
+			modeNextBtn.resetState();
+
+			browseModeToSwitchTo = (CurrentBrowseMode() + step) % BROWSE_MODE_COUNT;
+			gameBrowser.setState(STATE::DISABLED);
+
+			if(RunOnWorkerThread(BrowseModeTask))
+			{
+				while(!IsWorkerThreadFinished())
+				{
+					if(!UpdateGui()) return MENU_EXIT;
+					gameBrowser.setState(STATE::DISABLED);
+				}
+				GetWorkerThreadResult();
+
+				// the list is another one: forget the rows, drop cached previews, show the remembered row
+				gameBrowser.resetState();
+				gameBrowser.refreshPreview();
+				gameBrowser.triggerUpdate(); // takes browser.selIndex / pageIndex, as set by the switch
+				if(browser.numEntries > 0 && browser.selIndex - browser.pageIndex >= 0 && browser.selIndex - browser.pageIndex < FILE_PAGESIZE)
+					gameBrowser.fileList[browser.selIndex - browser.pageIndex]->setState(STATE::SELECTED);
+				titleTxt.setText(BrowseModeTitle());
+			}
+			else
+				gameBrowser.setState(STATE::DEFAULT);
 		}
 
 		if(favoriteBtn.getState() == STATE::CLICKED)

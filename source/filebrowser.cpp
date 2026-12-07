@@ -783,7 +783,7 @@ int BrowserLoadFile()
 	int loaded = 0;
 	int device;
 
-	if(InFavoritesView())
+	if(InVirtualListView())
 		return BrowserLoadFavorite();
 
 	if(!FindDevice(browser.dir, &device))
@@ -813,6 +813,7 @@ int BrowserLoadFile()
 
 		AutoLoadOnGameOpen();
 
+		RecordRecentLoad(); // (needs browser.dir and the selection, so before ResetBrowser())
 		ResetBrowser();
 		loaded = 1;
 	}
@@ -879,7 +880,6 @@ int AddDeviceListing()
 		i++;
 	}
 
-	i += AddFavoritesListingEntry(i);
 	return i;
 }
 
