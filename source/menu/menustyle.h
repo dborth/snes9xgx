@@ -32,7 +32,8 @@
 #define MENU_LIST_BAR_BOTTOM_H	88
 #define MENU_LIST_SAFE_TOP		24
 #define MENU_LIST_SAFE_BOTTOM	32
-#define MENU_BTN_COMPACT_W		190
+#define MENU_BTN_COMPACT_MIN_W	148		// the buttons grow past this to fit a longer label (translations)
+#define MENU_BTN_COMPACT_ICON_ROOM	42		// the icon, at the left, and the space around it; the label is centred, so this is kept at both ends
 #define MENU_BTN_COMPACT_H		40
 #define MENU_BTN_COMPACT_RADIUS	20.0f
 #define MENU_BTN_COMPACT_LABEL_INSET	18
@@ -112,15 +113,16 @@
 #define MENU_GAMELIST_X			20
 #define MENU_GAMELIST_Y			94
 #define MENU_GAMELIST_W			330
-#define MENU_GAMELIST_H			252		// context strip + 8 rows, with 5 pixels above and below them
+#define MENU_GAMELIST_H			282		// context strip + 8 rows (6 pixels above and below them) + hint bar
 #define MENU_GAMELIST_STRIP_H	26
+#define MENU_GAMELIST_BAR_H		28		// the hint bar at the bottom of the list card
 #define MENU_GAMELIST_DETAIL_X	364
 #define MENU_GAMELIST_DETAIL_W	256
-#define MENU_GAMELIST_ART_H		140		// the cover's box, at the top of the detail card
+#define MENU_GAMELIST_ART_TOP	34		// top of the detail card to the cover's box
+#define MENU_GAMELIST_ART_H		150		// the cover's box
 #define MENU_GAMELIST_ART_W		220
-#define MENU_GAMELIST_HINT_Y	(MENU_GAMELIST_Y + MENU_GAMELIST_H + 6)
-#define MENU_GAMELIST_HINT_H	28
-#define MENU_GAMELIST_TABS_X	MENU_PAGE_MARGIN
+#define MENU_GAMELIST_TABS_X	MENU_GAMELIST_X	// the tabs start where the list does, and the logo ends where the detail card does
+#define MENU_GAMELIST_LOGO_RIGHT	MENU_GAMELIST_X
 #define MENU_GAMELIST_TABS_Y	27
 #define MENU_GAMELIST_LOGO_Y	20
 
@@ -413,10 +415,11 @@ static inline GuiShapeStyle MenuStepperStyle()
 static inline PixelColor MenuBarArrowRest() { return MenuRGBA(56, 56, 56); }
 static inline PixelColor MenuBarArrowLit() { return MenuRGBA(255, 255, 255); }
 
-//!The recessed track behind the game list's mode tabs: dark glass on the header chrome
+//!The track behind the game list's mode tabs
 static inline GuiPaint MenuTrackPaint()
 {
-	return GuiPaint().color(MenuRGBA(0, 0, 0, 70)).stroke(1.0f, MenuRGBA(255, 255, 255, 30));
+	// light glass: the dark L and R glyphs on it need a lighter ground than the chrome itself
+	return GuiPaint().color(MenuRGBA(255, 255, 255, 42)).stroke(1.0f, MenuRGBA(255, 255, 255, 70));
 }
 
 //!The tab that is open: a white pill, like the buttons, with a hint of a shadow
@@ -434,17 +437,6 @@ static inline GuiPaint MenuTabHoverPaint() { return GuiPaint().color(MenuRGBA(25
 //!A tab at rest: nothing but its label on the track
 static inline GuiPaint MenuTabRestPaint() { return GuiPaint().color(MenuRGBA(255, 255, 255, 0)); }
 
-//!The pill under the game list that shows what the buttons do: chrome-colored, so the light button
-//!glyphs on it read the way they do on the bars
-static inline GuiPaint MenuHintPillPaint()
-{
-	const MenuPalette& p = MenuPaletteCurrent();
-	return GuiPaint()
-		.gradient(p.chromeLight, p.chromeDark)
-		.stroke(1.0f, p.chromeEdge)
-		.shadow(3.0f, MenuRGBA(0, 0, 0, 70), 0.0f, 1.0f);
-}
-
 //!The card beside the game list: a quiet translucent panel for the cover and what is known about the game
 static inline GuiPaint MenuDetailCardPaint()
 {
@@ -453,13 +445,6 @@ static inline GuiPaint MenuDetailCardPaint()
 		.color(MenuRGBA(255, 255, 255, 140))
 		.stroke(1.0f, p.outline)
 		.shadow(3.0f, MenuRGBA(0, 0, 0, 50), 0.0f, 1.0f);
-}
-
-//!The small pill that says which device a game is on (SD, USB, ...) at the end of a list row
-static inline GuiPaint MenuRowChipPaint()
-{
-	const MenuPalette& p = MenuPaletteCurrent();
-	return GuiPaint().color(MenuMix(p.surface, p.outline, 0.35f)).stroke(1.0f, p.outline);
 }
 
 //!Text on the chrome bars (the page title and the hint line)

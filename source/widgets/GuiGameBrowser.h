@@ -30,9 +30,10 @@ typedef void (*GuiPreviewImageChangedCB)(void * context, GuiImage * target, bool
 class GuiGameBrowser : public GuiElement
 {
 	public:
-		//!\param stripH Height of the context strip across the top of the card (0: none). The rows and
-		//!the scrollbar use the card below it.
-		GuiGameBrowser(int w, int h, int stripH = 0);
+		//!\param stripH Height of the context strip across the top of the card (0: none)
+		//!\param barH Height of the bar across the bottom of the card (0: none); the owner puts the
+		//!hints in it. The rows and the scrollbar use the card between the two.
+		GuiGameBrowser(int w, int h, int stripH = 0, int barH = 0);
 		~GuiGameBrowser();
 		void resetState();
 		void setFocus(int f);
@@ -55,7 +56,10 @@ class GuiGameBrowser : public GuiElement
 		void setContext(const char * text, const char * position);
 	protected:
 		int stripH;
+		int barH;
 		int trackY;
+		GuiShape * barShape;
+		GuiShape * barLine;
 		GuiShape * stripShape;
 		GuiShape * stripLine;
 		GuiText * stripText;

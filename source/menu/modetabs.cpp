@@ -14,6 +14,7 @@
 #define TAB_GAP			2
 #define GLYPH_MARGIN	8		// L / R glyph to the first / last tab
 #define TAB_FONT		19
+#define TAB_TEXT_Y		2		// a font's line box carries room for descenders: the labels sit this far low to look centred
 
 GuiModeTabs::GuiModeTabs(const char * const names[MODE_TAB_COUNT]) : activeMode(0), clickedTab(-1)
 {
@@ -33,6 +34,8 @@ GuiModeTabs::GuiModeTabs(const char * const names[MODE_TAB_COUNT]) : activeMode(
 		tabTextOpen[i] = new GuiText(names[i], TAB_FONT, p.text);
 		tabText[i]->setAlignment(ALIGN_H::CENTRE, ALIGN_V::MIDDLE);
 		tabTextOpen[i]->setAlignment(ALIGN_H::CENTRE, ALIGN_V::MIDDLE);
+		tabText[i]->setPosition(0, TAB_TEXT_Y);
+		tabTextOpen[i]->setPosition(0, TAB_TEXT_Y);
 
 		tabW[i] = tabText[i]->getTextWidth() + 2 * TAB_PAD_X;
 		tabsW += tabW[i] + (i > 0 ? TAB_GAP : 0);

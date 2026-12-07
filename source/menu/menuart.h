@@ -60,7 +60,7 @@ class MenuButtonShape : public GuiShape
 				case LARGE: return MENU_BTN_LARGE_W;
 				case SHORT: return MENU_BTN_SHORT_W;
 				case SMALL: return MENU_BTN_SMALL_W;
-				case COMPACT: return MENU_BTN_COMPACT_W;
+				case COMPACT: return MENU_BTN_COMPACT_MIN_W;
 				default: return MENU_BTN_NORMAL_W;
 			}
 		}
@@ -508,5 +508,53 @@ class MenuScreenShape : public GuiShape
 			const GuiTheme& theme = GuiTheme::current();
 			setCorners(GuiCorners(12.0f));
 			setPaint(GuiPaint().gradient(theme.outline, theme.outlineStrong).stroke(1.5f, theme.outlineStrong));
+		}
+};
+
+//!A small rounded label on the detail card of the game list (the game's device, whether it is a
+//!favorite): the text on a pill, sized to fit. Darker than the card, so it stands out from it.
+class MenuPill : public GuiElement
+{
+	public:
+		MenuPill(const char * text, bool gold = false) :
+			shape(0, PILL_H), label(text, 13, gold ? MenuRGBA(112, 78, 0) : MenuPaletteCurrent().text)
+		{
+			const MenuPalette& p = MenuPaletteCurrent();
+			shape.setCapsule();
+			shape.setParent(this);
+			shape.setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
+			shape.setPosition(0, 0);
+			shape.setPaint(gold ? GuiPaint().color(MenuRGBA(255, 240, 200)).stroke(1.0f, MenuRGBA(226, 186, 84))
+			                    : GuiPaint().color(MenuMix(p.surface, p.outlineStrong, 0.45f)).stroke(1.0f, p.outlineStrong));
+			label.setParent(this);
+			label.setAlignment(ALIGN_H::CENTRE, ALIGN_V::MIDDLE);
+			label.setPosition(0, 1); // (a font's line box carries room for descenders: the text sits a pixel low to look centred)
+			height = PILL_H;
+			fit();
+		}
+
+		void setText(const char * text)
+		{
+			label.setText(text);
+			fit();
+		}
+
+		void draw() override
+		{
+			if(!isVisible()) return;
+			shape.draw();
+			label.draw();
+			updateEffects();
+		}
+
+	private:
+		enum { PILL_H = 22, PILL_PAD_X = 10 };
+		GuiShape shape;
+		GuiText label;
+
+		void fit()
+		{
+			width = label.getTextWidth() + 2 * PILL_PAD_X;
+			shape.setSize(width, PILL_H);
 		}
 };
