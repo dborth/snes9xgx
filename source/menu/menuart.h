@@ -145,15 +145,16 @@ class MenuButton : public GuiButton
 		MenuButtonShape face;
 };
 
-//!The smaller button of the game list and settings pages: a COMPACT face with an icon at the left and the label centred in
-//!the room beside it. As wide as its label needs (never narrower than MENU_BTN_COMPACT_MIN_W), so a longer translation
-//!gets a wider button. widthFor() says how wide, for placing a pair of buttons side by side.
+//!The smaller button of the game list and settings pages: a COMPACT face with an icon at the left and the
+//!label beside it. Exactly as wide as its label needs: the same space left of the icon, between icon and label, and
+//!right of the label on every button, so a longer translation gets a wider button and a short one a narrower one.
+//!widthFor() says how wide, for placing buttons side by side.
 //!
 //!   MenuCompactButton backBtn("Go Back", &iconBack, ALIGN_H::LEFT, ALIGN_V::BOTTOM, 44, MENU_SETTINGS_BTN_Y, &trigB);
 class MenuCompactButton : public GuiButton
 {
 	public:
-		static int widthFor(const char * text, int minWidth = MENU_BTN_COMPACT_MIN_W)
+		static int widthFor(const char * text, int minWidth = 0)
 		{
 			GuiText measure(text, MENU_BTN_COMPACT_FONT, (PixelColor){0, 0, 0, 255});
 			return std::max(minWidth, (int)measure.getTextWidth() + MENU_BTN_COMPACT_TEXT_ROOM);
@@ -165,11 +166,13 @@ class MenuCompactButton : public GuiButton
 			GuiButton(width > 0 ? width : widthFor(text), MENU_BTN_COMPACT_H),
 			labelTxt(text, MENU_BTN_COMPACT_FONT, (PixelColor){0, 0, 0, 255}), face(MenuButtonShape::COMPACT), iconImg(iconData)
 		{
+			// sized here, from the label alone: auto-fit would shrink the font to make a pair of these fit side by side
+			setAutoFit(false);
 			face.setSize(getWidth(), MENU_BTN_COMPACT_H);
 			iconImg.setAlignment(ALIGN_H::LEFT, ALIGN_V::MIDDLE);
 			iconImg.setPosition(MENU_BTN_COMPACT_ICON_X, 0);
-			labelTxt.setAlignment(ALIGN_H::CENTRE, ALIGN_V::MIDDLE);
-			labelTxt.setPosition(MENU_BTN_COMPACT_LABEL_SHIFT, MENU_BTN_COMPACT_LABEL_Y);
+			labelTxt.setAlignment(ALIGN_H::LEFT, ALIGN_V::MIDDLE);
+			labelTxt.setPosition(MENU_BTN_COMPACT_LABEL_X, MENU_BTN_COMPACT_LABEL_Y);
 
 			setAlignment(h, v);
 			setPosition(x, y);

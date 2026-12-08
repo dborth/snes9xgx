@@ -32,12 +32,15 @@
 #define MENU_LIST_BAR_BOTTOM_H	88
 #define MENU_LIST_SAFE_TOP		24
 #define MENU_LIST_SAFE_BOTTOM	32
-#define MENU_BTN_COMPACT_MIN_W	148		// the buttons grow past this to fit a longer label (translations)
+#define MENU_BTN_COMPACT_MIN_W	100		// only the default width of the COMPACT shape; MenuCompactButton is sized by its label alone
 #define MENU_BTN_COMPACT_FONT	20
-#define MENU_BTN_COMPACT_ICON_X	14		// the icon's distance from the button's left edge
-#define MENU_BTN_COMPACT_LABEL_SHIFT	14	// the label is centred in the room right of the icon (half the icon's right edge), not in the button
+#define MENU_BTN_COMPACT_PAD		22		// the space left of the icon and right of the label: always the same, on every button
+#define MENU_BTN_COMPACT_ICON_X	MENU_BTN_COMPACT_PAD
+#define MENU_BTN_COMPACT_ICON_W	20		// the icon is drawn at its own size (20x20)
+#define MENU_BTN_COMPACT_ICON_GAP	12	// the space between the icon and the label: always the same
 #define MENU_BTN_COMPACT_LABEL_Y	2		// and sits this far low, so the tops and bottoms of its capitals (not its descenders) are centred
-#define MENU_BTN_COMPACT_TEXT_ROOM	72		// a label's width plus this is the button's width (when that is more than MENU_BTN_COMPACT_MIN_W)
+#define MENU_BTN_COMPACT_LABEL_X	(MENU_BTN_COMPACT_ICON_X + MENU_BTN_COMPACT_ICON_W + MENU_BTN_COMPACT_ICON_GAP)	// the label starts here
+#define MENU_BTN_COMPACT_TEXT_ROOM	(MENU_BTN_COMPACT_LABEL_X + MENU_BTN_COMPACT_PAD)	// a label's width plus this is the button's width
 #define MENU_BTN_COMPACT_H		40
 #define MENU_BTN_COMPACT_RADIUS	20.0f
 #define MENU_BTN_COMPACT_LABEL_INSET	18

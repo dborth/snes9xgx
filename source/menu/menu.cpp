@@ -1302,12 +1302,15 @@ static int MenuGameSelection()
 	GuiTrigger trigHome;
 	trigHome.setButtonOnlyTrigger(-1, INPUT_BTN_HOME);
 
-	// The smaller buttons of this page: a pair centred under the list, as wide as the longer label needs
-	const int btnW = std::max(MenuCompactButton::widthFor("Settings"), MenuCompactButton::widthFor("Exit"));
+	// The smaller buttons of this page: a pair centred under the list, each as wide as its own label needs
+	const int settingsW = MenuCompactButton::widthFor("Settings");
+	const int exitW = MenuCompactButton::widthFor("Exit");
+	const int pairGap = 32;
+	const int pairX = (sw - (settingsW + pairGap + exitW)) / 2;
 	MenuCompactButton settingsBtn("Settings", &iconSettings, ALIGN_H::LEFT, ALIGN_V::BOTTOM,
-		sw / 2 - 12 - btnW, MENU_SETTINGS_BTN_Y, nullptr, btnW);
+		pairX, MENU_SETTINGS_BTN_Y, nullptr, settingsW);
 	MenuCompactButton exitBtn("Exit", &iconHome, ALIGN_H::LEFT, ALIGN_V::BOTTOM,
-		sw / 2 + 12, MENU_SETTINGS_BTN_Y, nullptr, btnW);
+		pairX + settingsW + pairGap, MENU_SETTINGS_BTN_Y, nullptr, exitW);
 
 	#if defined(HW_RVL) || defined(HW_DOL)
 	exitBtn.setTrigger(&trigHome);
