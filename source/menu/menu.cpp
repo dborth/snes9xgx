@@ -1358,10 +1358,10 @@ static int MenuGameSelection()
 	gameBrowser.setPosition(MENU_GAMELIST_X, MENU_GAMELIST_Y);
 	ResetBrowser();
 
-	// What is known about the game, beside the list, on the page itself: the cover (centred in a box of its
-	// own), then the game's name and what it is. Positions here are from the screen's centre.
+	// The game's cover, beside the list, on the page itself: centred in the space beside the list and as large
+	// as it fits. Positions here are from the screen's centre.
 	const int detailCenterX = MENU_GAMELIST_DETAIL_X + MENU_GAMELIST_DETAIL_W / 2 - sw / 2;
-	const int artCenterY = MENU_GAMELIST_Y + MENU_GAMELIST_ART_TOP + MENU_GAMELIST_ART_H / 2 - sh / 2;
+	const int artCenterY = MENU_GAMELIST_Y + MENU_GAMELIST_H / 2 - sh / 2;
 
 	MenuCoverShadow previewShadow;
 	previewShadow.setAlignment(ALIGN_H::CENTRE, ALIGN_V::MIDDLE);
@@ -1372,11 +1372,6 @@ static int MenuGameSelection()
 	preview.setPosition(detailCenterX, artCenterY);
 
 	UiScope ui;
-
-	GuiText detailTitle(nullptr, 18, GuiTheme::current().text);
-	detailTitle.setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
-	detailTitle.setPosition(detailCenterX, MENU_GAMELIST_Y + MENU_GAMELIST_ART_TOP + MENU_GAMELIST_ART_H + 10);
-	detailTitle.setMaxWidth(MENU_GAMELIST_DETAIL_W - 24);
 
 	// The hints go in the bar across the bottom of the list card, the way the context strip is across
 	// the top: what the list is above, what the buttons do below. Gray, so they read as a label.
@@ -1435,7 +1430,6 @@ static int MenuGameSelection()
 	menu->mainWindow.appendWithAutoRemove(&emptyRecent);
 	menu->mainWindow.appendWithAutoRemove(&previewShadow);
 	menu->mainWindow.appendWithAutoRemove(&preview);
-	menu->mainWindow.appendWithAutoRemove(&detailTitle);
 	menu->mainWindow.appendWithAutoRemove(&hintRow);
 	menu->mainWindow.appendWithAutoRemove(&buttonWindow);
 
@@ -1474,10 +1468,7 @@ static int MenuGameSelection()
 			const BROWSERENTRY & e = browserList[browser.selIndex];
 			isGame = !e.isdir && !(inSz && browser.selIndex == 0);
 			isFavorite = e.favorite != 0;
-			detailTitle.setRawText(e.displayname);
 		}
-		else
-			detailTitle.setText(mode == BROWSE_MODE_FILES ? "No game selected" : "");
 
 		// + : only on a game that can be a favorite (or, in Favorites, taken off the list)
 		bool canFavorite = false;
