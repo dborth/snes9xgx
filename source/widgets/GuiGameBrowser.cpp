@@ -56,7 +56,7 @@ static PixelColor rowPressColor(PixelColor tint, PixelColor accent)
 }
 
 GuiGameBrowser::GuiGameBrowser(int w, int h, int stripH, int barH)
-	: previewDefaultImage(default_preview_png), stripH(stripH), barH(barH), trackY(SB_TRACK_Y + stripH)
+	: stripH(stripH), barH(barH), trackY(SB_TRACK_Y + stripH), previewDefaultImage(default_preview_png)
 {
 	width = w;
 	height = h;
