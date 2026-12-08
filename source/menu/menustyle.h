@@ -125,13 +125,13 @@
 #define MENU_GAMELIST_BAR_H		28		// the hint bar at the bottom of the list card
 #define MENU_GAMELIST_DETAIL_X	364
 #define MENU_GAMELIST_DETAIL_W	256
-#define MENU_GAMELIST_ART_TOP	34		// top of the detail card to the cover's box
+#define MENU_GAMELIST_ART_TOP	50		// the top of the list to the cover's box: the cover and the name below it are centred beside it
 #define MENU_GAMELIST_ART_H		150		// the cover's box
 #define MENU_GAMELIST_ART_W		220
 // the settings pages (Settings and the pages in it) share the bars and buttons of the game list page; their content
 // card takes the game list card's place (same top edge, same height) and the logo ends where it does
 #define MENU_SETTINGS_TITLE_X		50
-#define MENU_SETTINGS_TITLE_Y		27
+#define MENU_SETTINGS_TITLE_CENTRE_Y	(MENU_GAMELIST_TABS_Y + 19 + 2)	// the middle of the game list's tab track, and a bit more: the line box of a font has room below for descenders
 #define MENU_SETTINGS_LIST_Y		MENU_GAMELIST_Y
 #define MENU_SETTINGS_LIST_H		MENU_GAMELIST_H
 #define MENU_SETTINGS_EDGE			MENU_PAGE_MARGIN	// the card's left and right edges (the options card is 552 wide)

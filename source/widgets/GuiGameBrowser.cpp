@@ -30,12 +30,6 @@
 #define ROW_TEXT_PAD		6		// room kept at the row's right end
 #define ROW_STAR_INSET		6		// favorite star: distance from the row's right edge
 #define ROW_FONT			18
-#define CHIP_FONT			12
-#define CHIP_Y				-1		// the chip is centred on where the row's text looks centred (a pixel above the row's middle, see ROW_TEXT_Y)
-#define CHIP_TEXT_Y			1		// and its text on the chip, with the same allowance for descenders
-#define CHIP_PAD_X			7		// chip edge to its text
-#define CHIP_H				17
-#define CHIP_STAR_GAP		6		// chip to the star slot beside it
 #define STRIP_FONT			15
 #define STRIP_SPACE			5		// between the position and "of 13"
 
@@ -236,12 +230,6 @@ GuiGameBrowser::GuiGameBrowser(int w, int h, int stripH, int barH)
 	const GuiPaint rowHeld = GuiPaint().color(rowPressColor(theme.highlight, theme.accent)).stroke(1.5f, theme.accent);
 	const GuiShapeStyle rowStyle = GuiShapeStyle(GuiPaint()).onFocus(rowLit).onPress(rowHeld);
 
-	// the device chips are darker than the card, so they stand out from it
-	PixelColor chipFill = theme.surface;
-	chipFill.r = (uint8_t)(theme.surface.r + (theme.outlineStrong.r - theme.surface.r) * 0.3f + 0.5f);
-	chipFill.g = (uint8_t)(theme.surface.g + (theme.outlineStrong.g - theme.surface.g) * 0.3f + 0.5f);
-	chipFill.b = (uint8_t)(theme.surface.b + (theme.outlineStrong.b - theme.surface.b) * 0.3f + 0.5f);
-
 	for(int i=0; i<FILE_PAGESIZE; ++i)
 	{
 		fileListText[i] = new GuiText(nullptr, ROW_FONT, theme.text);
@@ -258,16 +246,7 @@ GuiGameBrowser::GuiGameBrowser(int w, int h, int stripH, int barH)
 		fileList[i] = new GuiButton(rowWidth, ROW_HEIGHT);
 		fileList[i]->setParent(this);
 
-		chipOn[i] = false;
-		chipShape[i] = new GuiShape(0, CHIP_H);
-		chipShape[i]->setParent(fileList[i]);
-		chipShape[i]->setCapsule();
-		chipShape[i]->setPaint(GuiPaint().color(chipFill).stroke(1.0f, theme.outlineStrong));
-		chipShape[i]->setAlignment(ALIGN_H::RIGHT, ALIGN_V::MIDDLE);
-		chipText[i] = new GuiText(nullptr, CHIP_FONT, theme.textMuted);
-		chipText[i]->setParent(chipShape[i]);
-		chipText[i]->setAlignment(ALIGN_H::CENTRE, ALIGN_V::MIDDLE);
-		chipText[i]->setPosition(0, CHIP_TEXT_Y);
+
 		fileList[i]->setLabel(fileListText[i]);
 		fileList[i]->setImage(fileListBg[i]);
 		fileList[i]->setPosition(BROWSER_PAD, rowTop + ROW_HEIGHT*i);
@@ -329,8 +308,6 @@ GuiGameBrowser::~GuiGameBrowser()
 	for(int i=0; i<FILE_PAGESIZE; i++)
 	{
 		delete fileListText[i];
-		delete chipText[i];
-		delete chipShape[i];
 		delete fileList[i];
 		delete fileListBg[i];
 
@@ -485,12 +462,6 @@ void GuiGameBrowser::draw()
 	for(uint32_t i=0; i<FILE_PAGESIZE; ++i)
 	{
 		fileList[i]->draw();
-
-		if(chipOn[i] && fileList[i]->isVisible())
-		{
-			chipShape[i]->draw();
-			chipText[i]->draw();
-		}
 	}
 
 	// nothing to scroll in an empty list
@@ -711,32 +682,13 @@ void GuiGameBrowser::update(InputController * controller)
 					starOnRight = true;
 				}
 
-				// Favorites and Recent hold games from every device: a chip says which one. The star slot
-				// stays reserved in Recent, so the chips line up whether or not a game is a favorite.
-				chipOn[i] = false;
-				int chipReserve = 0;
-				const char * chipLabel = nullptr;
-				if(InVirtualListView() && !browserList[browser.pageIndex+i].isdir)
-					chipLabel = StoredPathDeviceLabel(browserList[browser.pageIndex+i].filename);
-				if(chipLabel)
-				{
-					chipText[i]->setRawText(chipLabel);
-					const int chipW = chipText[i]->getTextWidth() + 2 * CHIP_PAD_X;
-					const int starSlot = InRecentView() ? iconStar->getWidth() + CHIP_STAR_GAP : 0;
-					chipShape[i]->setSize(chipW, CHIP_H);
-					chipShape[i]->setPosition(-(ROW_STAR_INSET + starSlot), CHIP_Y);
-					chipOn[i] = true;
-					chipReserve = chipW + starSlot + ROW_STAR_INSET - ROW_TEXT_PAD;
-					fileListText[i]->setMaxWidth(fileList[i]->getWidth() - ROW_TEXT_X - ROW_TEXT_PAD - chipReserve - 6);
-				}
-
 				fileList[i]->setIcon(fileListIcon[i]);
 				if(starOnRight)
 				{
 					fileListIcon[i]->setAlignment(ALIGN_H::RIGHT, ALIGN_V::MIDDLE);
 					fileListIcon[i]->setPosition(-ROW_STAR_INSET,ROW_ICON_Y);
-					// a long name ends before the star (and the chip) instead of running under it
-					fileListText[i]->setMaxWidth(fileList[i]->getWidth() - ROW_TEXT_X - ROW_STAR_INSET - iconStar->getWidth() - ROW_TEXT_PAD - chipReserve);
+					// a long name ends before the star instead of running under it
+					fileListText[i]->setMaxWidth(fileList[i]->getWidth() - ROW_TEXT_X - ROW_STAR_INSET - iconStar->getWidth() - ROW_TEXT_PAD);
 				}
 				else if(fileListIcon[i] != nullptr)
 				{

@@ -68,11 +68,6 @@ class GuiGameBrowser : public GuiElement
 		GuiText * stripIndex;	// the "2" before it. They are two texts so "of 13" is drawn the same whatever the number is:
 		bool stripHasPos;		// the glyphs are placed on whole pixels, so after a digit of another width "of" would get different spacing
 
-		// a small pill at the end of a row that says which device its game is on (Favorites and Recent)
-		GuiShape * chipShape[FILE_PAGESIZE];
-		GuiText * chipText[FILE_PAGESIZE];
-		bool chipOn[FILE_PAGESIZE];
-
 		GuiText * fileListText[FILE_PAGESIZE];
 		GuiShape * fileListBg[FILE_PAGESIZE];
 		GuiImage * fileListIcon[FILE_PAGESIZE];

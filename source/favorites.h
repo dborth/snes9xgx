@@ -58,8 +58,6 @@ const char * BrowseModeName(int mode);
 // Short name of a device for a small label ("SD", "USB", "SMB", "DVD"), or NULL if it has none.
 // All the SD slots of a GameCube are "SD".
 const char * DeviceChipLabel(int device);
-// The same for the device of a stored path (the "file name" of a Favorites or Recent entry)
-const char * StoredPathDeviceLabel(const char * stored);
 
 // Number of favorites, or -1 if the list can't be used (its file is out of reach)
 int FavoritesCount();

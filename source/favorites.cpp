@@ -752,17 +752,6 @@ const char * DeviceChipLabel(int device)
 	}
 }
 
-const char * StoredPathDeviceLabel(const char * stored)
-{
-	int device;
-	size_t rest;
-
-	if(!ParseTag(stored, &device, &rest))
-		return NULL;
-
-	return DeviceChipLabel(device);
-}
-
 int FavoritesCount()
 {
 	EnsureLoaded();

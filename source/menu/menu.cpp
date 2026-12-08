@@ -1302,15 +1302,11 @@ static int MenuGameSelection()
 	GuiTrigger trigHome;
 	trigHome.setButtonOnlyTrigger(-1, INPUT_BTN_HOME);
 
-	// The smaller buttons of this page: a pair centred under the list, each as wide as its own label needs
-	const int settingsW = MenuCompactButton::widthFor("Settings");
-	const int exitW = MenuCompactButton::widthFor("Exit");
-	const int pairGap = 32;
-	const int pairX = (sw - (settingsW + pairGap + exitW)) / 2;
+	// The smaller buttons of this page, each as wide as its own label needs: one at each end, as on the settings pages
 	MenuCompactButton settingsBtn("Settings", &iconSettings, ALIGN_H::LEFT, ALIGN_V::BOTTOM,
-		pairX, MENU_SETTINGS_BTN_Y, nullptr, settingsW);
-	MenuCompactButton exitBtn("Exit", &iconHome, ALIGN_H::LEFT, ALIGN_V::BOTTOM,
-		pairX + settingsW + pairGap, MENU_SETTINGS_BTN_Y, nullptr, exitW);
+		MENU_SETTINGS_EDGE, MENU_SETTINGS_BTN_Y);
+	MenuCompactButton exitBtn("Exit", &iconHome, ALIGN_H::RIGHT, ALIGN_V::BOTTOM,
+		-MENU_SETTINGS_EDGE, MENU_SETTINGS_BTN_Y);
 
 	#if defined(HW_RVL) || defined(HW_DOL)
 	exitBtn.setTrigger(&trigHome);
@@ -1382,14 +1378,6 @@ static int MenuGameSelection()
 	detailTitle.setPosition(detailCenterX, MENU_GAMELIST_Y + MENU_GAMELIST_ART_TOP + MENU_GAMELIST_ART_H + 10);
 	detailTitle.setMaxWidth(MENU_GAMELIST_DETAIL_W - 24);
 
-	// (pills of their own: the stock chips are nearly the color of the card)
-	MenuPill favoritePill("Favorite", true);
-	MenuPill devicePill("SD");
-	GuiLayout& chipRow = ui.row().gap(6).align(LAYOUT_ALIGN::CENTRE);
-	chipRow.add(favoritePill).add(devicePill);
-	chipRow.setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
-	chipRow.setPosition(detailCenterX, MENU_GAMELIST_Y + MENU_GAMELIST_ART_TOP + MENU_GAMELIST_ART_H + 38);
-
 	// The hints go in the bar across the bottom of the list card, the way the context strip is across
 	// the top: what the list is above, what the buttons do below. Gray, so they read as a label.
 	const GuiTheme& listTheme = GuiTheme::current();
@@ -1426,7 +1414,7 @@ static int MenuGameSelection()
 
 	static const char * const modeNames[MODE_TAB_COUNT] = { "Browse", "Favorites", "Recent" };
 	// These layouts are windows, and a window takes part in the focus change (B) unless told it cannot
-	for(GuiLayout * layout : { &chipRow, &hintRow, &emptyFavorites, &emptyRecent })
+	for(GuiLayout * layout : { &hintRow, &emptyFavorites, &emptyRecent })
 		layout->setFocus(-1);
 
 	GuiModeTabs tabs(modeNames);
@@ -1448,7 +1436,6 @@ static int MenuGameSelection()
 	menu->mainWindow.appendWithAutoRemove(&previewShadow);
 	menu->mainWindow.appendWithAutoRemove(&preview);
 	menu->mainWindow.appendWithAutoRemove(&detailTitle);
-	menu->mainWindow.appendWithAutoRemove(&chipRow);
 	menu->mainWindow.appendWithAutoRemove(&hintRow);
 	menu->mainWindow.appendWithAutoRemove(&buttonWindow);
 
@@ -1482,30 +1469,15 @@ static int MenuGameSelection()
 
 		bool isGame = false;
 		bool isFavorite = false;
-		const char * deviceLabel = nullptr;
 		if(haveEntry)
 		{
 			const BROWSERENTRY & e = browserList[browser.selIndex];
 			isGame = !e.isdir && !(inSz && browser.selIndex == 0);
 			isFavorite = e.favorite != 0;
 			detailTitle.setRawText(e.displayname);
-
-			if(isGame && InVirtualListView())
-				deviceLabel = StoredPathDeviceLabel(e.filename);
-			else if(isGame)
-			{
-				int device;
-				if(FindDevice(browser.dir, &device))
-					deviceLabel = DeviceChipLabel(device);
-			}
 		}
 		else
 			detailTitle.setText(mode == BROWSE_MODE_FILES ? "No game selected" : "");
-
-		if(deviceLabel)
-			devicePill.setText(deviceLabel);
-		devicePill.setVisible(deviceLabel != nullptr);
-		favoritePill.setVisible(isGame && isFavorite && mode != BROWSE_MODE_FAVORITES);
 
 		// + : only on a game that can be a favorite (or, in Favorites, taken off the list)
 		bool canFavorite = false;
@@ -4086,13 +4058,13 @@ static int MenuSettingsEmulation()
  ***************************************************************************/
 static int MenuSettings()
 {
-	ListPageLayout pageLayout(MENU_SETTINGS_EDGE); // the bars of the game list page
+	ListPageLayout pageLayout; // the bars and the logo of the game list page
 
 	int selection = MENU_NONE;
 
 	GuiText titleTxt("Settings", 26, (PixelColor){255, 255, 255, 255});
-	titleTxt.setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
-	titleTxt.setPosition(MENU_SETTINGS_TITLE_X, MENU_SETTINGS_TITLE_Y);
+	titleTxt.setAlignment(ALIGN_H::LEFT, ALIGN_V::MIDDLE); // on the line the game list's tabs are centred on
+	titleTxt.setPosition(MENU_SETTINGS_TITLE_X, MENU_SETTINGS_TITLE_CENTRE_Y - platform->getVideo()->getScreenHeight() / 2);
 
 	MenuIconData iconFile(icon_settings_file_png);
 	MenuIconData iconMenu(icon_settings_menu_png);
@@ -4196,7 +4168,7 @@ static int MenuSettings()
 
 static int MenuSettingsStorage()
 {
-	ListPageLayout pageLayout(MENU_SETTINGS_EDGE); // the bars of the game list page
+	ListPageLayout pageLayout; // the bars and the logo of the game list page
 
 	int selection = MENU_NONE;
 	int ret;
@@ -4217,8 +4189,8 @@ static int MenuSettingsStorage()
 		options.value[i][0] = 0;
 
 	GuiText titleTxt("Settings - Storage", 26, (PixelColor){255, 255, 255, 255});
-	titleTxt.setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
-	titleTxt.setPosition(MENU_SETTINGS_TITLE_X, MENU_SETTINGS_TITLE_Y);
+	titleTxt.setAlignment(ALIGN_H::LEFT, ALIGN_V::MIDDLE); // on the line the game list's tabs are centred on
+	titleTxt.setPosition(MENU_SETTINGS_TITLE_X, MENU_SETTINGS_TITLE_CENTRE_Y - platform->getVideo()->getScreenHeight() / 2);
 
 	GuiTrigger trigB;
 	trigB.setSecondaryTrigger();
@@ -4441,7 +4413,7 @@ void ChangeLanguage() {
 
 static int MenuSettingsMenu()
 {
-	ListPageLayout pageLayout(MENU_SETTINGS_EDGE); // the bars of the game list page
+	ListPageLayout pageLayout; // the bars and the logo of the game list page
 
 	int selection = MENU_NONE;
 	int ret;
@@ -4467,8 +4439,8 @@ static int MenuSettingsMenu()
 		options.value[i][0] = 0;
 
 	GuiText titleTxt("Settings - Menu", 26, (PixelColor){255, 255, 255, 255});
-	titleTxt.setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
-	titleTxt.setPosition(MENU_SETTINGS_TITLE_X, MENU_SETTINGS_TITLE_Y);
+	titleTxt.setAlignment(ALIGN_H::LEFT, ALIGN_V::MIDDLE); // on the line the game list's tabs are centred on
+	titleTxt.setPosition(MENU_SETTINGS_TITLE_X, MENU_SETTINGS_TITLE_CENTRE_Y - platform->getVideo()->getScreenHeight() / 2);
 
 	GuiTrigger trigB;
 	trigB.setSecondaryTrigger();
@@ -4636,7 +4608,7 @@ static int MenuSettingsMenu()
 
 static int MenuSettingsNetwork()
 {
-	ListPageLayout pageLayout(MENU_SETTINGS_EDGE); // the bars of the game list page
+	ListPageLayout pageLayout; // the bars and the logo of the game list page
 
 	int selection = MENU_NONE;
 	int ret;
@@ -4653,8 +4625,8 @@ static int MenuSettingsNetwork()
 		options.value[i][0] = 0;
 
 	GuiText titleTxt("Settings - Network Share", 26, (PixelColor){255, 255, 255, 255});
-	titleTxt.setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
-	titleTxt.setPosition(MENU_SETTINGS_TITLE_X, MENU_SETTINGS_TITLE_Y);
+	titleTxt.setAlignment(ALIGN_H::LEFT, ALIGN_V::MIDDLE); // on the line the game list's tabs are centred on
+	titleTxt.setPosition(MENU_SETTINGS_TITLE_X, MENU_SETTINGS_TITLE_CENTRE_Y - platform->getVideo()->getScreenHeight() / 2);
 
 	GuiTrigger trigB;
 	trigB.setSecondaryTrigger();
