@@ -38,16 +38,18 @@
 
 static ThreadSync & WorkerSync() { static ThreadSync s; return s; }
 static Mutex & SaveBufferLock()  { static Mutex m; return m; }
+static Mutex & ParseLock()       { static Mutex m; return m; }
 
 unsigned char *savebuffer = nullptr;
 uint8_t *ext_font_ttf = nullptr;
 
 static DIR *dir = nullptr;
 static volatile bool parseHalt = true;
+static bool parseBackground = false; // protected by ParseLock() - the worker is finishing a scan ParseDirectory() started
 static bool parseFilter = true;
 static char parsePrefix[MAXJOLIET + 1] = { 0 }; // if set, only entries whose name starts with this are listed
 static size_t parsePrefixLen = 0;
-static bool ParseDirEntries(int batchSize);
+static bool ParseDirEntries(int batchSize, bool * overflow);
 static int  ContinueParseTask(void *);
 static void * devicecallback(void *);
 int selectLoadedFile = 0;
@@ -180,11 +182,23 @@ void StopDeviceChecking()
 /****************************************************************************
  * HaltParseThread
  *
- * Tells an in-progress or queued directory scan to stop at its next opportunity
+ * Stops the background scan of a directory (the worker finishing a listing
+ * that ParseDirectory() started) and returns once the worker is not in the
+ * middle of a batch, so the caller may go on to reset or refill the browser.
+ * A scan that is being run to completion by ParseDirectory(true, ...) is not
+ * the background scan, and is left alone. Device removal stops either (see
+ * devicecallback).
+ *
+ * ParseLock() is only ever held for a batch or a short step of
+ * ParseDirectory(), never while waiting for the user or the GUI, so this
+ * can't hold up the GUI thread behind a prompt.
  ***************************************************************************/
 void HaltParseThread()
 {
-	parseHalt = true;
+	MutexLock guard(ParseLock());
+
+	if(parseBackground)
+		parseHalt = true;
 }
 
 /****************************************************************************
@@ -364,6 +378,7 @@ int GetWorkerThreadResult()
 void InitFileOpThreads()
 {
 	SaveBufferLock();
+	ParseLock();
 
 	WorkerSync();
 	workerThread.start(workercallback, nullptr, WORKER_THREAD_STACKSIZE, ThreadPriority::High, WakeWorkerThread);
@@ -679,10 +694,15 @@ void SelectBrowserEntry(int indexFound)
 	selectLoadedFile = 2; // selecting done
 }
 
-static bool ParseDirEntries(int batchSize)
+// The caller holds ParseLock(). *overflow is set if the list ran out of room - the caller tells
+// the user once the lock is released
+static bool ParseDirEntries(int batchSize, bool * overflow)
 {
 	if(!dir)
+	{
+		parseBackground = false;
 		return false;
+	}
 
 	struct dirent *entry = nullptr;
 	int isdir;
@@ -716,11 +736,14 @@ static bool ParseDirEntries(int batchSize)
 		if(parseFilter && !isdir && !IsGameFileName(entry->d_name))
 			continue;
 
-		if(!AddBrowserEntry())
+		if(browser.size >= MAX_BROWSER_SIZE)
 		{
 			listFull = true; // out of room - keep (and sort) what fits, ignore the rest
+			*overflow = true;
 			break;
 		}
+
+		AddBrowserEntry();
 
 		CopyString(browserList[browser.numEntries+i].filename, sizeof(browserList[0].filename), entry->d_name);
 		browserList[browser.numEntries+i].isdir = isdir; // flag this as a dir
@@ -757,7 +780,8 @@ static bool ParseDirEntries(int batchSize)
 	{
 		closedir(dir); // close directory
 		dir = nullptr;
-		
+		parseBackground = false;
+
 		return false; // no more entries
 	}
 	return true; // more entries
@@ -771,7 +795,17 @@ static bool ParseDirEntries(int batchSize)
  ***************************************************************************/
 static int ContinueParseTask(void *)
 {
-	if(ParseDirEntries(PARSE_BATCH_SIZE))
+	bool more;
+	bool overflow = false;
+	{
+		MutexLock guard(ParseLock());
+		more = ParseDirEntries(PARSE_BATCH_SIZE, &overflow);
+	}
+
+	if(overflow)
+		ErrorPrompt("Out of memory: too many files!");
+
+	if(more)
 		QueueBackgroundTask(ContinueParseTask, nullptr);
 
 	return 0;
@@ -785,34 +819,50 @@ int ParseDirectory(bool waitParse, bool filter, const char * namePrefix)
 	int retry = 1;
 	bool mounted = false;
 	int device;
-	parseFilter = filter;
-	snprintf(parsePrefix, sizeof(parsePrefix), "%s", namePrefix ? namePrefix : "");
-	parsePrefixLen = strlen(parsePrefix);
-	
-	ResetBrowser(); // reset browser
-	
+	DIR * d = nullptr;
+
+	{
+		// The worker may be part-way through an earlier scan. From here on it finds no
+		// directory to read, and the browser is ours alone to reset
+		MutexLock guard(ParseLock());
+
+		parseBackground = false;
+
+		if(dir)
+		{
+			closedir(dir);
+			dir = nullptr;
+		}
+
+		parseFilter = filter;
+		snprintf(parsePrefix, sizeof(parsePrefix), "%s", namePrefix ? namePrefix : "");
+		parsePrefixLen = strlen(parsePrefix);
+
+		ResetBrowser(); // reset browser
+	}
+
 	// add trailing slash
 	if(browser.dir[strlen(browser.dir)-1] != '/')
 		strcat(browser.dir, "/");
 
 	FindDevice(browser.dir, &device);
 
-	// open the directory
-	while(dir == nullptr && retry == 1)
+	// open the directory - mounting it and asking the user can wait on the GUI, so no lock is held
+	while(d == nullptr && retry == 1)
 	{
 		mounted = ChangeInterface(browser.dir, NOTSILENT);
 
 		if(mounted)
-			dir = opendir(browser.dir);
+			d = opendir(browser.dir);
 		else
 			return -1;
 
-		if(dir == nullptr)
+		if(d == nullptr)
 			retry = ErrorPromptRetry("Error opening directory!");
 	}
 
 	// if we can't open the dir, try higher levels
-	if (dir == nullptr)
+	if (d == nullptr)
 	{
 		char * devEnd = strrchr(browser.dir, '/');
 
@@ -825,43 +875,56 @@ int ParseDirectory(bool waitParse, bool filter, const char * namePrefix)
 				break;
 
 			devEnd[1] = 0; // strip remaining file listing
-			dir = opendir(browser.dir);
-			if (dir)
+			d = opendir(browser.dir);
+			if (d)
 				break;
 		}
 	}
-	
-	if(dir == nullptr)
+
+	if(d == nullptr)
 	{
 		if(device > DEVICE_AUTO)
 			platform->getFileSystem()->invalidateStorageDevice(device);
 		return -1;
 	}
 
-	// Always add a static "Up One Level" entry
-	AddBrowserEntry();
-	sprintf(browserList[0].filename, "..");
-	sprintf(browserList[0].displayname, "Up One Level");
-	browserList[0].isdir = 1; // flag this as a dir
-	browserList[0].icon = ICON_FOLDER;
-	browser.numEntries++;
-
-	parseHalt = false;
-
-	// Always show the first small batch right away
-	bool more = ParseDirEntries(PARSE_FIRST_BATCH);
-
-	if(waitParse) // caller needs the complete list before it can continue
+	bool overflow = false;
+	int numEntries;
 	{
-		while(more && !parseHalt)
-			more = ParseDirEntries(PARSE_BATCH_SIZE);
-	}
-	else if(more) // interactive browsing - show what we have, keep going in the background
-	{
-		QueueBackgroundTask(ContinueParseTask, nullptr);
+		MutexLock guard(ParseLock());
+
+		dir = d;
+
+		// Always add a static "Up One Level" entry
+		AddBrowserEntry();
+		sprintf(browserList[0].filename, "..");
+		sprintf(browserList[0].displayname, "Up One Level");
+		browserList[0].isdir = 1; // flag this as a dir
+		browserList[0].icon = ICON_FOLDER;
+		browser.numEntries++;
+
+		parseHalt = false;
+
+		// Always show the first small batch right away
+		bool more = ParseDirEntries(PARSE_FIRST_BATCH, &overflow);
+
+		if(waitParse) // caller needs the complete list before it can continue
+		{
+			while(more && !parseHalt)
+				more = ParseDirEntries(PARSE_BATCH_SIZE, &overflow);
+		}
+		else if(more) // interactive browsing - show what we have, keep going in the background
+		{
+			parseBackground = QueueBackgroundTask(ContinueParseTask, nullptr); // the worker can't start before the lock is released
+		}
+
+		numEntries = browser.numEntries;
 	}
 
-	return browser.numEntries;
+	if(overflow)
+		ErrorPrompt("Out of memory: too many files!");
+
+	return numEntries;
 }
 
 bool DirExists(const char * path) {
