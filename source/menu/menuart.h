@@ -145,6 +145,52 @@ class MenuButton : public GuiButton
 		MenuButtonShape face;
 };
 
+//!The smaller button of the game list and settings pages: a COMPACT face with an icon at the left and the label centred in
+//!the room beside it. As wide as its label needs (never narrower than MENU_BTN_COMPACT_MIN_W), so a longer translation
+//!gets a wider button. widthFor() says how wide, for placing a pair of buttons side by side.
+//!
+//!   MenuCompactButton backBtn("Go Back", &iconBack, ALIGN_H::LEFT, ALIGN_V::BOTTOM, 44, MENU_SETTINGS_BTN_Y, &trigB);
+class MenuCompactButton : public GuiButton
+{
+	public:
+		static int widthFor(const char * text, int minWidth = MENU_BTN_COMPACT_MIN_W)
+		{
+			GuiText measure(text, MENU_BTN_COMPACT_FONT, (PixelColor){0, 0, 0, 255});
+			return std::max(minWidth, (int)measure.getTextWidth() + MENU_BTN_COMPACT_TEXT_ROOM);
+		}
+
+		//!\param width 0: as wide as the label needs
+		MenuCompactButton(const char * text, GuiImageData * iconData, ALIGN_H h, ALIGN_V v, int x, int y,
+			GuiTrigger * extra = nullptr, int width = 0) :
+			GuiButton(width > 0 ? width : widthFor(text), MENU_BTN_COMPACT_H),
+			labelTxt(text, MENU_BTN_COMPACT_FONT, (PixelColor){0, 0, 0, 255}), face(MenuButtonShape::COMPACT), iconImg(iconData)
+		{
+			face.setSize(getWidth(), MENU_BTN_COMPACT_H);
+			iconImg.setAlignment(ALIGN_H::LEFT, ALIGN_V::MIDDLE);
+			iconImg.setPosition(MENU_BTN_COMPACT_ICON_X, 0);
+			labelTxt.setAlignment(ALIGN_H::CENTRE, ALIGN_V::MIDDLE);
+			labelTxt.setPosition(MENU_BTN_COMPACT_LABEL_SHIFT, MENU_BTN_COMPACT_LABEL_Y);
+
+			setAlignment(h, v);
+			setPosition(x, y);
+			setLabel(&labelTxt);
+			setIcon(&iconImg);
+			setImage(&face);
+			setTrigger(MenuPrimaryTrigger());
+			if(extra)
+				setTrigger(extra);
+			setEffectGrow();
+		}
+
+		//!The button points at its own label, face and icon, so it can't be copied
+		MenuCompactButton(const MenuCompactButton&) = delete;
+		MenuCompactButton& operator=(const MenuCompactButton&) = delete;
+
+		GuiText labelTxt;
+		MenuButtonShape face;
+		GuiImage iconImg;
+};
+
 //!A large tile button: icon above a wrapped label, centered at the top of its window, placed by x and y.
 //!wrapPad is how much narrower than the button the label wraps.
 //!

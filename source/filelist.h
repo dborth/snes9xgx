@@ -45,6 +45,8 @@
 #include "logo_over_png.h"
 #include "icon_settings_png.h"
 #include "icon_home_png.h"
+#include "icon_back_png.h"
+#include "icon_reset_png.h"
 #include "icon_credits_png.h"
 #include "icon_game_cheats_png.h"
 #include "icon_game_save_png.h"

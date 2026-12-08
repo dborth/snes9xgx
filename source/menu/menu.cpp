@@ -1196,16 +1196,20 @@ static bool AutoSaveLeavingGame()
 	return RunWithGuiUpdates(AutoSaveTask, nullptr, job);
 }
 
-static void BuildListContext(char * text, size_t textSize, char * position, size_t positionSize)
+static void BuildListContext(char * text, size_t textSize, int * position, int * total)
 {
-	position[0] = 0;
+	*position = 0;
+	*total = 0;
 
 	const int mode = CurrentBrowseMode();
 
 	// (Inside a folder the first row is "Up One Level": it is not one of the games, so it is not counted)
 	const int upRow = (mode == BROWSE_MODE_FILES && (browser.dir[0] != 0 || inSz)) ? 1 : 0;
 	if(browser.numEntries > upRow && browser.selIndex >= upRow && browser.selIndex < browser.numEntries)
-		snprintf(position, positionSize, "%d of %d", browser.selIndex + 1 - upRow, browser.numEntries - upRow);
+	{
+		*position = browser.selIndex + 1 - upRow;
+		*total = browser.numEntries - upRow;
+	}
 
 	if(inSz)
 	{
@@ -1260,15 +1264,16 @@ static void BuildListContext(char * text, size_t textSize, char * position, size
 		snprintf(text + strlen(text), textSize - strlen(text), " / %.*s", length[i], start[i]);
 }
 
-// The game list page has shorter bars than the other pages (see MENU_LIST_BAR_TOP_H); this puts
+// The game list page and the settings pages have shorter bars than the others (see MENU_LIST_BAR_TOP_H); this puts
 // them, and the logo with them, back as they were when the page ends, however it ends.
 struct ListPageLayout
 {
-	ListPageLayout()
+	//!\param logoRight How far the logo's right edge is from the screen's: where the page's content ends
+	ListPageLayout(int logoRight = MENU_GAMELIST_LOGO_RIGHT)
 	{
 		menu->bgTopImg.setBarHeight(MENU_LIST_BAR_TOP_H, true);
 		menu->bgBottomImg.setBarHeight(MENU_LIST_BAR_BOTTOM_H, true);
-		menu->btnLogo.setPosition(-MENU_GAMELIST_LOGO_RIGHT, MENU_GAMELIST_LOGO_Y);
+		menu->btnLogo.setPosition(-logoRight, MENU_GAMELIST_LOGO_Y);
 	}
 
 	~ListPageLayout()
@@ -1297,47 +1302,16 @@ static int MenuGameSelection()
 	GuiTrigger trigHome;
 	trigHome.setButtonOnlyTrigger(-1, INPUT_BTN_HOME);
 
-	// the smaller buttons of this page: centred as a pair, inside the area TVs that crop the picture show
-	GuiText settingsBtnTxt("Settings", 20, (PixelColor){0, 0, 0, 255});
-	GuiText exitBtnTxt("Exit", 20, (PixelColor){0, 0, 0, 255});
-
-	// both buttons are as wide as the longer label needs (a translation can be longer), but never narrower than
-	// MENU_BTN_COMPACT_MIN_W. The label is centred, so the icon's room is kept at both ends of it.
-	const int btnW = std::max(MENU_BTN_COMPACT_MIN_W,
-		std::max(settingsBtnTxt.getTextWidth(), exitBtnTxt.getTextWidth()) + 2 * MENU_BTN_COMPACT_ICON_ROOM);
-
-	GuiImage settingsBtnIcon(&iconSettings);
-	settingsBtnIcon.setAlignment(ALIGN_H::LEFT, ALIGN_V::MIDDLE);
-	settingsBtnIcon.setPosition(14,0);
-	MenuButtonShape settingsBtnImg(MenuButtonShape::COMPACT);
-	settingsBtnImg.setSize(btnW, MENU_BTN_COMPACT_H);
-	GuiButton settingsBtn(btnW, MENU_BTN_COMPACT_H);
-	settingsBtn.setAlignment(ALIGN_H::LEFT, ALIGN_V::BOTTOM);
-	settingsBtn.setPosition(sw / 2 - 12 - btnW, -MENU_LIST_SAFE_BOTTOM - 4);
-	settingsBtn.setLabel(&settingsBtnTxt);
-	settingsBtn.setIcon(&settingsBtnIcon);
-	settingsBtn.setImage(&settingsBtnImg);
-	settingsBtn.setTrigger(trigA);
-	settingsBtn.setEffectGrow();
-
-	GuiImage exitBtnIcon(&iconHome);
-	exitBtnIcon.setAlignment(ALIGN_H::LEFT, ALIGN_V::MIDDLE);
-	exitBtnIcon.setPosition(14,0);
-	MenuButtonShape exitBtnImg(MenuButtonShape::COMPACT);
-	exitBtnImg.setSize(btnW, MENU_BTN_COMPACT_H);
-	GuiButton exitBtn(btnW, MENU_BTN_COMPACT_H);
-	exitBtn.setAlignment(ALIGN_H::LEFT, ALIGN_V::BOTTOM);
-	exitBtn.setPosition(sw / 2 + 12, -MENU_LIST_SAFE_BOTTOM - 4);
-	exitBtn.setLabel(&exitBtnTxt);
-	exitBtn.setIcon(&exitBtnIcon);
-	exitBtn.setImage(&exitBtnImg);
-	exitBtn.setTrigger(trigA);
+	// The smaller buttons of this page: a pair centred under the list, as wide as the longer label needs
+	const int btnW = std::max(MenuCompactButton::widthFor("Settings"), MenuCompactButton::widthFor("Exit"));
+	MenuCompactButton settingsBtn("Settings", &iconSettings, ALIGN_H::LEFT, ALIGN_V::BOTTOM,
+		sw / 2 - 12 - btnW, MENU_SETTINGS_BTN_Y, nullptr, btnW);
+	MenuCompactButton exitBtn("Exit", &iconHome, ALIGN_H::LEFT, ALIGN_V::BOTTOM,
+		sw / 2 + 12, MENU_SETTINGS_BTN_Y, nullptr, btnW);
 
 	#if defined(HW_RVL) || defined(HW_DOL)
 	exitBtn.setTrigger(&trigHome);
 	#endif
-
-	exitBtn.setEffectGrow();
 
 	GuiWindow buttonWindow(platform->getVideo()->getScreenWidth(), platform->getVideo()->getScreenHeight());
 	buttonWindow.append(&settingsBtn);
@@ -1385,16 +1359,10 @@ static int MenuGameSelection()
 	gameBrowser.setPosition(MENU_GAMELIST_X, MENU_GAMELIST_Y);
 	ResetBrowser();
 
-	// The detail card beside the list: the cover at the top (centred in a box of its own), then the
-	// game's name and what is known about it. Positions here are from the screen's centre.
+	// What is known about the game, beside the list, on the page itself: the cover (centred in a box of its
+	// own), then the game's name and what it is. Positions here are from the screen's centre.
 	const int detailCenterX = MENU_GAMELIST_DETAIL_X + MENU_GAMELIST_DETAIL_W / 2 - sw / 2;
 	const int artCenterY = MENU_GAMELIST_Y + MENU_GAMELIST_ART_TOP + MENU_GAMELIST_ART_H / 2 - sh / 2;
-
-	GuiShape detailCard(MENU_GAMELIST_DETAIL_W, MENU_GAMELIST_H);
-	detailCard.setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
-	detailCard.setPosition(MENU_GAMELIST_DETAIL_X, MENU_GAMELIST_Y);
-	detailCard.setCorners(GuiCorners(GuiTheme::current().radius));
-	detailCard.setPaint(MenuDetailCardPaint());
 
 	MenuCoverShadow previewShadow;
 	previewShadow.setAlignment(ALIGN_H::CENTRE, ALIGN_V::MIDDLE);
@@ -1423,11 +1391,11 @@ static int MenuGameSelection()
 	// the top: what the list is above, what the buttons do below. Gray, so they read as a label.
 	const GuiTheme& listTheme = GuiTheme::current();
 	GuiGlyph& glyphOpen = ui.glyph(GLYPH::BUTTON, "A");
-	GuiLabel& labelOpen = ui.label("Open").fontSize(15).textColor(listTheme.textMuted);
+	GuiLabel& labelOpen = ui.label("Open").fontSize(15).textColor(listTheme.textMuted).nudgeY(1);
 	GuiLayout& hintOpen = ui.row().gap(7).align(LAYOUT_ALIGN::CENTRE);
 	hintOpen.add(glyphOpen).add(labelOpen);
 	GuiGlyph& glyphFavorite = ui.glyph(GLYPH::PLUS);
-	GuiLabel& labelFavorite = ui.label("Favorite").fontSize(15).textColor(listTheme.textMuted);
+	GuiLabel& labelFavorite = ui.label("Favorite").fontSize(15).textColor(listTheme.textMuted).nudgeY(1);
 	GuiLayout& hintFavorite = ui.row().gap(7).align(LAYOUT_ALIGN::CENTRE);
 	hintFavorite.add(glyphFavorite).add(labelFavorite);
 	GuiLayout& hintRow = ui.row().size(MENU_GAMELIST_W, MENU_GAMELIST_BAR_H).gap(22).align(LAYOUT_ALIGN::CENTRE)
@@ -1474,7 +1442,6 @@ static int MenuGameSelection()
 	menu->mainWindow.appendWithAutoRemove(&gameBrowser);
 	menu->mainWindow.appendWithAutoRemove(&emptyFavorites);
 	menu->mainWindow.appendWithAutoRemove(&emptyRecent);
-	menu->mainWindow.appendWithAutoRemove(&detailCard);
 	menu->mainWindow.appendWithAutoRemove(&previewShadow);
 	menu->mainWindow.appendWithAutoRemove(&preview);
 	menu->mainWindow.appendWithAutoRemove(&detailTitle);
@@ -1503,9 +1470,9 @@ static int MenuGameSelection()
 		tabs.setMode(mode);
 
 		char text[MAXPATHLEN + 16];
-		char position[24];
-		BuildListContext(text, sizeof(text), position, sizeof(position));
-		gameBrowser.setContext(text, position);
+		int position, total;
+		BuildListContext(text, sizeof(text), &position, &total);
+		gameBrowser.setContext(text, position, total);
 
 		emptyFavorites.setVisible(browser.numEntries == 0 && mode == BROWSE_MODE_FAVORITES);
 		emptyRecent.setVisible(browser.numEntries == 0 && mode == BROWSE_MODE_RECENT);
@@ -4116,11 +4083,13 @@ static int MenuSettingsEmulation()
  ***************************************************************************/
 static int MenuSettings()
 {
+	ListPageLayout pageLayout(MENU_SETTINGS_EDGE); // the bars of the game list page
+
 	int selection = MENU_NONE;
 
 	GuiText titleTxt("Settings", 26, (PixelColor){255, 255, 255, 255});
 	titleTxt.setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
-	titleTxt.setPosition(50,50);
+	titleTxt.setPosition(MENU_SETTINGS_TITLE_X, MENU_SETTINGS_TITLE_Y);
 
 	MenuIconData iconFile(icon_settings_file_png);
 	MenuIconData iconMenu(icon_settings_menu_png);
@@ -4138,9 +4107,11 @@ static int MenuSettings()
 
 	MenuLargeButton creditsBtn("Credits", &iconCredits, 125, 250);
 
-	MenuButton backBtn(MenuButtonShape::LONG, "Go Back", ALIGN_H::LEFT, ALIGN_V::BOTTOM, 90, -35, &trigB);
+	GuiImageData iconBack(icon_back_png);
+	GuiImageData iconReset(icon_reset_png);
+	MenuCompactButton backBtn("Go Back", &iconBack, ALIGN_H::LEFT, ALIGN_V::BOTTOM, MENU_SETTINGS_EDGE, MENU_SETTINGS_BTN_Y, &trigB);
 
-	MenuButton resetBtn(MenuButtonShape::LONG, "Reset Settings", ALIGN_H::RIGHT, ALIGN_V::BOTTOM, -90, -35);
+	MenuCompactButton resetBtn("Reset Settings", &iconReset, ALIGN_H::RIGHT, ALIGN_V::BOTTOM, -MENU_SETTINGS_EDGE, MENU_SETTINGS_BTN_Y);
 
 	GuiWindow w(platform->getVideo()->getScreenWidth(), platform->getVideo()->getScreenHeight());
 	w.append(&titleTxt);
@@ -4222,6 +4193,8 @@ static int MenuSettings()
 
 static int MenuSettingsStorage()
 {
+	ListPageLayout pageLayout(MENU_SETTINGS_EDGE); // the bars of the game list page
+
 	int selection = MENU_NONE;
 	int ret;
 	int i = 0;
@@ -4242,15 +4215,16 @@ static int MenuSettingsStorage()
 
 	GuiText titleTxt("Settings - Storage", 26, (PixelColor){255, 255, 255, 255});
 	titleTxt.setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
-	titleTxt.setPosition(50,50);
+	titleTxt.setPosition(MENU_SETTINGS_TITLE_X, MENU_SETTINGS_TITLE_Y);
 
 	GuiTrigger trigB;
 	trigB.setSecondaryTrigger();
 
-	MenuButton backBtn(MenuButtonShape::LONG, "Go Back", ALIGN_H::LEFT, ALIGN_V::BOTTOM, 90, -35, &trigB);
+	GuiImageData iconBack(icon_back_png);
+	MenuCompactButton backBtn("Go Back", &iconBack, ALIGN_H::LEFT, ALIGN_V::BOTTOM, MENU_SETTINGS_EDGE, MENU_SETTINGS_BTN_Y, &trigB);
 
-	GuiOptionBrowser optionBrowser(MENU_OPTIONS_W, MENU_OPTIONS_H, &options);
-	optionBrowser.setPosition(0, MENU_LIST_Y);
+	GuiOptionBrowser optionBrowser(MENU_OPTIONS_W, MENU_SETTINGS_LIST_H, &options);
+	optionBrowser.setPosition(0, MENU_SETTINGS_LIST_Y);
 	optionBrowser.setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
 	optionBrowser.setCol2Position(215);
 
@@ -4464,6 +4438,8 @@ void ChangeLanguage() {
 
 static int MenuSettingsMenu()
 {
+	ListPageLayout pageLayout(MENU_SETTINGS_EDGE); // the bars of the game list page
+
 	int selection = MENU_NONE;
 	int ret;
 	int i = 0;
@@ -4489,15 +4465,16 @@ static int MenuSettingsMenu()
 
 	GuiText titleTxt("Settings - Menu", 26, (PixelColor){255, 255, 255, 255});
 	titleTxt.setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
-	titleTxt.setPosition(50,50);
+	titleTxt.setPosition(MENU_SETTINGS_TITLE_X, MENU_SETTINGS_TITLE_Y);
 
 	GuiTrigger trigB;
 	trigB.setSecondaryTrigger();
 
-	MenuButton backBtn(MenuButtonShape::LONG, "Go Back", ALIGN_H::LEFT, ALIGN_V::BOTTOM, 90, -35, &trigB);
+	GuiImageData iconBack(icon_back_png);
+	MenuCompactButton backBtn("Go Back", &iconBack, ALIGN_H::LEFT, ALIGN_V::BOTTOM, MENU_SETTINGS_EDGE, MENU_SETTINGS_BTN_Y, &trigB);
 
-	GuiOptionBrowser optionBrowser(MENU_OPTIONS_W, MENU_OPTIONS_H, &options);
-	optionBrowser.setPosition(0, MENU_LIST_Y);
+	GuiOptionBrowser optionBrowser(MENU_OPTIONS_W, MENU_SETTINGS_LIST_H, &options);
+	optionBrowser.setPosition(0, MENU_SETTINGS_LIST_Y);
 	optionBrowser.setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
 	optionBrowser.setCol2Position(275);
 
@@ -4656,6 +4633,8 @@ static int MenuSettingsMenu()
 
 static int MenuSettingsNetwork()
 {
+	ListPageLayout pageLayout(MENU_SETTINGS_EDGE); // the bars of the game list page
+
 	int selection = MENU_NONE;
 	int ret;
 	int i = 0;
@@ -4672,15 +4651,16 @@ static int MenuSettingsNetwork()
 
 	GuiText titleTxt("Settings - Network Share", 26, (PixelColor){255, 255, 255, 255});
 	titleTxt.setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
-	titleTxt.setPosition(50,50);
+	titleTxt.setPosition(MENU_SETTINGS_TITLE_X, MENU_SETTINGS_TITLE_Y);
 
 	GuiTrigger trigB;
 	trigB.setSecondaryTrigger();
 
-	MenuButton backBtn(MenuButtonShape::LONG, "Go Back", ALIGN_H::LEFT, ALIGN_V::BOTTOM, 90, -35, &trigB);
+	GuiImageData iconBack(icon_back_png);
+	MenuCompactButton backBtn("Go Back", &iconBack, ALIGN_H::LEFT, ALIGN_V::BOTTOM, MENU_SETTINGS_EDGE, MENU_SETTINGS_BTN_Y, &trigB);
 
-	GuiOptionBrowser optionBrowser(MENU_OPTIONS_W, MENU_OPTIONS_H, &options);
-	optionBrowser.setPosition(0, MENU_LIST_Y);
+	GuiOptionBrowser optionBrowser(MENU_OPTIONS_W, MENU_SETTINGS_LIST_H, &options);
+	optionBrowser.setPosition(0, MENU_SETTINGS_LIST_Y);
 	optionBrowser.setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
 	optionBrowser.setCol2Position(290);
 

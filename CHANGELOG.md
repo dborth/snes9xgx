@@ -4,7 +4,7 @@ All notable changes to Snes9x GX are recorded here, newest first. For the curren
 
 ## Unreleased
 * **Favorites.** Press + (Start on GameCube) on a game to mark it with a star (thanks TeleTubby666!)
-* **Game list layout.** Mode tabs in the header, a strip on the list that says where you are, a card beside it with the cover, the game's name and its device, and a row under the list that shows what the buttons do. The game list page has shorter bars and smaller buttons than the other pages
+* **Game list layout.** Mode tabs in the header, a strip on the list that says where you are, a card beside it with the cover, the game's name and its device, and a row under the list that shows what the buttons do.
 * **Game list modes: Browse | Favorites | Recent.** Press L / R (or - on a Wiimote) to switch. **Favorites** collects every starred game, from every device, A to Z; it replaces the Favorites entry on the device list. **Recent** shows the last 8 games you played, newest first. Each mode remembers its place, so switching back to Browse returns to the same folder
 * Fixed MSU1 stutters
 * Fixed ZIP file loading failures (from archives created from some tools), and ZIP load errors are now reported consistently

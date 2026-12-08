@@ -33,7 +33,11 @@
 #define MENU_LIST_SAFE_TOP		24
 #define MENU_LIST_SAFE_BOTTOM	32
 #define MENU_BTN_COMPACT_MIN_W	148		// the buttons grow past this to fit a longer label (translations)
-#define MENU_BTN_COMPACT_ICON_ROOM	42		// the icon, at the left, and the space around it; the label is centred, so this is kept at both ends
+#define MENU_BTN_COMPACT_FONT	20
+#define MENU_BTN_COMPACT_ICON_X	14		// the icon's distance from the button's left edge
+#define MENU_BTN_COMPACT_LABEL_SHIFT	14	// the label is centred in the room right of the icon (half the icon's right edge), not in the button
+#define MENU_BTN_COMPACT_LABEL_Y	2		// and sits this far low, so the tops and bottoms of its capitals (not its descenders) are centred
+#define MENU_BTN_COMPACT_TEXT_ROOM	72		// a label's width plus this is the button's width (when that is more than MENU_BTN_COMPACT_MIN_W)
 #define MENU_BTN_COMPACT_H		40
 #define MENU_BTN_COMPACT_RADIUS	20.0f
 #define MENU_BTN_COMPACT_LABEL_INSET	18
@@ -121,6 +125,15 @@
 #define MENU_GAMELIST_ART_TOP	34		// top of the detail card to the cover's box
 #define MENU_GAMELIST_ART_H		150		// the cover's box
 #define MENU_GAMELIST_ART_W		220
+// the settings pages (Settings and the pages in it) share the bars and buttons of the game list page; their content
+// card takes the game list card's place (same top edge, same height) and the logo ends where it does
+#define MENU_SETTINGS_TITLE_X		50
+#define MENU_SETTINGS_TITLE_Y		27
+#define MENU_SETTINGS_LIST_Y		MENU_GAMELIST_Y
+#define MENU_SETTINGS_LIST_H		MENU_GAMELIST_H
+#define MENU_SETTINGS_EDGE			MENU_PAGE_MARGIN	// the card's left and right edges (the options card is 552 wide)
+#define MENU_SETTINGS_BTN_Y			(-MENU_LIST_SAFE_BOTTOM - 4)
+
 #define MENU_GAMELIST_TABS_X	MENU_GAMELIST_X	// the tabs start where the list does, and the logo ends where the detail card does
 #define MENU_GAMELIST_LOGO_RIGHT	MENU_GAMELIST_X
 #define MENU_GAMELIST_TABS_Y	27

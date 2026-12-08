@@ -53,7 +53,8 @@ class GuiGameBrowser : public GuiElement
 		void refreshPreview();
 
 		//!Sets the strip's text (where the list is, or what it holds) and, at its right end, where the selection is in it
-		void setContext(const char * text, const char * position);
+		//!\param position The selection's place in the list, 1 to total (0: not shown)
+		void setContext(const char * text, int position, int total);
 	protected:
 		int stripH;
 		int barH;
@@ -63,7 +64,9 @@ class GuiGameBrowser : public GuiElement
 		GuiShape * stripShape;
 		GuiShape * stripLine;
 		GuiText * stripText;
-		GuiText * stripPos;
+		GuiText * stripPos;		// "of 13", at the right end
+		GuiText * stripIndex;	// the "2" before it. They are two texts so "of 13" is drawn the same whatever the number is:
+		bool stripHasPos;		// the glyphs are placed on whole pixels, so after a digit of another width "of" would get different spacing
 
 		// a small pill at the end of a row that says which device its game is on (Favorites and Recent)
 		GuiShape * chipShape[FILE_PAGESIZE];

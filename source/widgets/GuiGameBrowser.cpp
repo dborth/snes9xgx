@@ -31,10 +31,13 @@
 #define ROW_STAR_INSET		6		// favorite star: distance from the row's right edge
 #define ROW_FONT			18
 #define CHIP_FONT			12
+#define CHIP_Y				-1		// the chip is centred on where the row's text looks centred (a pixel above the row's middle, see ROW_TEXT_Y)
+#define CHIP_TEXT_Y			1		// and its text on the chip, with the same allowance for descenders
 #define CHIP_PAD_X			7		// chip edge to its text
 #define CHIP_H				17
 #define CHIP_STAR_GAP		6		// chip to the star slot beside it
 #define STRIP_FONT			15
+#define STRIP_SPACE			5		// between the position and "of 13"
 
 //! Step size (in rows) for one scroll action while the on-screen scrollbar
 //! arrow is held, based on how long it's been held continuously.
@@ -92,6 +95,8 @@ GuiGameBrowser::GuiGameBrowser(int w, int h, int stripH, int barH)
 	stripLine = nullptr;
 	stripText = nullptr;
 	stripPos = nullptr;
+	stripIndex = nullptr;
+	stripHasPos = false;
 	if(stripH > 0)
 	{
 		const float r = theme.radius - 1.0f;
@@ -119,6 +124,11 @@ GuiGameBrowser::GuiGameBrowser(int w, int h, int stripH, int barH)
 		stripPos->setParent(stripShape);
 		stripPos->setAlignment(ALIGN_H::RIGHT, ALIGN_V::MIDDLE);
 		stripPos->setPosition(-13, ROW_TEXT_Y);
+
+		stripIndex = new GuiText(nullptr, STRIP_FONT - 2, theme.textMuted);
+		stripIndex->setParent(stripShape);
+		stripIndex->setAlignment(ALIGN_H::RIGHT, ALIGN_V::MIDDLE);
+		stripIndex->setPosition(-13, ROW_TEXT_Y);
 	}
 
 	// the bar across the bottom: the same gray as the strip, with the card's bottom corners
@@ -257,6 +267,7 @@ GuiGameBrowser::GuiGameBrowser(int w, int h, int stripH, int barH)
 		chipText[i] = new GuiText(nullptr, CHIP_FONT, theme.textMuted);
 		chipText[i]->setParent(chipShape[i]);
 		chipText[i]->setAlignment(ALIGN_H::CENTRE, ALIGN_V::MIDDLE);
+		chipText[i]->setPosition(0, CHIP_TEXT_Y);
 		fileList[i]->setLabel(fileListText[i]);
 		fileList[i]->setImage(fileListBg[i]);
 		fileList[i]->setPosition(BROWSER_PAD, rowTop + ROW_HEIGHT*i);
@@ -291,6 +302,7 @@ GuiGameBrowser::~GuiGameBrowser()
 
 	delete stripText;
 	delete stripPos;
+	delete stripIndex;
 	delete stripShape;
 	delete stripLine;
 	delete barShape;
@@ -327,13 +339,23 @@ GuiGameBrowser::~GuiGameBrowser()
 	}
 }
 
-void GuiGameBrowser::setContext(const char * text, const char * position)
+void GuiGameBrowser::setContext(const char * text, int position, int total)
 {
 	if(!stripText)
 		return;
 
 	stripText->setRawText(text ? text : "");
-	stripPos->setRawText(position ? position : "");
+
+	stripHasPos = position > 0 && total > 0;
+	if(stripHasPos)
+	{
+		char s[24];
+		snprintf(s, sizeof(s), "of %d", total);
+		stripPos->setRawText(s);
+		snprintf(s, sizeof(s), "%d", position);
+		stripIndex->setRawText(s);
+		stripIndex->setPosition(-(13 + stripPos->getTextWidth() + STRIP_SPACE), ROW_TEXT_Y);
+	}
 }
 
 void GuiGameBrowser::setFocus(int f)
@@ -447,7 +469,11 @@ void GuiGameBrowser::draw()
 		stripShape->draw();
 		stripLine->draw();
 		stripText->draw();
-		stripPos->draw();
+		if(stripHasPos)
+		{
+			stripPos->draw();
+			stripIndex->draw();
+		}
 	}
 
 	if(barShape)
@@ -698,7 +724,7 @@ void GuiGameBrowser::update(InputController * controller)
 					const int chipW = chipText[i]->getTextWidth() + 2 * CHIP_PAD_X;
 					const int starSlot = InRecentView() ? iconStar->getWidth() + CHIP_STAR_GAP : 0;
 					chipShape[i]->setSize(chipW, CHIP_H);
-					chipShape[i]->setPosition(-(ROW_STAR_INSET + starSlot), ROW_ICON_Y);
+					chipShape[i]->setPosition(-(ROW_STAR_INSET + starSlot), CHIP_Y);
 					chipOn[i] = true;
 					chipReserve = chipW + starSlot + ROW_STAR_INSET - ROW_TEXT_PAD;
 					fileListText[i]->setMaxWidth(fileList[i]->getWidth() - ROW_TEXT_X - ROW_TEXT_PAD - chipReserve - 6);
