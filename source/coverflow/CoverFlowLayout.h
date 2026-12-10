@@ -9,6 +9,7 @@
 #pragma once
 
 #include <cmath>
+#include <algorithm>
 
 namespace CoverFlowLayout
 {
@@ -71,5 +72,61 @@ namespace CoverFlowLayout
 		if(topRow > lastTop) topRow = lastTop;
 		if(topRow < 0) topRow = 0;
 		return topRow;
+	}
+
+	//!Where the selection goes after one step of input. dx and dy are -1, 0 or 1 (left/right, up/down).
+	//!A flow moves one cover for any direction; a grid moves a cell sideways and a row up or down.
+	//!Nothing moves past the first or last entry, except that down in a grid from a row above the last
+	//!one ends on the last entry (the row below is short).
+	static inline int NextSelection(bool grid, int columns, int selected, int total, int dx, int dy)
+	{
+		if(total <= 0)
+			return selected;
+		int flowStep = dx + dy; // a flow moves one cover, even for diagonal input
+		if(flowStep > 1) flowStep = 1;
+		if(flowStep < -1) flowStep = -1;
+		const int step = grid ? dx + dy * columns : flowStep;
+		if(step == 0)
+			return selected;
+		const int target = selected + step;
+		if(target < 0)
+			return selected;
+		if(target > total - 1)
+		{
+			if(grid && dy > 0 && columns > 0 && selected / columns < (total - 1) / columns)
+				return total - 1;
+			return selected;
+		}
+		return target;
+	}
+
+	//!The entry a pointer at x selects when dragging along a track (trackLeft, trackWidth): the ends are the
+	//!first and last entries, and a pointer past either end stays on it.
+	static inline int TrackIndex(int x, int trackLeft, int trackWidth, int total)
+	{
+		if(total <= 1 || trackWidth <= 0)
+			return 0;
+		float fraction = (float)(x - trackLeft) / (float)trackWidth;
+		fraction = std::min(1.0f, std::max(0.0f, fraction));
+		return (int)std::floor(fraction * (float)(total - 1) + 0.5f);
+	}
+
+	//!The "up" arrow of the Up One Level tile: a head over a shaft, sized from the tile
+	struct UpArrowShape
+	{
+		int headWidth, headHeight, shaftWidth, shaftHeight;
+		int height() const { return headHeight + shaftHeight; }
+	};
+
+	static inline UpArrowShape UpArrow(int boxWidth, int boxHeight)
+	{
+		int size = std::min(boxWidth, boxHeight) * 55 / 100;
+		if(size < 8) size = 8;
+		UpArrowShape a;
+		a.headWidth = size;
+		a.headHeight = size * 55 / 100;
+		a.shaftWidth = size * 30 / 100;
+		a.shaftHeight = size * 55 / 100;
+		return a;
 	}
 }

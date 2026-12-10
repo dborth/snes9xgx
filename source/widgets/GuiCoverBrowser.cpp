@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 
 #include "../filebrowser.h"
 #include "../coverflow/CoverMemory.h"
@@ -25,6 +26,7 @@
 #define FLOW_TRACK_H		6
 #define FLOW_THUMB_W		40
 #define FLOW_THUMB_H		10
+#define TRACK_GRAB			14		// how far from the track a press still takes hold of it
 #define FLOW_PREFETCH		6		// covers kept ready either side of the selection
 #define GRID_COLS			5
 #define GRID_ROWS			2
@@ -134,6 +136,22 @@ GuiCoverBrowser::GuiCoverBrowser(int w, int h, int stripHIn, int barHIn, GuiImag
 	tileTab->setCorners(GuiCorners(4.0f, 4.0f, 0.0f, 0.0f));
 	tileTab->setPaint(GuiPaint().color(FOLDER_COLOR));
 
+	// the Up One Level tile
+	plate = new GuiShape(16, 16);
+	plate->setParent(this);
+	plate->setAlignment(ALIGN_H::CENTRE, ALIGN_V::MIDDLE);
+	plate->setCorners(GuiCorners(8.0f));
+	plate->setPaint(GuiPaint().color(theme.textMuted));
+	arrowHead = new GuiShape(16, 16);
+	arrowHead->setParent(this);
+	arrowHead->setAlignment(ALIGN_H::CENTRE, ALIGN_V::MIDDLE);
+	arrowHead->setShape(SHAPE::TRIANGLE_UP);
+	arrowHead->setPaint(GuiPaint().color(theme.surface));
+	arrowShaft = new GuiShape(16, 16);
+	arrowShaft->setParent(this);
+	arrowShaft->setAlignment(ALIGN_H::CENTRE, ALIGN_V::MIDDLE);
+	arrowShaft->setPaint(GuiPaint().color(theme.surface));
+
 	trackShape = new GuiShape(w - 2 * FLOW_TRACK_MARGIN, FLOW_TRACK_H);
 	trackShape->setParent(this);
 	trackShape->setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
@@ -157,6 +175,7 @@ GuiCoverBrowser::GuiCoverBrowser(int w, int h, int stripHIn, int barHIn, GuiImag
 		gridLabel[i]->setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
 		gridLabel[i]->setMaxWidth(GRID_CELL_W + 8);
 		gridLabelIndex[i] = -1;
+		gridLabelSelected[i] = false;
 	}
 }
 
@@ -175,6 +194,9 @@ GuiCoverBrowser::~GuiCoverBrowser()
 	delete highlight;
 	delete tile;
 	delete tileTab;
+	delete plate;
+	delete arrowHead;
+	delete arrowShaft;
 	delete trackShape;
 	delete thumbShape;
 	delete title;
@@ -256,6 +278,7 @@ void GuiCoverBrowser::flush()
 	for(int i = 0; i < GRID_LABELS; i++)
 		gridLabelIndex[i] = -1;
 	hitCount = 0;
+	dragging = false;
 	topRow = 0;
 }
 
@@ -355,6 +378,12 @@ int GuiCoverBrowser::hitAt(int x, int y) const
 	return -1;
 }
 
+bool GuiCoverBrowser::isUpEntry(int index)
+{
+	// fileop.cpp adds it first in every folder, as "..": "Up One Level"
+	return index >= 0 && index < browser.numEntries && browserList[index].isdir && strcmp(browserList[index].filename, "..") == 0;
+}
+
 void GuiCoverBrowser::setTitle(GuiText * text, int & shownIndex, int index)
 {
 	if(shownIndex == index)
@@ -388,29 +417,39 @@ void GuiCoverBrowser::update(InputController * controller)
 
 	if(focus == 1)
 	{
-		int target = selected;
-		if(grid)
-		{
-			if(controller->left()) target = selected - 1;
-			else if(controller->right()) target = selected + 1;
-			else if(controller->up()) target = selected - GRID_COLS;
-			else if(controller->down()) target = selected + GRID_COLS;
-		}
-		else
-		{
-			if(controller->left() || controller->up()) target = selected - 1;
-			else if(controller->right() || controller->down()) target = selected + 1;
-		}
+		int dx = 0, dy = 0;
+		if(controller->left()) dx = -1;
+		else if(controller->right()) dx = 1;
+		else if(controller->up()) dy = -1;
+		else if(controller->down()) dy = 1;
 
-		if(target < 0)
-			target = selected; // nothing before the first
-		if(target > n - 1)
-			target = (selected / GRID_COLS < (n - 1) / GRID_COLS && grid) ? n - 1 : selected; // grid: down from a row above the last one ends on the last entry
+		const int target = CoverFlowLayout::NextSelection(grid, GRID_COLS, selected, n, dx, dy);
 		if(target != selected)
 			select(target);
 	}
 
-	if(trigPrimary.isClicked(controller))
+	// Dragging along the track: press on it, then the row follows the pointer while the button is held
+	bool onTrack = false;
+	if(!grid && n > 1 && pad.validPointer)
+	{
+		if(trigPrimary.isHeld(controller))
+		{
+			if(!dragging && pad.cursor_x >= trackX - TRACK_GRAB && pad.cursor_x < trackX + trackWidth + TRACK_GRAB &&
+			   pad.cursor_y >= trackY - TRACK_GRAB && pad.cursor_y < trackY + FLOW_TRACK_H + TRACK_GRAB)
+				dragging = true;
+			if(dragging)
+			{
+				select(CoverFlowLayout::TrackIndex(pad.cursor_x, trackX, trackWidth, n));
+				onTrack = true;
+			}
+		}
+		else
+			dragging = false;
+	}
+	else
+		dragging = false;
+
+	if(!onTrack && trigPrimary.isClicked(controller))
 	{
 		if(hover >= 0 && hover != browser.selIndex)
 		{
@@ -418,7 +457,7 @@ void GuiCoverBrowser::update(InputController * controller)
 			if(grid)
 				activated = true;	// grid cells do not move: one click opens
 		}
-		else if(hover >= 0 || focus == 1)
+		else if(hover >= 0 || (focus == 1 && !pad.isTouch)) // a touch on nothing does nothing
 			activated = true;
 	}
 }
@@ -464,7 +503,27 @@ void GuiCoverBrowser::drawEntry(int index, float centerX, float centerY, int box
 		highlight->draw();
 	}
 
-	if(e.isdir)
+	if(isUpEntry(index))
+	{
+		// Up One Level: a plate with an arrow on it
+		const int pw = (int)(drawW * 0.64f), ph = (int)(drawH * 0.8f);
+		plate->setSize(pw, ph);
+		plate->setPosition((int)relX, (int)relY);
+		plate->setAlpha(alpha);
+		plate->draw();
+
+		const CoverFlowLayout::UpArrowShape g = CoverFlowLayout::UpArrow(pw, ph);
+		const int top = (int)relY - g.height() / 2;
+		arrowHead->setSize(g.headWidth, g.headHeight);
+		arrowHead->setPosition((int)relX, top + g.headHeight / 2);
+		arrowHead->setAlpha(alpha);
+		arrowHead->draw();
+		arrowShaft->setSize(g.shaftWidth, g.shaftHeight);
+		arrowShaft->setPosition((int)relX, top + g.headHeight + g.shaftHeight / 2);
+		arrowShaft->setAlpha(alpha);
+		arrowShaft->draw();
+	}
+	else if(e.isdir)
 	{
 		// a folder: body below, tab on its top left
 		const int bodyW = (int)(drawW * 0.62f), bodyH = (int)(drawH * 0.52f);
@@ -549,6 +608,9 @@ void GuiCoverBrowser::drawFlow(float seconds)
 	const int trackW = width - 2 * FLOW_TRACK_MARGIN;
 	const int trackY = height - barH - FLOW_TRACK_ABOVE_BAR;
 	trackShape->setPosition(FLOW_TRACK_MARGIN, trackY);
+	trackX = getLeft() + FLOW_TRACK_MARGIN;
+	this->trackY = getTop() + trackY;
+	this->trackWidth = trackW;
 	trackShape->draw();
 	thumbShape->setPosition(FLOW_TRACK_MARGIN + (int)(fraction * (trackW - FLOW_THUMB_W)), trackY + (FLOW_TRACK_H - FLOW_THUMB_H) / 2);
 	thumbShape->draw();
@@ -579,7 +641,13 @@ void GuiCoverBrowser::drawGrid()
 
 		setTitle(label, gridLabelIndex[slot], i);
 		label->setPosition((int)(left + GRID_CELL_W / 2.0f - width / 2.0f), (int)(top + GRID_CELL_H + 4));
-		label->setScroll(i == browser.selIndex ? SCROLL::HORIZONTAL : SCROLL::NONE);
+		const bool isSelected = i == browser.selIndex;
+		if(gridLabelSelected[slot] != isSelected)
+		{
+			gridLabelSelected[slot] = isSelected;
+			label->setColor(isSelected ? GuiTheme::current().text : GuiTheme::current().textMuted);
+		}
+		label->setScroll(isSelected ? SCROLL::HORIZONTAL : SCROLL::NONE);
 		label->draw();
 	}
 }

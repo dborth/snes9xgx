@@ -113,6 +113,7 @@ namespace CoverMemory
 
 		if(pool.isReserved())
 		{
+			LOG_INFO("[coverflow] released: at most %d of %d covers were in use", pool.highWater(), pool.slotCount());
 			if(platform && platform->getVideo() && platform->getVideo()->getImageRenderer())
 				platform->getVideo()->getImageRenderer()->setTexturePool(nullptr);
 			const int leaked = pool.destroy();

@@ -77,6 +77,7 @@ class GuiCoverBrowser : public GuiElement
 		void addHit(float centerX, float centerY, int w, int h, int index);
 		int hitAt(int x, int y) const;
 		void setTitle(GuiText * text, int & shownIndex, int index);
+		static bool isUpEntry(int index);
 
 		const int stripH;
 		const int barH;
@@ -106,6 +107,9 @@ class GuiCoverBrowser : public GuiElement
 		GuiShape * highlight;
 		GuiShape * tile;			//!< folder / device tile body
 		GuiShape * tileTab;
+		GuiShape * plate;			//!< the Up One Level tile: a plate with an arrow on it
+		GuiShape * arrowHead;
+		GuiShape * arrowShaft;
 		GuiShape * trackShape;
 		GuiShape * thumbShape;
 		GuiTrigger trigPrimary;
@@ -114,10 +118,13 @@ class GuiCoverBrowser : public GuiElement
 		static const int GRID_LABELS = 10;
 		GuiText * gridLabel[GRID_LABELS];
 		int gridLabelIndex[GRID_LABELS];
+		bool gridLabelSelected[GRID_LABELS];
 
 		float position = 0.0f;		//!< where the flow is, in list indices (glides toward browser.selIndex)
 		int topRow = 0;				//!< first visible grid row
 		int requestedIndex = -1;
+		int trackX = 0, trackY = 0, trackWidth = 0;	//!< the flow's track on screen, for dragging
+		bool dragging = false;								//!< the pointer holds the track
 		int lastCursorX = -1;
 		int lastCursorY = -1;
 		bool activated = false;
