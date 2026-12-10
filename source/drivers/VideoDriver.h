@@ -15,6 +15,7 @@
 #include FT_FREETYPE_H
 
 #include "Mesh.h"
+#include "TexturePool.h"
 
 // PixelColor and MeshVertex live in Mesh.h so host builds can use them without FreeType
 
@@ -102,6 +103,18 @@ class ImageRenderer
 		{
 			return width <= allocWidth && height <= allocHeight;
 		}
+		//!---- Optional: textures stored in a TexturePool (see TexturePool.h) ----
+		//!Whether textures of this format can live in a pool on this platform. The defaults say no,
+		//!and callers then use plain createTexture() textures.
+		virtual bool supportsTexturePool(TextureFormat format) const { (void)format; return false; }
+		//!Bytes one texture of this size takes in the given format (padding included); 0 if unsupported
+		virtual size_t textureBytes(int width, int height, TextureFormat format) const { (void)width; (void)height; (void)format; return 0; }
+		//!Makes pool the pool this renderer recognises: drawTexture() uses its format for textures it
+		//!owns, loadTextureData() converts into it, destroyTexture() hands slots back. nullptr detaches.
+		//!Detach before the pool is destroyed.
+		virtual void setTexturePool(TexturePool * pool) { (void)pool; }
+		//!Takes a slot from pool for a texture of this size, or nullptr (pool full, or too big for a slot)
+		virtual void * createTextureInPool(TexturePool & pool, int width, int height) { (void)pool; (void)width; (void)height; return nullptr; }
 		//!Destroys a texture created by createTexture.
 		virtual void destroyTexture(void * texture) = 0;
 		//!Draws a texture created by createTexture.

@@ -12,6 +12,7 @@
 #include <memory>
 
 #include "Gui.h"
+#include "../drivers/TexturePool.h"
 
 namespace {
 	uint8_t * scratchBuffer = nullptr;
@@ -88,6 +89,14 @@ GuiImageData::GuiImageData(void * tex, int w, int h, bool takeOwnership)
 GuiImageData::~GuiImageData()
 {
 	clear();
+}
+
+void GuiImageData::setTexturePool(TexturePool * pool)
+{
+	if(pool == texturePool)
+		return;
+	clear();
+	texturePool = pool;
 }
 
 void GuiImageData::clear()
@@ -271,12 +280,20 @@ bool GuiImageData::uploadDecoded(DecodedImage && decoded)
 	int h = decoded.height;
 	bool assetScaled = decoded.assetScaled;
 
-	bool haveUsableTexture = texture && (!ownsTexture || platform->getVideo()->getImageRenderer()->canReuseTexture(capWidth, capHeight, w, h));
+	ImageRenderer * renderer = platform->getVideo()->getImageRenderer();
+	const bool pooled = texturePool && renderer->supportsTexturePool(texturePool->format());
+
+	// A pooled texture owns a whole slot, big enough for the largest image the pool takes,
+	// so any image that fits the pool's box reuses it
+	if(pooled && (w > texturePool->maxWidth() || h > texturePool->maxHeight()))
+		return false;
+
+	bool haveUsableTexture = texture && (!ownsTexture || (pooled ? true : renderer->canReuseTexture(capWidth, capHeight, w, h)));
 
 	void * newTexture = texture;
 	if(!haveUsableTexture)
 	{
-		newTexture = platform->getVideo()->getImageRenderer()->createTexture(w, h);
+		newTexture = pooled ? renderer->createTextureInPool(*texturePool, w, h) : renderer->createTexture(w, h);
 		if(!newTexture)
 			return false;
 	}
@@ -289,8 +306,8 @@ bool GuiImageData::uploadDecoded(DecodedImage && decoded)
 			platform->getVideo()->getImageRenderer()->destroyTexture(texture);
 		texture = newTexture;
 		ownsTexture = true;
-		capWidth = w;
-		capHeight = h;
+		capWidth = pooled ? texturePool->maxWidth() : w;
+		capHeight = pooled ? texturePool->maxHeight() : h;
 	}
 
 	if(assetScaled)

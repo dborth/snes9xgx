@@ -15,6 +15,7 @@
 #include <ogc/irq.h>
 
 #include "OgcVideoDriver.h"
+#include "OgcTexFormat.h"
 
 #ifdef HW_RVL
 #include "wii/WiiPlatform.h"
@@ -456,9 +457,36 @@ static inline uint32_t OgcTiledPixelOffset(int x, int y, int padWidth)
 	return ((((y >> 2) * (padWidth >> 2) + (x >> 2)) << 5) + ((y & 3) << 2) + (x & 3)) << 1;
 }
 
+#if TEXTURE_POOL_ENABLED
+size_t OgcImageRenderer::textureBytes(int width, int height, TextureFormat format) const
+{
+	switch(format)
+	{
+		case TextureFormat::RGB565: return OgcTexFormat::rgb565Bytes(width, height);
+		case TextureFormat::RGBA8: return OgcTexFormat::rgba8Bytes(width, height);
+	}
+	return 0;
+}
+
+void * OgcImageRenderer::createTextureInPool(TexturePool & fromPool, int width, int height)
+{
+	if(fromPool.format() != TextureFormat::RGB565 || width > fromPool.maxWidth() || height > fromPool.maxHeight())
+		return nullptr;
+	return fromPool.acquire();
+}
+#endif
+
 void OgcImageRenderer::loadTextureData(void* texture, const uint8_t* rgba, int width, int height)
 {
 	if(!texture || !rgba) return;
+#if TEXTURE_POOL_ENABLED
+	if(pool && pool->owns(texture))
+	{
+		OgcTexFormat::rgbaToRgb565((uint8_t*)texture, rgba, width, height);
+		DCFlushRange(texture, OgcTexFormat::rgb565Bytes(width, height));
+		return;
+	}
+#endif
 	uint8_t* dst = (uint8_t*)texture;
 	int padWidth = width + (4 - width % 4) % 4;
 	int padHeight = height + (4 - height % 4) % 4;
@@ -486,6 +514,9 @@ void OgcImageRenderer::loadTextureData(void* texture, const uint8_t* rgba, int w
 void OgcImageRenderer::fillTexture(void* texture, int width, int height, ImageRenderer::PixelSourceFn source, void* userdata)
 {
 	if(!texture || !source) return;
+#if TEXTURE_POOL_ENABLED
+	if(pool && pool->owns(texture)) return;	// pooled textures are filled from decoded images only
+#endif
 	uint8_t* dst = (uint8_t*)texture;
 	int padWidth = width + (4 - width % 4) % 4;
 	int padHeight = height + (4 - height % 4) % 4;
@@ -514,6 +545,13 @@ void OgcImageRenderer::fillTexture(void* texture, int width, int height, ImageRe
 
 void OgcImageRenderer::destroyTexture(void * texture)
 {
+#if TEXTURE_POOL_ENABLED
+	if(texture && pool && pool->owns(texture))
+	{
+		pool->release(texture);
+		return;
+	}
+#endif
 	if(texture)
 		free(texture);
 }
@@ -525,7 +563,12 @@ void OgcImageRenderer::drawTexture(void * texture, float xpos, float ypos, uint1
 
 	GXTexObj texObj;
 
-	GX_InitTexObj(&texObj, texture, width, height, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+	u8 texFormat = GX_TF_RGBA8;
+#if TEXTURE_POOL_ENABLED
+	if(pool && pool->owns(texture))
+		texFormat = GX_TF_RGB565;
+#endif
+	GX_InitTexObj(&texObj, texture, width, height, texFormat, GX_CLAMP, GX_CLAMP, GX_FALSE);
 	GX_LoadTexObj(&texObj, GX_TEXMAP0);
 	GX_InvalidateTexAll();
 

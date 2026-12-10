@@ -27,7 +27,7 @@ BUILD		:=	build_wiiu
 EXECUTABLES	:=	executables
 
 CORE_SOURCES	:=	source/snes9x source/snes9x/apu
-SOURCES		:=	source source/menu source/libgui source/widgets source/utils source/utils/sz \
+SOURCES		:=	source source/menu source/libgui source/widgets source/coverflow source/utils source/utils/sz \
 				source/drivers source/drivers/wut source/drivers/wut/shaders \
 				$(CORE_SOURCES)
 INCLUDES	:=	source source/snes9x

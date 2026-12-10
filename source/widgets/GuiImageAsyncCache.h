@@ -66,6 +66,12 @@ class GuiImageAsyncCache
 		//!Drops every cached and in-flight entry (see class comment).
 		void flush();
 
+		//!Makes every cached image keep its texture in pool (nullptr: plain textures; see
+		//!GuiImageData::setTexturePool()). Call before the first request(); it flushes the cache.
+		//!The pool needs at least getCapacity() slots. flush() or shutdown() this cache before
+		//!the pool is destroyed.
+		void setTexturePool(TexturePool * pool);
+
 		//!Call once per frame, before get(). Cheap; does nothing most frames.
 		//!Must be called from the main/GPU thread.
 		//!\return true if a decoded image was uploaded this call (which can overwrite a slot's texture)

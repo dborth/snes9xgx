@@ -42,6 +42,13 @@ GuiImageAsyncCache::GuiImageAsyncCache(int capacityIn, int prefetchRadiusIn, int
 	threadRunning = thread.start(threadTrampoline, this, IMAGE_LOADING_THREAD_STACKSIZE, ThreadPriority::Low, nullptr);
 }
 
+void GuiImageAsyncCache::setTexturePool(TexturePool * pool)
+{
+	flush();
+	for(int i = 0; i < capacity; i++)
+		cache[i].image.setTexturePool(pool);
+}
+
 GuiImageAsyncCache::~GuiImageAsyncCache()
 {
 	shutdown();

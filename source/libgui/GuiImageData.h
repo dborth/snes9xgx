@@ -13,6 +13,8 @@
 //!Decodes compressed image data (PNG) into a platform-native texture created
 //!from it. Currently designed for use only with PNG files.
 //!\ingroup grp_core
+class TexturePool;
+
 class GuiImageData
 {
 	public:
@@ -116,12 +118,18 @@ class GuiImageData
 		//!(empty) state as a default-constructed GuiImageData. Useful for
 		//!explicitly freeing GPU memory before the object itself is destroyed.
 		void clear();
+		//!Makes this object keep its texture in a pool (see TexturePool.h) when the renderer supports
+		//!it: opaque RGB565, one fixed slot per object that is reused for every later image.
+		//!Drops any texture it holds. nullptr (the default) means plain textures.
+		//!The pool must outlive the texture: clear() this object before the pool is destroyed.
+		void setTexturePool(TexturePool * pool);
 	protected:
 		void * texture; //!< Attached platform-native texture
 		int height; //!< Height of image
 		int width; //!< Width of image
 	private:
 		bool ownsTexture; //!< Whether this object may destroy/replace texture
+		TexturePool * texturePool = nullptr; //!< see setTexturePool()
 		int capWidth; //!< Width texture was allocated to hold, if ownsTexture (0 otherwise)
 		int capHeight; //!< Height texture was allocated to hold, if ownsTexture (0 otherwise)
 		//!Decodes a PNG buffer, reusing the existing owned texture if it's

@@ -17,6 +17,7 @@
 #include "filebrowser.h"
 #include "fileop.h"
 #include "snes9x/memmap.h"
+#include "coverflow/CoverMemory.h"
 
 #include "libgui/GuiImageData.h"
 
@@ -119,6 +120,7 @@ void SwitchMemoryModeGame() {
 		return;
 
 	memoryMode = MEMORY_MODE_GAME;
+	CoverMemory::Release();
 	extmem_free(browserList);
 	browserList = nullptr;
 }
