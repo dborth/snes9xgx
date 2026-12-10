@@ -14,6 +14,16 @@
 
 class GuiImage;
 class GuiShape;
+class GuiCoverBrowser;
+
+//!How the game list is shown. List is always available; the others need the cover memory
+//!(see coverflow/CoverMemory.h) and are not compiled at all when COVERFLOW_ENABLED is 0.
+enum class GameBrowserView
+{
+	List,
+	CoverFlow,
+	Grid
+};
 
 #define FILE_PAGESIZE 			8		// rows per page (MAX_RECENT, the length of the Recent list, is one page)
 
@@ -55,6 +65,18 @@ class GuiGameBrowser : public GuiElement
 		//!Sets the strip's text (where the list is, or what it holds) and, at its right end, where the selection is in it
 		//!\param position The selection's place in the list, 1 to total (0: not shown)
 		void setContext(const char * text, int position, int total);
+
+		//!Shows the list as rows (the default) or as covers. Switching away from the rows frees the
+		//!preview cache (only one image cache is open at a time) and switching back rebuilds it.
+		//!Everything the owner uses (fileList[] clicks, browser.selIndex, triggerUpdate(), resetState(),
+		//!setContext()) works the same in every view; a click on the selected cover arrives as a click
+		//!on its row.
+		//!\return false if the view cannot be shown (compiled out, or not enough memory): the view is unchanged
+		bool setView(GameBrowserView newView);
+		GameBrowserView getView() const { return view; }
+		//!Width of the card in the cover views (the list's card keeps the width given to the constructor).
+		//!Set before the first setView() to a cover view.
+		void setCoverCardWidth(int w) { coverCardWidth = w; }
 	protected:
 		int stripH;
 		int barH;
@@ -119,4 +141,18 @@ class GuiGameBrowser : public GuiElement
 		bool previewSelHasPath = false; // whether the selected entry has a preview file to load at all
 		GuiImageData previewDefaultImage; // shown for entries with no preview; the panel is never left empty
 		void showPreview(GuiImageData * img, bool isDefault);
+
+		// what setPreviewImage() was given, so the cache can be rebuilt after a cover view
+		int previewCapacity = 0;
+		int previewRadius = 0;
+		int previewMaxWidth = 0;
+		int previewMaxHeight = 0;
+		void restorePreviewCache();
+
+		// cover views
+		GameBrowserView view = GameBrowserView::List;
+		GuiCoverBrowser * covers = nullptr;
+		int coverCardWidth = 0;
+		void leaveCoverView();
+		void updateCoverView(InputController * controller);
 };

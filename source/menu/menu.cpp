@@ -43,6 +43,7 @@
 #include "filelist.h"
 #include "libgui/Gui.h"
 #include "widgets/GuiWidgets.h"
+#include "coverflow/CoverFlowConfig.h"
 #include "menuart.h"
 #include "controllerstatus.h"
 #include "utils/pngcodec.h"
@@ -87,6 +88,11 @@ extern void ToggleCheat(uint32);
 #define BROWSE_MODE_PREV_BUTTON INPUT_TRIGGER_L
 #define BROWSE_MODE_NEXT_BUTTON INPUT_TRIGGER_R
 #define BROWSE_MODE_NEXT_ALT_BUTTON INPUT_BTN_MINUS
+
+// Steps the game list through its views: rows, Cover Flow, Grid. It is also the "View" button at the
+// bottom, which is how a Wiimote does it: - and L/R are taken by the tabs, and 1 and 2 are B and A
+// when the Wiimote is held sideways.
+#define BROWSER_VIEW_BUTTON INPUT_BTN_Y
 
 #ifndef HW_DOL
 static GuiImageData * pointer[4];
@@ -1343,6 +1349,14 @@ static int MenuGameSelection()
 	buttonWindow.append(&modePrevBtn);
 	buttonWindow.append(&modeNextBtn);
 
+#if COVERFLOW_ENABLED
+	// the view button, between Settings and Exit: rows -> Cover Flow -> Grid -> rows
+	GuiTrigger trigView;
+	trigView.setButtonOnlyTrigger(-1, BROWSER_VIEW_BUTTON);
+	MenuCompactButton viewBtn("View", nullptr, ALIGN_H::CENTRE, ALIGN_V::BOTTOM, 0, MENU_SETTINGS_BTN_Y, &trigView);
+	buttonWindow.append(&viewBtn);
+#endif
+
 	#ifdef __WIIU__
 	GuiButton hiddenHomeBtn;
 	hiddenHomeBtn.setSoundOver(nullptr);
@@ -1356,6 +1370,7 @@ static int MenuGameSelection()
 
 	GuiGameBrowser gameBrowser(MENU_GAMELIST_W, MENU_GAMELIST_H, MENU_GAMELIST_STRIP_H, MENU_GAMELIST_BAR_H);
 	gameBrowser.setPosition(MENU_GAMELIST_X, MENU_GAMELIST_Y);
+	gameBrowser.setCoverCardWidth(MENU_GAMELIST_COVER_W);
 	ResetBrowser();
 
 	// The game's cover, beside the list, on the page itself: centred in the space beside the list and as large
@@ -1490,6 +1505,32 @@ static int MenuGameSelection()
 	gameBrowser.fileList[0]->setState(STATE::SELECTED);
 	gameBrowser.triggerUpdate();
 	refreshListUi();
+
+#if COVERFLOW_ENABLED
+	// Shows the list as rows or covers. The cover views take the whole width, so the detail card
+	// (the cover beside the list) goes while they are up and the hints and empty messages widen.
+	// If the covers cannot be shown (not enough memory) the rows stay.
+	auto applyBrowserView = [&](int wanted)
+	{
+		GameBrowserView v = GameBrowserView::List;
+		if(wanted == BROWSERVIEW_COVERFLOW) v = GameBrowserView::CoverFlow;
+		else if(wanted == BROWSERVIEW_GRID) v = GameBrowserView::Grid;
+
+		if(!gameBrowser.setView(v))
+			gameBrowser.setView(GameBrowserView::List);
+
+		const bool covers = gameBrowser.getView() != GameBrowserView::List;
+		preview.setVisible(!covers);
+		if(covers)
+			previewShadow.setVisible(false); // back in the rows, the preview callback shows it again
+		const int cardW = covers ? MENU_GAMELIST_COVER_W : MENU_GAMELIST_W;
+		hintRow.size(cardW, MENU_GAMELIST_BAR_H);
+		emptyFavorites.size(cardW, 0);
+		emptyRecent.size(cardW, 0);
+		uiSignatureValid = false; // the strip is the covers' own: set it again
+	};
+	applyBrowserView(EmuSettings.browserView);
+#endif
 
 	while(selection == MENU_NONE)
 	{
@@ -1644,6 +1685,15 @@ static int MenuGameSelection()
 			else
 				gameBrowser.setState(STATE::DEFAULT);
 		}
+
+#if COVERFLOW_ENABLED
+		if(viewBtn.getState() == STATE::CLICKED)
+		{
+			viewBtn.resetState();
+			EmuSettings.browserView = ((int)gameBrowser.getView() + 1) % BROWSERVIEW_LENGTH; // the enums line up
+			applyBrowserView(EmuSettings.browserView);
+		}
+#endif
 
 		if(favoriteBtn.getState() == STATE::CLICKED)
 		{
@@ -4424,6 +4474,11 @@ static int MenuSettingsMenu()
 	sprintf(options.name[i++], "Rumble");
 	sprintf(options.name[i++], "Language");
 	sprintf(options.name[i++], "Preview Image");
+#if COVERFLOW_ENABLED
+	sprintf(options.name[i++], "Game List View");
+#else
+	options.name[i++][0] = 0; // Cover Flow is not built into this version
+#endif
 	options.length = i;
 
 	for(i=0; i < options.length; i++)
@@ -4503,6 +4558,11 @@ static int MenuSettingsMenu()
 				if(EmuSettings.previewImage >= PREVIEWIMAGE_LENGTH)
 					EmuSettings.previewImage = PREVIEWIMAGE_SCREENSHOT;
 				break;
+			case 7:
+				EmuSettings.browserView++;
+				if(EmuSettings.browserView >= BROWSERVIEW_LENGTH)
+					EmuSettings.browserView = BROWSERVIEW_LIST;
+				break;
 		}
 
 		if(ret >= 0 || firstRun)
@@ -4580,6 +4640,15 @@ static int MenuSettingsMenu()
 					sprintf(options.value[6], "Artwork");
 					break; 
 			}
+
+#if COVERFLOW_ENABLED
+			switch(EmuSettings.browserView)
+			{
+				case BROWSERVIEW_COVERFLOW: sprintf(options.value[7], "Cover Flow"); break;
+				case BROWSERVIEW_GRID: sprintf(options.value[7], "Grid"); break;
+				default: sprintf(options.value[7], "List"); break;
+			}
+#endif
 			
 			optionBrowser.triggerUpdate();
 		}

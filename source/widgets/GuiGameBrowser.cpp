@@ -6,6 +6,8 @@
 
 #include "libgui/Gui.h"
 #include "GuiGameBrowser.h"
+#include "GuiCoverBrowser.h"
+#include "../coverflow/CoverFlowConfig.h"
 #include "../filelist.h"
 #include "../filebrowser.h"
 #include "../favorites.h"
@@ -273,6 +275,9 @@ void GuiGameBrowser::releasePreviewCache()
 
 GuiGameBrowser::~GuiGameBrowser()
 {
+#if COVERFLOW_ENABLED
+	delete covers; // stops its cache and gives the cover memory back
+#endif
 	releasePreviewCache();
 
 	delete arrowUpBtn;
@@ -318,6 +323,10 @@ GuiGameBrowser::~GuiGameBrowser()
 
 void GuiGameBrowser::setContext(const char * text, int position, int total)
 {
+#if COVERFLOW_ENABLED
+	if(covers)
+		covers->setContext(text, position, total);
+#endif
 	if(!stripText)
 		return;
 
@@ -338,6 +347,10 @@ void GuiGameBrowser::setContext(const char * text, int position, int total)
 void GuiGameBrowser::setFocus(int f)
 {
 	focus = f;
+#if COVERFLOW_ENABLED
+	if(covers)
+		covers->setFocus(f);
+#endif
 
 	for(int i=0; i<FILE_PAGESIZE; i++)
 		fileList[i]->resetState();
@@ -356,6 +369,11 @@ void GuiGameBrowser::resetState()
 	{
 		fileList[i]->resetState();
 	}
+
+#if COVERFLOW_ENABLED
+	if(covers)
+		covers->flush(); // the listing changed: index N is another file now
+#endif
 
 	// The listing itself just changed (new folder/device) - index N no
 	// longer refers to the same file it used to, so any cached/in-flight
@@ -386,7 +404,12 @@ void GuiGameBrowser::setPreviewImage(GuiImage * target, GuiPreviewPathResolver r
 	}
 
 	releasePreviewCache(); // a cache set earlier
-	previewCache.reset(new GuiImageAsyncCache(capacity, prefetchRadius, maxImageWidth, maxImageHeight));
+	previewCapacity = capacity;
+	previewRadius = prefetchRadius;
+	previewMaxWidth = maxImageWidth;
+	previewMaxHeight = maxImageHeight;
+	if(view == GameBrowserView::List)
+		previewCache.reset(new GuiImageAsyncCache(capacity, prefetchRadius, maxImageWidth, maxImageHeight));
 	previewTarget = target;
 	previewLastImage = nullptr;
 	previewResolver = resolver;
@@ -411,6 +434,10 @@ void GuiGameBrowser::showPreview(GuiImageData * img, bool isDefault)
 
 void GuiGameBrowser::refreshPreview()
 {
+#if COVERFLOW_ENABLED
+	if(covers)
+		covers->flush();
+#endif
 	if(!previewCache)
 		return;
 
@@ -438,6 +465,15 @@ void GuiGameBrowser::draw()
 {
 	if(!this->isVisible())
 		return;
+
+#if COVERFLOW_ENABLED
+	if(view != GameBrowserView::List && covers)
+	{
+		covers->draw();
+		this->updateEffects();
+		return;
+	}
+#endif
 
 	cardShape->draw();
 
@@ -480,6 +516,14 @@ void GuiGameBrowser::update(InputController * controller)
 {
 	if(state == STATE::DISABLED || !controller)
 		return;
+
+#if COVERFLOW_ENABLED
+	if(view != GameBrowserView::List && covers)
+	{
+		updateCoverView(controller);
+		return;
+	}
+#endif
 
 	int position = 0;
 	int positionWiimote = 0;
@@ -830,4 +874,107 @@ void GuiGameBrowser::update(InputController * controller)
 
 	if(updateCB)
 		updateCB(this);
+}
+
+void GuiGameBrowser::restorePreviewCache()
+{
+	if(previewCache || !previewTarget || previewCapacity < 1)
+		return;
+
+	previewCache.reset(new GuiImageAsyncCache(previewCapacity, previewRadius, previewMaxWidth, previewMaxHeight));
+	previewLastImage = nullptr;
+	previewRequestedIndex = -1;
+	showPreview(&previewDefaultImage, true);
+}
+
+bool GuiGameBrowser::setView(GameBrowserView newView)
+{
+	if(newView == view)
+		return true;
+
+#if COVERFLOW_ENABLED
+	if(newView == GameBrowserView::List)
+	{
+		leaveCoverView();
+		return true;
+	}
+
+	if(coverCardWidth <= 0)
+		return false;
+
+	if(!covers)
+	{
+		covers = new GuiCoverBrowser(coverCardWidth, height, stripH, barH, &previewDefaultImage, iconStar);
+		covers->setParent(this);
+		covers->setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
+		covers->setPosition(0, 0);
+	}
+
+	// One image cache at a time: the list's goes while the covers are up
+	const bool fromList = view == GameBrowserView::List;
+	if(fromList)
+		releasePreviewCache();
+
+	const CoverLayout layout = newView == GameBrowserView::Grid ? CoverLayout::Grid : CoverLayout::Flow;
+	if(!covers->start(layout, previewResolver, previewResolverContext))
+	{
+		// not enough memory: stay with (or go back to) the rows
+		if(fromList)
+			restorePreviewCache();
+		else
+			leaveCoverView();
+		return false;
+	}
+
+	view = newView;
+	covers->setFocus(focus);
+	covers->setState(STATE::DEFAULT);
+	triggerUpdate();
+	return true;
+#else
+	return false;
+#endif
+}
+
+void GuiGameBrowser::leaveCoverView()
+{
+#if COVERFLOW_ENABLED
+	if(covers)
+		covers->stop();
+#endif
+	view = GameBrowserView::List;
+	restorePreviewCache();
+
+	// show the rows again, on the page the selection is on
+	triggerUpdate();
+	for(int i=0; i<FILE_PAGESIZE; i++)
+		fileList[i]->resetState();
+	if(focus == 1)
+		fileList[selectedItem]->setState(STATE::SELECTED);
+}
+
+void GuiGameBrowser::updateCoverView(InputController * controller)
+{
+#if COVERFLOW_ENABLED
+	if(!covers->isActive())
+	{
+		// the cover memory was taken back (a game is starting): back to the rows
+		leaveCoverView();
+		return;
+	}
+
+	covers->update(controller);
+
+	if(covers->takeSelectionChanged())
+		triggerUpdate(); // browser.selIndex / pageIndex were moved: follow them
+
+	// A or a click on the selected cover is a click on its row, which is what the owner waits for
+	if(covers->takeActivated())
+		fileList[selectedItem]->setState(STATE::CLICKED, controller->getChannel());
+
+	if(updateCB)
+		updateCB(this);
+#else
+	(void)controller;
+#endif
 }

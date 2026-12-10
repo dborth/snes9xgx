@@ -120,6 +120,7 @@
 #define MENU_GAMELIST_X			20
 #define MENU_GAMELIST_Y			94
 #define MENU_GAMELIST_W			330
+#define MENU_GAMELIST_COVER_W	600		// the card of the cover views: the whole width between the margins, the detail card is not shown
 #define MENU_GAMELIST_H			282		// context strip + 8 rows (6 pixels above and below them) + hint bar
 #define MENU_GAMELIST_STRIP_H	26
 #define MENU_GAMELIST_BAR_H		28		// the hint bar at the bottom of the list card
