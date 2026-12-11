@@ -78,6 +78,7 @@ class GuiCoverBrowser : public GuiElement
 		void drawFlow(float seconds);
 		void drawFlowFlat(float seconds);
 		void drawFlow3D(float seconds);
+		void drawFlowTrack(int n);
 		void drawCover3D(int index, float offset, float centerX, float floorY, bool reflection, float * bounds);
 		bool pictureFor(int index, float boxW, float boxH, Picture & picture);
 		void requestMissing();
@@ -142,6 +143,8 @@ class GuiCoverBrowser : public GuiElement
 		int trackX = 0, trackY = 0, trackWidth = 0, trackHeight = 0;	//!< the scroll bar on screen (flow: wide, grid: tall), for dragging
 		bool trackVisible = false;
 		bool dragging = false;								//!< the pointer holds the track
+		bool thumbHover = false;							//!< the pointer is on the thumb
+		int thumbLeft = 0, thumbTop = 0, thumbW = 0, thumbH = 0;	//!< the thumb on screen, as last drawn
 		// who is driving, per controller: its pointer, once it moves or touches, until a direction is pressed
 		bool usingPointer[CHANNELS] = { false, false, false, false };
 		bool haveCursor[CHANNELS] = { false, false, false, false };

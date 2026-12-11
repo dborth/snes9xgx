@@ -44,8 +44,9 @@ GuiViewSwitch::GuiViewSwitch()
 	iconBox(1, 0, 0, 0, 12, 2);
 	iconBox(2, 0, 0, 4, 12, 2);
 	iconBox(3, 1, 0, 0, 6, 10);
+	// 2 px between each side cover and the middle one: the 3 px wide boxes sit 1 px off a whole centre
 	iconBox(4, 1, -7, 0, 3, 7);
-	iconBox(5, 1, 7, 0, 3, 7);
+	iconBox(5, 1, 6, 0, 3, 7);
 	iconBox(6, 2, -3, -3, 4, 4);
 	iconBox(7, 2, 3, -3, 4, 4);
 	iconBox(8, 2, -3, 3, 4, 4);

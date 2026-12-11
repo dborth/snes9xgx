@@ -46,14 +46,29 @@ namespace CoverFlowArt
 		return !(neg && pos);
 	}
 
-	//!A folder: a body with a tab on its top left. The top left corner (the tab's, and the body's under it) is
-	//!square; the tab's top right and the body's other corners are rounded.
-	static inline bool InFolder(float x, float y, float w, float h)
+	//!A folder's two layers, which fill the picture: the front, a body with a square top left corner and the other
+	//!three rounded, and behind it the tab, which rises from the body's top left (rounded top left corner,
+	//!sloping right edge). The body is lighter, the tab darker.
+	static const int FOLDER_NONE = 0;
+	static const int FOLDER_TAB = 1;
+	static const int FOLDER_BODY = 2;
+
+	static inline int FolderLayer(float x, float y, float w, float h)
 	{
-		const float r = h * 0.08f;
-		const bool body = InRoundedRect(x, y, w * 0.10f, h * 0.28f, w * 0.90f, h * 0.88f, 0.0f, r, r, r);
-		const bool tab = InRoundedRect(x, y, w * 0.10f, h * 0.14f, w * 0.46f, h * 0.34f, 0.0f, r, 0.0f, 0.0f);
-		return body || tab;
+		const float x0 = w * 0.05f, x1 = w * 0.95f, y0 = h * 0.04f, y1 = h * 0.96f;
+		const float fw = x1 - x0, fh = y1 - y0;
+		const float r = fh * 0.12f;
+		const float bodyTop = y0 + fh * 0.15f;
+		if(InRoundedRect(x, y, x0, bodyTop, x1, y1, 0.0f, r, r, r))
+			return FOLDER_BODY;
+
+		// the tab: its top edge ends at 36% of the width, then the edge slopes down to 49% where the body takes over
+		const float slopeTopX = x0 + fw * 0.36f, slopeBottomX = x0 + fw * 0.49f;
+		const float slopeBottomY = bodyTop + fh * 0.03f;
+		if(y < y0 || y > slopeBottomY || !InRoundedRect(x, y, x0, y0, slopeBottomX, slopeBottomY, r, 0.0f, 0.0f, 0.0f))
+			return FOLDER_NONE;
+		const float edgeX = slopeTopX + (y - y0) * (slopeBottomX - slopeTopX) / (slopeBottomY - y0);
+		return x <= edgeX ? FOLDER_TAB : FOLDER_NONE;
 	}
 
 	static inline bool InPlate(float x, float y, float w, float h)
@@ -90,9 +105,33 @@ namespace CoverFlowArt
 		}
 	}
 
+	//!A two-colored folder: 4 x 4 samples per pixel, each taking the color of the layer it lands on, so the
+	//!edges between the layers and the outline are both anti-aliased. Pixels outside carry the body's color.
 	static inline void RenderFolder(uint8_t * rgba, int w, int h)
 	{
-		Render(rgba, w, h, 229, 185, 74, [=](float x, float y) { return InFolder(x, y, (float)w, (float)h); });
+		static const uint8_t bodyColor[3] = { 242, 197, 78 };
+		static const uint8_t tabColor[3] = { 232, 156, 56 };
+
+		for(int y = 0; y < h; y++)
+		{
+			for(int x = 0; x < w; x++)
+			{
+				int hit = 0, bodyHit = 0;
+				for(int sy = 0; sy < 4; sy++)
+				{
+					for(int sx = 0; sx < 4; sx++)
+					{
+						const int layer = FolderLayer(x + (sx + 0.5f) / 4.0f, y + (sy + 0.5f) / 4.0f, (float)w, (float)h);
+						hit += layer != FOLDER_NONE ? 1 : 0;
+						bodyHit += layer == FOLDER_BODY ? 1 : 0;
+					}
+				}
+				uint8_t * p = rgba + ((size_t)y * w + x) * 4;
+				for(int c = 0; c < 3; c++)
+					p[c] = hit ? (uint8_t)((bodyColor[c] * bodyHit + tabColor[c] * (hit - bodyHit)) / hit) : bodyColor[c];
+				p[3] = (uint8_t)(hit * 255 / 16);
+			}
+		}
 	}
 
 	//!A gray plate with a white arrow on it

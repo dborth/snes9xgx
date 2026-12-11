@@ -38,11 +38,15 @@
 #define GRID_LABEL_H		20
 #define GRID_ROW_GAP		8
 #define GRID_TOP			10		// strip to the first row
-#define GRID_MARGIN			20
+#define GRID_MARGIN_L		12		// card's left edge to the first column
+#define GRID_MARGIN_R		30		// last column to the card's right edge: the scroll bar sits in this gutter,
+									// clear of the selected cell's highlight
 #define GRID_BAR_W			6
 #define GRID_BAR_RIGHT		16		// the scroll bar's distance from the card's right edge
 #define GRID_PREFETCH		(GRID_COLS * GRID_ROWS)
 #define TRACK_GRAB			14		// how far from a scroll bar a press still takes hold of it
+#define THUMB_HOVER_X		8		// how far beside / above the thumb the pointer still lights it
+#define THUMB_HOVER_Y		6
 #define HIGHLIGHT_PAD		4
 #define STRIP_FONT			15
 #define STRIP_SPACE			5
@@ -146,7 +150,8 @@ GuiCoverBrowser::GuiCoverBrowser(int w, int h, int stripHIn, int barHIn, GuiImag
 	thumbShape->setParent(this);
 	thumbShape->setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
 	thumbShape->setCapsule();
-	thumbShape->setPaint(GuiPaint().color(theme.outlineStrong));
+	thumbShape->setStyle(GuiShapeStyle(GuiPaint().color(theme.outlineStrong))
+		.onFocus(GuiPaint().color(theme.accent)).onPress(GuiPaint().color(theme.accentDark)));
 
 	const int gridBarH = GRID_ROWS * (GRID_CELL_H + GRID_LABEL_H + GRID_ROW_GAP) - GRID_ROW_GAP;
 	gridTrack = new GuiShape(GRID_BAR_W, gridBarH);
@@ -159,7 +164,8 @@ GuiCoverBrowser::GuiCoverBrowser(int w, int h, int stripHIn, int barHIn, GuiImag
 	gridThumb->setParent(this);
 	gridThumb->setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
 	gridThumb->setCapsule();
-	gridThumb->setPaint(GuiPaint().color(theme.outlineStrong));
+	gridThumb->setStyle(GuiShapeStyle(GuiPaint().color(theme.outlineStrong))
+		.onFocus(GuiPaint().color(theme.accent)).onPress(GuiPaint().color(theme.accentDark)));
 
 	title = new GuiText(nullptr, 20, theme.text);
 	title->setParent(this);
@@ -573,6 +579,11 @@ void GuiCoverBrowser::update(InputController * controller)
 	else
 		dragging = false;
 
+	// the pointer on the thumb (a little beside it too: it is a thin target) lights it, as in the list
+	thumbHover = trackVisible && pad.validPointer && n > 1 &&
+		pad.cursor_x >= thumbLeft - THUMB_HOVER_X && pad.cursor_x < thumbLeft + thumbW + THUMB_HOVER_X &&
+		pad.cursor_y >= thumbTop - THUMB_HOVER_Y && pad.cursor_y < thumbTop + thumbH + THUMB_HOVER_Y;
+
 	if(!onTrack && trigPrimary.isClicked(controller))
 	{
 		if(pad.validPointer && usingPointer[channel])
@@ -684,6 +695,30 @@ void GuiCoverBrowser::drawEntry(int index, float centerX, float centerY, int box
 	}
 
 	addHit(centerX, centerY, (int)drawW, (int)drawH, index);
+}
+
+// The flow's scroll bar: where the row is in the list. The thumb is gray, blue while the pointer is
+// on it and while it is held, like the list's.
+void GuiCoverBrowser::drawFlowTrack(int n)
+{
+	const float fraction = n > 1 ? std::min(1.0f, std::max(0.0f, position / (float)(n - 1))) : 0.0f;
+	const int trackW = width - 2 * FLOW_TRACK_MARGIN;
+	const int trackLocalY = height - barH - FLOW_TRACK_ABOVE_BAR;
+	const int thumbLocalX = FLOW_TRACK_MARGIN + (int)(fraction * (trackW - FLOW_THUMB_W));
+	const int thumbLocalY = trackLocalY + (FLOW_TRACK_H - FLOW_THUMB_H) / 2;
+	trackShape->setPosition(FLOW_TRACK_MARGIN, trackLocalY);
+	trackShape->draw();
+	thumbShape->setPosition(thumbLocalX, thumbLocalY);
+	thumbShape->setState(dragging ? STATE::HELD : thumbHover ? STATE::SELECTED : STATE::DEFAULT);
+	thumbShape->draw();
+	trackX = getLeft() + FLOW_TRACK_MARGIN;
+	trackY = getTop() + trackLocalY;
+	trackWidth = trackW;
+	trackVisible = n > 1;
+	thumbLeft = getLeft() + thumbLocalX;
+	thumbTop = getTop() + thumbLocalY;
+	thumbW = FLOW_THUMB_W;
+	thumbH = FLOW_THUMB_H;
 }
 
 // One cover of the 3D flow: cut into strips, each a quad with its corners projected and its own part of
@@ -828,18 +863,7 @@ void GuiCoverBrowser::drawFlow3D(float seconds)
 	title->setPosition(0, stripH + FLOW_TITLE_TOP);
 	title->draw();
 
-	// where the row is in the list
-	const float fraction = n > 1 ? std::min(1.0f, std::max(0.0f, position / (float)(n - 1))) : 0.0f;
-	const int trackW = width - 2 * FLOW_TRACK_MARGIN;
-	const int trackLocalY = height - barH - FLOW_TRACK_ABOVE_BAR;
-	trackShape->setPosition(FLOW_TRACK_MARGIN, trackLocalY);
-	trackShape->draw();
-	thumbShape->setPosition(FLOW_TRACK_MARGIN + (int)(fraction * (trackW - FLOW_THUMB_W)), trackLocalY + (FLOW_TRACK_H - FLOW_THUMB_H) / 2);
-	thumbShape->draw();
-	trackX = getLeft() + FLOW_TRACK_MARGIN;
-	trackY = getTop() + trackLocalY;
-	trackWidth = trackW;
-	trackVisible = n > 1;
+	drawFlowTrack(n);
 }
 
 // The flow without 3D, for a renderer that cannot tilt a texture: narrower, shorter, fading covers
@@ -885,17 +909,7 @@ void GuiCoverBrowser::drawFlowFlat(float seconds)
 	title->setPosition(0, stripH + FLOW_TITLE_TOP);
 	title->draw();
 
-	const float fraction = n > 1 ? std::min(1.0f, std::max(0.0f, position / (float)(n - 1))) : 0.0f;
-	const int trackW = width - 2 * FLOW_TRACK_MARGIN;
-	const int trackLocalY = height - barH - FLOW_TRACK_ABOVE_BAR;
-	trackShape->setPosition(FLOW_TRACK_MARGIN, trackLocalY);
-	trackShape->draw();
-	thumbShape->setPosition(FLOW_TRACK_MARGIN + (int)(fraction * (trackW - FLOW_THUMB_W)), trackLocalY + (FLOW_TRACK_H - FLOW_THUMB_H) / 2);
-	thumbShape->draw();
-	trackX = getLeft() + FLOW_TRACK_MARGIN;
-	trackY = getTop() + trackLocalY;
-	trackWidth = trackW;
-	trackVisible = n > 1;
+	drawFlowTrack(n);
 }
 
 void GuiCoverBrowser::drawGrid()
@@ -903,7 +917,7 @@ void GuiCoverBrowser::drawGrid()
 	const int n = browser.numEntries;
 	topRow = CoverFlowLayout::GridTopRow(browser.selIndex, GRID_COLS, GRID_ROWS, n, topRow);
 
-	const int gapX = (width - 2 * GRID_MARGIN - GRID_COLS * GRID_CELL_W) / (GRID_COLS - 1);
+	const int gapX = (width - GRID_MARGIN_L - GRID_MARGIN_R - GRID_COLS * GRID_CELL_W) / (GRID_COLS - 1);
 	hitCount = 0;
 	for(int slot = 0; slot < GRID_COLS * GRID_ROWS; slot++)
 	{
@@ -917,7 +931,7 @@ void GuiCoverBrowser::drawGrid()
 			continue;
 		}
 
-		const float left = GRID_MARGIN + c * (GRID_CELL_W + gapX);
+		const float left = GRID_MARGIN_L + c * (GRID_CELL_W + gapX);
 		const float top = stripH + GRID_TOP + r * (GRID_CELL_H + GRID_LABEL_H + GRID_ROW_GAP);
 		drawEntry(i, left + GRID_CELL_W / 2.0f, top + GRID_CELL_H / 2.0f, GRID_CELL_W, GRID_CELL_H, 1.0f, 1.0f, 255, i == browser.selIndex);
 
@@ -954,11 +968,16 @@ void GuiCoverBrowser::drawGrid()
 		gridTrack->setPosition(barLocalX, barLocalY);
 		gridTrack->draw();
 		gridThumb->setPosition(barLocalX, thumbY);
+		gridThumb->setState(dragging ? STATE::HELD : thumbHover ? STATE::SELECTED : STATE::DEFAULT);
 		gridThumb->draw();
 
 		trackX = getLeft() + barLocalX;
 		trackY = getTop() + barLocalY;
 		trackHeight = barHeight;
+		thumbLeft = getLeft() + barLocalX;
+		thumbTop = getTop() + thumbY;
+		thumbW = GRID_BAR_W;
+		thumbH = thumbHeight;
 	}
 }
 
