@@ -1182,3 +1182,99 @@ msgstr ""
 
 msgid "under the terms of the GNU General Public License (GPL) Version 2."
 msgstr "sota els termes de la GNU General Public License (GPL) versió 2."
+
+msgid "Browse"
+msgstr "Explora"
+
+msgid "Favorites"
+msgstr "Preferits"
+
+msgid "Recent"
+msgstr "Recents"
+
+msgid "Favorite"
+msgstr "Preferit"
+
+msgid "Unfavorite"
+msgstr "No preferit"
+
+msgid "Remove"
+msgstr "Treu"
+
+msgid "Open"
+msgstr "Obre"
+
+msgid "View"
+msgstr "Vista"
+
+msgid "List"
+msgstr "Llista"
+
+msgid "Cover Flow"
+msgstr "Cover Flow"
+
+msgid "Grid"
+msgstr "Quadrícula"
+
+msgid "Game List View"
+msgstr "Vista de la llista"
+
+msgid "No favorites yet"
+msgstr "Encara no hi ha preferits"
+
+msgid "Highlight a game in Browse"
+msgstr "Selecciona un joc a Explora"
+
+msgid "and press + to add it here."
+msgstr "i prem + per afegir-lo aquí."
+
+msgid "No recent games yet"
+msgstr "Encara no hi ha jocs recents"
+
+msgid "The games you play show up here."
+msgstr "Els jocs que jugues apareixen aquí."
+
+msgid "Nothing here yet"
+msgstr "Encara no hi ha res"
+
+msgid "1 game, A to Z"
+msgstr "1 joc, de la A a la Z"
+
+msgid "%d games, A to Z"
+msgstr "%d jocs, de la A a la Z"
+
+msgid "Last played first"
+msgstr "Els últims jugats primer"
+
+msgid "Choose a location"
+msgstr "Tria una ubicació"
+
+msgid "of %d"
+msgstr "de %d"
+
+msgid "Favorites list is full!"
+msgstr "La llista de preferits és plena!"
+
+msgid "Favorites can't be used: settings location not available!"
+msgstr "No es poden usar els preferits: ubicació de la configuració no disponible!"
+
+msgid "Could not save favorites!"
+msgstr "No s'han pogut desar els preferits!"
+
+msgid "Invalid favorite entry!"
+msgstr "Entrada de preferit invàlida!"
+
+msgid "Empty or invalid ZIP file!"
+msgstr "Fitxer ZIP buit o invàlid!"
+
+msgid "Error extracting ZIP file!"
+msgstr "Error en extreure el fitxer ZIP!"
+
+msgid "Compressed ROM file is too large to decompress!"
+msgstr "El fitxer ROM comprimit és massa gran per descomprimir-lo!"
+
+msgid "Out of memory!"
+msgstr "Memòria insuficient!"
+
+msgid "Unsupported file size!"
+msgstr "Mida de fitxer no suportada!"

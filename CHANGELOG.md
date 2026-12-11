@@ -3,9 +3,11 @@
 All notable changes to Snes9x GX are recorded here, newest first. For the current features and setup instructions, see [README.md](README.md).
 
 ## Unreleased
+* **New game list.** A header with mode tabs, a strip on the list that says where you are, the game's image beside it, and a row of button tips under it that shows the buttons of the controller you are using - GameCube, Wiimote, Nunchuk, Classic, Pro, GamePad, DualShock 4, Xbox 360 or another USB pad - and changes when you pick up another one
+* **Game list modes: Browse | Favorites | Recent.** Click a tab, or step through them with the mode buttons: L / R, 1 / - on a Wiimote, C / - with a Nunchuk. **Browse** is your folders and games, and remembers the folder. **Favorites** collects every starred game, from every device, A to Z. **Recent** shows the last 8 games you played, newest first. Each mode remembers its place, and the list reopens in the mode you left it in
 * **Favorites.** Press + (Start on GameCube) on a game to mark it with a star (thanks TeleTubby666!)
-* **Game list layout.** Mode tabs in the header, a strip on the list that says where you are, the cover beside it, and a row under the list that shows what the buttons do.
-* **Game list modes: Browse | Favorites | Recent.** Press L / R (or - on a Wiimote) to switch. **Favorites** collects every starred game, from every device, A to Z; it replaces the Favorites entry on the device list. **Recent** shows the last 8 games you played, newest first. Each mode remembers its place, so switching back to Browse returns to the same folder
+* **Three game list layouts: List, Cover Flow and Grid** (Wii and Wii U). Cover Flow (in 3D) and Grid show the game's image as covers, with folders as tiles. Pick one under **Settings -> Menu -> Game List View**, with the icons at the top right of the list, or with the view button (Y, or 2 on a Wiimote).
+* **Buttons per controller.** Each controller has its own buttons for the modes, the layout and favorites, and a Wiimote held sideways never uses its 1 and 2 (they are its B and A) for them. A mouse, pen or touch needs none: the tabs and layout icons can be clicked
 * Fixed MSU1 stutters
 * Fixed ZIP file loading failures (from archives created from some tools), and ZIP load errors are now reported consistently
 * Exiting no longer hangs if a background thread is stuck

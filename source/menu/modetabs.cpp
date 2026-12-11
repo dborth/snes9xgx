@@ -43,6 +43,8 @@ GuiModeTabs::GuiModeTabs(const char * const names[MODE_TAB_COUNT]) : activeMode(
 
 	const int glyphW = glyphL->getWidth();
 	const int glyphH = glyphL->getHeight();
+	glyphSlotW = glyphW; // the bumper: the widest glyph a controller shows here
+	glyphSlotH = glyphH;
 	width = TRACK_PAD + glyphW + GLYPH_MARGIN + tabsW + GLYPH_MARGIN + glyphW + TRACK_PAD;
 	height = TRACK_H;
 
@@ -60,6 +62,10 @@ GuiModeTabs::GuiModeTabs(const char * const names[MODE_TAB_COUNT]) : activeMode(
 	glyphR->setParent(this);
 	glyphR->setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
 	glyphR->setPosition(width - TRACK_PAD - glyphW, (TRACK_H - glyphH) / 2);
+
+	// until the first setGlyphs(): nothing, rather than an L and R the controller may not have
+	glyphL->setVisible(false);
+	glyphR->setVisible(false);
 
 	int x = TRACK_PAD + glyphW + GLYPH_MARGIN;
 	for(int i = 0; i < MODE_TAB_COUNT; i++)
@@ -118,6 +124,26 @@ void GuiModeTabs::setMode(int mode)
 
 	activeMode = mode;
 	applyLook();
+}
+
+// Puts a glyph in the middle of its end slot of the track, or hides it
+void GuiModeTabs::placeGlyph(GuiGlyph * glyph, const ListGlyph & wanted, int slotX)
+{
+	if(!wanted.exists())
+	{
+		glyph->setVisible(false);
+		return;
+	}
+
+	glyph->set(wanted.glyphKind(), wanted.letter);
+	glyph->setPosition(slotX + (glyphSlotW - glyph->getWidth()) / 2, (TRACK_H - glyph->getHeight()) / 2);
+	glyph->setVisible(true);
+}
+
+void GuiModeTabs::setGlyphs(const ListGlyph & prev, const ListGlyph & next)
+{
+	placeGlyph(glyphL, prev, TRACK_PAD);
+	placeGlyph(glyphR, next, width - TRACK_PAD - glyphSlotW);
 }
 
 int GuiModeTabs::takeClickedTab()

@@ -1182,3 +1182,99 @@ msgstr ""
 
 msgid "hq2x Soft"
 msgstr ""
+
+msgid "Browse"
+msgstr "浏览"
+
+msgid "Favorites"
+msgstr "收藏"
+
+msgid "Recent"
+msgstr "最近"
+
+msgid "Favorite"
+msgstr "收藏"
+
+msgid "Unfavorite"
+msgstr "取消收藏"
+
+msgid "Remove"
+msgstr "移除"
+
+msgid "Open"
+msgstr "打开"
+
+msgid "View"
+msgstr "视图"
+
+msgid "List"
+msgstr "列表"
+
+msgid "Cover Flow"
+msgstr "封面流"
+
+msgid "Grid"
+msgstr "网格"
+
+msgid "Game List View"
+msgstr "游戏列表视图"
+
+msgid "No favorites yet"
+msgstr "还没有收藏"
+
+msgid "Highlight a game in Browse"
+msgstr "在“浏览”中选中一个游戏，"
+
+msgid "and press + to add it here."
+msgstr "然后按 + 添加到此处。"
+
+msgid "No recent games yet"
+msgstr "还没有最近玩过的游戏"
+
+msgid "The games you play show up here."
+msgstr "你玩过的游戏会显示在这里。"
+
+msgid "Nothing here yet"
+msgstr "这里还没有内容"
+
+msgid "1 game, A to Z"
+msgstr "1 个游戏，A 到 Z"
+
+msgid "%d games, A to Z"
+msgstr "%d 个游戏，A 到 Z"
+
+msgid "Last played first"
+msgstr "最近玩过的在前"
+
+msgid "Choose a location"
+msgstr "请选择位置"
+
+msgid "of %d"
+msgstr "/ %d"
+
+msgid "Favorites list is full!"
+msgstr "收藏列表已满！"
+
+msgid "Favorites can't be used: settings location not available!"
+msgstr "无法使用收藏：设置位置不可用！"
+
+msgid "Could not save favorites!"
+msgstr "无法保存收藏！"
+
+msgid "Invalid favorite entry!"
+msgstr "无效的收藏项！"
+
+msgid "Empty or invalid ZIP file!"
+msgstr "ZIP 文件为空或无效！"
+
+msgid "Error extracting ZIP file!"
+msgstr "解压 ZIP 文件时出错！"
+
+msgid "Compressed ROM file is too large to decompress!"
+msgstr "压缩的 ROM 文件过大，无法解压！"
+
+msgid "Out of memory!"
+msgstr "内存不足！"
+
+msgid "Unsupported file size!"
+msgstr "不支持的文件大小！"

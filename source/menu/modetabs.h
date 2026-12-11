@@ -4,12 +4,13 @@
  * modetabs.h
  *
  * The mode tabs of the game list: Browse | Favorites | Recent, on a recessed track in the header,
- * with the L and R glyphs at the ends (the buttons that step through them). The open tab is a white
- * pill; a pointer (or touch) can click any tab.
+ * with a glyph at each end for the buttons that step through them (L and R on a pad; see listcontrols.h for
+ * what each controller shows, and setGlyphs()). The open tab is a white pill; a pointer (or touch) can click any tab.
  ***************************************************************************/
 #pragma once
 
 #include "libgui/Gui.h"
+#include "listcontrols.h"
 
 #define MODE_TAB_COUNT 3
 
@@ -26,6 +27,10 @@ class GuiModeTabs : public GuiElement
 		//!The tab clicked by a pointer or touch since the last call, or -1
 		int takeClickedTab();
 
+		//!Shows the buttons of the controller in use at the ends of the track: previous mode on the left, next on the right.
+		//!A button the controller does not have is left out; the slots keep their width, so the tabs do not move.
+		void setGlyphs(const ListGlyph & prev, const ListGlyph & next);
+
 		void draw() override;
 		void update(InputController * controller) override;
 
@@ -40,6 +45,9 @@ class GuiModeTabs : public GuiElement
 		GuiButton * tabBtn[MODE_TAB_COUNT];
 		int activeMode;
 		int clickedTab;
+		int glyphSlotW;
+		int glyphSlotH;
 
 		void applyLook();
+		void placeGlyph(GuiGlyph * glyph, const ListGlyph & wanted, int slotX);
 };

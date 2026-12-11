@@ -1182,3 +1182,99 @@ msgstr ""
 
 msgid "under the terms of the GNU General Public License (GPL) Version 2."
 msgstr "nos termos da GNU General Public License (GPL) versão 2."
+
+msgid "Browse"
+msgstr "Explorar"
+
+msgid "Favorites"
+msgstr "Favoritos"
+
+msgid "Recent"
+msgstr "Recentes"
+
+msgid "Favorite"
+msgstr "Favorito"
+
+msgid "Unfavorite"
+msgstr "Não favorito"
+
+msgid "Remove"
+msgstr "Remover"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "View"
+msgstr "Vista"
+
+msgid "List"
+msgstr "Lista"
+
+msgid "Cover Flow"
+msgstr "Cover Flow"
+
+msgid "Grid"
+msgstr "Grelha"
+
+msgid "Game List View"
+msgstr "Vista da lista"
+
+msgid "No favorites yet"
+msgstr "Ainda sem favoritos"
+
+msgid "Highlight a game in Browse"
+msgstr "Seleccione um jogo em Explorar"
+
+msgid "and press + to add it here."
+msgstr "e prima + para o adicionar aqui."
+
+msgid "No recent games yet"
+msgstr "Ainda sem jogos recentes"
+
+msgid "The games you play show up here."
+msgstr "Os jogos que jogar aparecem aqui."
+
+msgid "Nothing here yet"
+msgstr "Ainda nada aqui"
+
+msgid "1 game, A to Z"
+msgstr "1 jogo, de A a Z"
+
+msgid "%d games, A to Z"
+msgstr "%d jogos, de A a Z"
+
+msgid "Last played first"
+msgstr "Últimos jogados primeiro"
+
+msgid "Choose a location"
+msgstr "Escolha uma localização"
+
+msgid "of %d"
+msgstr "de %d"
+
+msgid "Favorites list is full!"
+msgstr "A lista de favoritos está cheia!"
+
+msgid "Favorites can't be used: settings location not available!"
+msgstr "Não é possível usar os favoritos: local das configurações indisponível!"
+
+msgid "Could not save favorites!"
+msgstr "Não foi possível guardar os favoritos!"
+
+msgid "Invalid favorite entry!"
+msgstr "Entrada de favorito inválida!"
+
+msgid "Empty or invalid ZIP file!"
+msgstr "Ficheiro ZIP vazio ou inválido!"
+
+msgid "Error extracting ZIP file!"
+msgstr "Erro ao extrair o ficheiro ZIP!"
+
+msgid "Compressed ROM file is too large to decompress!"
+msgstr "O ficheiro ROM comprimido é demasiado grande para descomprimir!"
+
+msgid "Out of memory!"
+msgstr "Memória insuficiente!"
+
+msgid "Unsupported file size!"
+msgstr "Tamanho de ficheiro não suportado!"

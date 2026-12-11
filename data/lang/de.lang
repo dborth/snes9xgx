@@ -1182,3 +1182,99 @@ msgstr ""
 
 msgid "under the terms of the GNU General Public License (GPL) Version 2."
 msgstr "unter den Bedingungen der GNU General Public License (GPL) Version 2."
+
+msgid "Browse"
+msgstr "Durchsuchen"
+
+msgid "Favorites"
+msgstr "Favoriten"
+
+msgid "Recent"
+msgstr "Zuletzt"
+
+msgid "Favorite"
+msgstr "Favorit"
+
+msgid "Unfavorite"
+msgstr "Kein Favorit"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "Open"
+msgstr "Öffnen"
+
+msgid "View"
+msgstr "Ansicht"
+
+msgid "List"
+msgstr "Liste"
+
+msgid "Cover Flow"
+msgstr "Cover Flow"
+
+msgid "Grid"
+msgstr "Raster"
+
+msgid "Game List View"
+msgstr "Spielelisten-Ansicht"
+
+msgid "No favorites yet"
+msgstr "Noch keine Favoriten"
+
+msgid "Highlight a game in Browse"
+msgstr "Wähle unter Durchsuchen ein Spiel aus"
+
+msgid "and press + to add it here."
+msgstr "und drücke +, um es hier hinzuzufügen."
+
+msgid "No recent games yet"
+msgstr "Noch keine zuletzt gespielten Spiele"
+
+msgid "The games you play show up here."
+msgstr "Die Spiele, die du spielst, erscheinen hier."
+
+msgid "Nothing here yet"
+msgstr "Hier ist noch nichts"
+
+msgid "1 game, A to Z"
+msgstr "1 Spiel, A bis Z"
+
+msgid "%d games, A to Z"
+msgstr "%d Spiele, A bis Z"
+
+msgid "Last played first"
+msgstr "Zuletzt gespielte zuerst"
+
+msgid "Choose a location"
+msgstr "Wähle einen Speicherort"
+
+msgid "of %d"
+msgstr "von %d"
+
+msgid "Favorites list is full!"
+msgstr "Die Favoritenliste ist voll!"
+
+msgid "Favorites can't be used: settings location not available!"
+msgstr "Favoriten nicht verfügbar: Speicherort der Einstellungen nicht erreichbar!"
+
+msgid "Could not save favorites!"
+msgstr "Favoriten konnten nicht gespeichert werden!"
+
+msgid "Invalid favorite entry!"
+msgstr "Ungültiger Favoriteneintrag!"
+
+msgid "Empty or invalid ZIP file!"
+msgstr "Leere oder ungültige ZIP Datei!"
+
+msgid "Error extracting ZIP file!"
+msgstr "Fehler beim Entpacken der ZIP Datei!"
+
+msgid "Compressed ROM file is too large to decompress!"
+msgstr "Die komprimierte ROM Datei ist zu groß zum Entpacken!"
+
+msgid "Out of memory!"
+msgstr "Nicht genug Speicher!"
+
+msgid "Unsupported file size!"
+msgstr "Nicht unterstützte Dateigröße!"

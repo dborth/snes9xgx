@@ -25,7 +25,10 @@ Snes9x GX is homebrew — it isn't signed by Nintendo, so your console needs to 
   - [Language & Custom Fonts](#language--custom-fonts)
   - [Artwork](#artwork)
   - [Network](#network)
-- [File Browser](#file-browser)
+- [Game List](#game-list)
+  - [Modes](#modes)
+  - [Layouts](#layouts)
+  - [Controls](#controls)
   - [Favorites](#favorites)
 - [Gameplay](#gameplay)
 - [Saves](#saves)
@@ -72,7 +75,7 @@ Every push builds automatically. Grab the latest continuous-integration build:
 - SNES Superscope, Mouse, and Justifier support, remappable per input device
 - **USB mouse** support on **Wii and Wii U** — it moves the pointer in the menus and aims the Super Scope, Justifier and SNES Mouse (left click is A, right click is B, middle click is X; the Super Scope's middle click pauses)
 - **USB pen tablet** support on **Wii** (Wacom, XP-Pen, Huion and other tablets that describe their pen to the system) — the pen points like the mouse: the tip is A, the lower side switch B, the upper one X
-- **Favorites and Recent** — press **+** (**Start** on GameCube) on a game to mark it with a star. The game list has three modes, **Browse | Favorites | Recent**, that you step through with **L** / **R**: Favorites collects every starred game across SD, USB and SMB, and Recent shows the last 8 games you played. The game list reopens in the mode you left it in after a game or a restart. See [Favorites](#favorites)
+- **Game list** with three modes, **Browse | Favorites | Recent**, and three layouts, **List**, **Cover Flow** and **Grid** (Wii and Wii U). Press **+** (**Start** on GameCube) on a game to mark it with a star: Favorites collects every starred game across SD, USB and SMB, and Recent shows the last 8 games you played. The button tips on the page follow whichever controller you are using. See [Game List](#game-list)
 - Cheat code support (`.cht` files)
 - Cover art / screenshot / artwork preview support
 - Satellaview (BS-X) support
@@ -232,11 +235,11 @@ Consult the injector's own documentation/thread for anything version-specific �
 
 ## Initial Setup
 
-The first time you run Snes9x GX, it writes a new `settings.xml` next to the app (in `apps/snes9xgx/` on Wii/GameCube, `wiiu/apps/` on Wii U) to store your configuration. On launch it auto-detects your storage device and drops you straight into the ROM browser — highlight a game and press **A** to load it with default settings, or head into **Settings** first to configure things to your liking.
+The first time you run Snes9x GX, it writes a new `settings.xml` next to the app (in `apps/snes9xgx/` on Wii/GameCube, `wiiu/apps/` on Wii U) to store your configuration. On launch it auto-detects your storage device and drops you straight into the [game list](#game-list) — highlight a game and press **A** to load it with default settings, or head into **Settings** first to configure things to your liking.
 
 ## Configuration
 
-Press **A** on the **Settings** box from the main menu to open the settings screen, which is split into Button Mappings, Video, Emulation, Storage, Menu, and Network. **Reset Settings** restores everything to defaults; **Go Back** returns to the ROM browser.
+Press **A** on the **Settings** box from the main menu to open the settings screen, which is split into Button Mappings, Video, Emulation, Storage, Menu, and Network. **Reset Settings** restores everything to defaults; **Go Back** returns to the game list.
 
 ### Button Mappings
 
@@ -298,6 +301,7 @@ Which saves are written and loaded for you automatically is set by the **Save Mo
 | **Music Volume** / **Sound Effects Volume** | |
 | **Language** | See [Language & Custom Fonts](#language--custom-fonts) |
 | **Preview Image** | See [Artwork](#artwork) |
+| **Game List View** | List, Cover Flow, Grid — see [Layouts](#layouts). Not in the GameCube build |
 | **Rumble** | Enabled/Disabled — on Wii U, the GamePad uses a shorter, reduced-amplitude pattern than the Wiimote |
 
 ### Language & Custom Fonts
@@ -318,7 +322,7 @@ Copy the matching `.ttf` into your app folder — `apps/snes9xgx/` on Wii, or `s
 
 ### Artwork
 
-Cover art, screenshots, or general artwork can be shown on the main menu when a game is highlighted. Pick which one to display under **Settings → Menu → Preview Image**. Each image lives in its matching folder (`snes9xgx/covers`, `snes9xgx/screenshots`, `snes9xgx/artwork`) and must be a PNG named exactly the same as the ROM (e.g. `Contra III.png` for `Contra III.smc`), no larger than 640×480. **256×224** — the SNES's own native resolution — is the recommended size.
+Cover art, screenshots, or general artwork can be shown on the main menu when a game is highlighted. Pick which one to display under **Settings → Menu → Preview Image**. Each image lives in its matching folder (`snes9xgx/covers`, `snes9xgx/screenshots`, `snes9xgx/artwork`) and must be a PNG named exactly the same as the ROM (e.g. `Contra III.png` for `Contra III.smc`), no larger than 640×480. **256×224** — the SNES's own native resolution — is the recommended size. The Cover Flow and Grid [layouts](#layouts) show the same images; a game without one gets a placeholder.
 
 ### Network Shares (SMB)
 
@@ -330,21 +334,64 @@ Network Shares (SMB) uses `libsmb2` on all three platforms, with the SMB dialect
 
 ---
 
-## File Browser
+## Game List
 
-The File Browser loads automatically on startup and lists the contents of your `snes9xgx/roms` folder (or wherever you've pointed Load Folder — see [Storage](#storage)). Click a game — uncompressed, or zipped in a `.zip`/`.7z` archive — to load it, or click **Up One Level** to navigate.
+The game list loads automatically on startup and lists the contents of your `snes9xgx/roms` folder (or wherever you've pointed Load Folder — see [Storage](#storage)). Open a game — uncompressed, or zipped in a `.zip`/`.7z` archive — to load it, or open **Up One Level** to navigate.
+
+The page is made of:
+
+- **Mode tabs** in the header: Browse, Favorites and Recent.
+- **The list**, in one of three [layouts](#layouts). A strip across its top says where you are — the open folder, or the mode — and which entry you are on (*9 of 13*).
+- **The game's image** beside the list (List layout), from the folder chosen under **Settings → Menu → Preview Image**.
+- **Button tips** along the bottom of the list: what the buttons of the controller you are using do. They change when you press a button on another controller, and they are only shown for buttons that make sense at that moment (a favorite can't be added to a folder).
+- **Settings** at the bottom left and **Exit** at the bottom right.
+
+### Modes
+
+- **Browse** — your folders and games, device by device. It remembers the folder you were in.
+- **Favorites** — every game you have starred, from every device, sorted by name. Games open from it like from any other folder.
+- **Recent** — the last 8 games you played, newest first.
+
+Step through the modes with the mode buttons (see [Controls](#controls)), or click a tab. Next from Recent goes to Browse. Each mode remembers its selection, and after a game or a restart the list opens in the mode you left it in.
+
+### Layouts
+
+- **List** — rows, eight to a page, with the game's image beside them.
+- **Cover Flow** — the covers in a row, the selected one in front; folders and **Up One Level** are tiles in the row like any other entry.
+- **Grid** — covers in a grid, with a scroll bar on the side.
+
+Switch layouts with the view button (see [Controls](#controls)), by clicking one of the three icons at the top right of the list, or under **Settings → Menu → Game List View**. The layout you leave the list in is the one it opens with. Cover Flow and Grid need some memory for the covers, and are not in the GameCube build; if there isn't enough free memory for them, the list stays in the List layout.
+
+### Controls
+
+| Controller | Open | Favorite | Previous / next mode | Next layout |
+|---|---|---|---|---|
+| GameCube controller | **A** | **Start** | **L** / **R** | **Y** |
+| Wii Classic Controller, Wii U Pro Controller, Wii U GamePad | **A** | **+** | **L** / **R** | **Y** |
+| Wiimote | **A** | **+** | **1** / **-** | **2** |
+| Wiimote with a Nunchuk | **A** | **+** | **C** / **-** | **2** |
+| Wiimote held sideways | **2** | **+** | (none) / **-** | click the icons |
+| DualShock 4 (Wii) | **Circle** | **Options** | **L1** / **R1** | **Square** |
+| Xbox 360 controller (Wii) | **B** | **Start** | **LB** / **RB** | **X** |
+| Retrode, Hornet, Mayflash and other USB pads (Wii) | **A** | **Start** | **L** / **R** | **Y** |
+| USB mouse, pen tablet, GamePad touch | click | — | click a tab | click the icons |
+
+- **Up / Down** move through the list. In the List layout, **Left / Right** turn the page; in Cover Flow they move along the covers; in Grid they move in all four directions. The left analog stick moves the pointer instead.
+- **-** also steps to the next mode on any controller that has it.
+- A sideways Wiimote's 1 and 2 are its B and A, so they are never used for anything else on that page; with a Wiimote held sideways, change the layout with the pointer, or under Settings.
+- A pointer, mouse, pen or touch can always click a row or cover, a tab, the layout icons, the scroll bar, **Settings** and **Exit**. **Home** exits (on Wii U it opens the Wii U menu overlay).
 
 ### Favorites
 
-Press **+** (**Start** on GameCube) on a game in the list to add it to your favorites, and again to remove it. A favorite has a star at the right end of its row. Folders and files inside a 7z archive can't be favorites; the 7z itself can.
+Press the favorite button (**+**, **Start** on GameCube) on a game in the list to add it to your favorites, and again to remove it. A favorite has a star at the right end of its row. Folders and files inside a 7z archive can't be favorites; the 7z itself can.
 
-The **Favorites** mode of the game list (press **L** / **R**, or **-** on a Wiimote, to change modes) shows all your favorites, from every device, sorted by name. Games load from it like from any other folder, and **+** removes an entry. The **Recent** mode shows the last 8 games you played, newest first; **+** there adds or removes a favorite. Each mode remembers its selection, and Browse remembers its folder. After a game or a restart, the game list opens in the mode you left it in.
+In **Favorites** the favorite button removes the highlighted entry. In **Recent** it adds or removes a favorite.
 
 The lists are kept in `favorites.txt` (up to 300 favorites) and `recent.txt` next to `settings.xml`, one path per line.
 
 ## Gameplay
 
-Press **Home** while playing to open the in-game menu (Saves, Reset, Controller, Cheats). Select **Main Menu** to return to the File Browser, or **Close** to resume play.
+Press **Home** while playing to open the in-game menu (Saves, Reset, Controller, Cheats). Select **Main Menu** to return to the [game list](#game-list), or **Close** to resume play.
 
 - **Saves** manages your Snapshots and the game's Cartridge Save, and sets the Save Mode (see [Saves](#saves)).
 - **Reset** resets the current game.

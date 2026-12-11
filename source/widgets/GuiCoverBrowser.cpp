@@ -337,8 +337,7 @@ void GuiCoverBrowser::setContext(const char * text, int positionIn, int total)
 	if(stripHasPos)
 	{
 		char s[24];
-		snprintf(s, sizeof(s), "of %d", total);
-		stripPos->setRawText(s);
+		stripPos->setRawText(TrFormat("of %d", total).c_str()); // (the position, "9", is its own text before it)
 		snprintf(s, sizeof(s), "%d", positionIn);
 		stripIndex->setRawText(s);
 		stripIndex->setPosition(-(13 + VIEW_SWITCH_INSET + stripPos->getTextWidth() + STRIP_SPACE), TEXT_Y);

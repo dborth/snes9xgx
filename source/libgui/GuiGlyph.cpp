@@ -6,15 +6,40 @@
 
 #include "Gui.h"
 
-GuiGlyph::GuiGlyph(GLYPH k, const char * letter) : kind(k), text(nullptr), meshFeather(-1.0f)
+GuiGlyph::GuiGlyph(GLYPH k, const char * l) : kind(k), text(nullptr), meshFeather(-1.0f)
+{
+	letter[0] = 0;
+	apply(l);
+}
+
+void GuiGlyph::set(GLYPH k, const char * l)
+{
+	char wanted[sizeof(letter)];
+	strncpy(wanted, l ? l : "", sizeof(wanted) - 1);
+	wanted[sizeof(wanted) - 1] = 0;
+	if(k == kind && strcmp(wanted, letter) == 0)
+		return;
+
+	kind = k;
+	delete text;
+	text = nullptr;
+	meshFeather = -1.0f; // the shape is drawn again for the new kind
+	apply(wanted);
+}
+
+//Sets size and letter text for the current kind
+void GuiGlyph::apply(const char * l)
 {
 	float w, h;
 	GuiGlyph::size(kind, w, h);
 	width = (int)w;
 	height = (int)h;
 
+	strncpy(letter, l ? l : "", sizeof(letter) - 1);
+	letter[sizeof(letter) - 1] = 0;
+
 	const bool takesLetter = kind == GLYPH::BUTTON || kind == GLYPH::BUMPER || kind == GLYPH::STICK;
-	if(takesLetter && letter && *letter)
+	if(takesLetter && letter[0])
 	{
 		const GuiTheme& theme = GuiTheme::current();
 		const int px = (int)strlen(letter) > 1 ? theme.glyphFontSizeSmall : theme.glyphFontSize;

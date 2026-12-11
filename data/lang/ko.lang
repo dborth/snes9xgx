@@ -1182,3 +1182,99 @@ msgstr "eke-eke 외"
 
 msgid "libogc / devkitPPC"
 msgstr ""
+
+msgid "Browse"
+msgstr "탐색"
+
+msgid "Favorites"
+msgstr "즐겨찾기"
+
+msgid "Recent"
+msgstr "최근"
+
+msgid "Favorite"
+msgstr "즐겨찾기"
+
+msgid "Unfavorite"
+msgstr "해제"
+
+msgid "Remove"
+msgstr "제거"
+
+msgid "Open"
+msgstr "열기"
+
+msgid "View"
+msgstr "보기"
+
+msgid "List"
+msgstr "목록"
+
+msgid "Cover Flow"
+msgstr "커버 플로우"
+
+msgid "Grid"
+msgstr "격자"
+
+msgid "Game List View"
+msgstr "게임 목록 보기"
+
+msgid "No favorites yet"
+msgstr "아직 즐겨찾기가 없습니다"
+
+msgid "Highlight a game in Browse"
+msgstr "탐색에서 게임을 선택하고"
+
+msgid "and press + to add it here."
+msgstr "+를 누르면 여기에 추가됩니다."
+
+msgid "No recent games yet"
+msgstr "아직 최근 게임이 없습니다"
+
+msgid "The games you play show up here."
+msgstr "플레이한 게임이 여기에 표시됩니다."
+
+msgid "Nothing here yet"
+msgstr "아직 아무것도 없습니다"
+
+msgid "1 game, A to Z"
+msgstr "1개, A-Z순"
+
+msgid "%d games, A to Z"
+msgstr "%d개, A-Z순"
+
+msgid "Last played first"
+msgstr "최근 플레이한 순"
+
+msgid "Choose a location"
+msgstr "위치를 선택하세요"
+
+msgid "of %d"
+msgstr "/ %d"
+
+msgid "Favorites list is full!"
+msgstr "즐겨찾기 목록이 가득 찼습니다!"
+
+msgid "Favorites can't be used: settings location not available!"
+msgstr "즐겨찾기를 사용할 수 없습니다: 설정 위치를 사용할 수 없습니다!"
+
+msgid "Could not save favorites!"
+msgstr "즐겨찾기를 저장할 수 없습니다!"
+
+msgid "Invalid favorite entry!"
+msgstr "잘못된 즐겨찾기 항목입니다!"
+
+msgid "Empty or invalid ZIP file!"
+msgstr "비어 있거나 잘못된 ZIP 파일입니다!"
+
+msgid "Error extracting ZIP file!"
+msgstr "ZIP 파일 압축 해제 오류!"
+
+msgid "Compressed ROM file is too large to decompress!"
+msgstr "압축된 ROM 파일이 너무 커서 풀 수 없습니다!"
+
+msgid "Out of memory!"
+msgstr "메모리 부족!"
+
+msgid "Unsupported file size!"
+msgstr "지원되지 않는 파일 크기입니다!"

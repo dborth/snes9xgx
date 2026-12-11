@@ -1182,3 +1182,99 @@ msgstr ""
 
 msgid "under the terms of the GNU General Public License (GPL) Version 2."
 msgstr "GNU一般公衆利用許諾契約書(GPL)バージョン2の条件のもとで複製・配布・改変できます"
+
+msgid "Browse"
+msgstr "参照"
+
+msgid "Favorites"
+msgstr "お気に入り"
+
+msgid "Recent"
+msgstr "最近"
+
+msgid "Favorite"
+msgstr "お気に入り"
+
+msgid "Unfavorite"
+msgstr "解除"
+
+msgid "Remove"
+msgstr "削除"
+
+msgid "Open"
+msgstr "開く"
+
+msgid "View"
+msgstr "表示"
+
+msgid "List"
+msgstr "リスト"
+
+msgid "Cover Flow"
+msgstr "カバーフロー"
+
+msgid "Grid"
+msgstr "グリッド"
+
+msgid "Game List View"
+msgstr "ゲームリスト表示"
+
+msgid "No favorites yet"
+msgstr "お気に入りはまだありません"
+
+msgid "Highlight a game in Browse"
+msgstr "「参照」でゲームを選び"
+
+msgid "and press + to add it here."
+msgstr "+を押すとここに追加されます"
+
+msgid "No recent games yet"
+msgstr "最近のゲームはまだありません"
+
+msgid "The games you play show up here."
+msgstr "プレイしたゲームがここに表示されます"
+
+msgid "Nothing here yet"
+msgstr "まだ何もありません"
+
+msgid "1 game, A to Z"
+msgstr "1件、A〜Z順"
+
+msgid "%d games, A to Z"
+msgstr "%d件、A〜Z順"
+
+msgid "Last played first"
+msgstr "最近プレイした順"
+
+msgid "Choose a location"
+msgstr "場所を選んでください"
+
+msgid "of %d"
+msgstr "/ %d"
+
+msgid "Favorites list is full!"
+msgstr "お気に入りがいっぱいです"
+
+msgid "Favorites can't be used: settings location not available!"
+msgstr "お気に入りを使えません: 設定の保存場所がありません"
+
+msgid "Could not save favorites!"
+msgstr "お気に入りを保存できませんでした"
+
+msgid "Invalid favorite entry!"
+msgstr "不正なお気に入りです"
+
+msgid "Empty or invalid ZIP file!"
+msgstr "ZIPが空か不正です"
+
+msgid "Error extracting ZIP file!"
+msgstr "ZIPの展開中にエラーが発生しました"
+
+msgid "Compressed ROM file is too large to decompress!"
+msgstr "圧縮されたROMが大きすぎて展開できません"
+
+msgid "Out of memory!"
+msgstr "メモリが足りません"
+
+msgid "Unsupported file size!"
+msgstr "未対応のファイルサイズです"

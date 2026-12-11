@@ -1182,3 +1182,99 @@ msgstr ""
 
 msgid "libogc / devkitPPC"
 msgstr ""
+
+msgid "Browse"
+msgstr "Bläddra"
+
+msgid "Favorites"
+msgstr "Favoriter"
+
+msgid "Recent"
+msgstr "Senaste"
+
+msgid "Favorite"
+msgstr "Favorit"
+
+msgid "Unfavorite"
+msgstr "Ej favorit"
+
+msgid "Remove"
+msgstr "Ta bort"
+
+msgid "Open"
+msgstr "Öppna"
+
+msgid "View"
+msgstr "Vy"
+
+msgid "List"
+msgstr "Lista"
+
+msgid "Cover Flow"
+msgstr "Cover Flow"
+
+msgid "Grid"
+msgstr "Rutnät"
+
+msgid "Game List View"
+msgstr "Spellistans vy"
+
+msgid "No favorites yet"
+msgstr "Inga favoriter ännu"
+
+msgid "Highlight a game in Browse"
+msgstr "Markera ett spel i Bläddra"
+
+msgid "and press + to add it here."
+msgstr "och tryck på + för att lägga till det här."
+
+msgid "No recent games yet"
+msgstr "Inga senaste spel ännu"
+
+msgid "The games you play show up here."
+msgstr "Spelen du spelar visas här."
+
+msgid "Nothing here yet"
+msgstr "Inget här ännu"
+
+msgid "1 game, A to Z"
+msgstr "1 spel, A–Ö"
+
+msgid "%d games, A to Z"
+msgstr "%d spel, A–Ö"
+
+msgid "Last played first"
+msgstr "Senast spelade först"
+
+msgid "Choose a location"
+msgstr "Välj en plats"
+
+msgid "of %d"
+msgstr "av %d"
+
+msgid "Favorites list is full!"
+msgstr "Favoritlistan är full!"
+
+msgid "Favorites can't be used: settings location not available!"
+msgstr "Favoriter kan inte användas: inställningarnas plats är inte tillgänglig!"
+
+msgid "Could not save favorites!"
+msgstr "Det gick inte att spara favoriterna!"
+
+msgid "Invalid favorite entry!"
+msgstr "Ogiltig favoritpost!"
+
+msgid "Empty or invalid ZIP file!"
+msgstr "Tomt eller ogiltigt ZIP-arkiv!"
+
+msgid "Error extracting ZIP file!"
+msgstr "Det gick inte att packa upp ZIP-arkivet!"
+
+msgid "Compressed ROM file is too large to decompress!"
+msgstr "Den komprimerade ROM-filen är för stor för att packas upp!"
+
+msgid "Out of memory!"
+msgstr "Slut på minne!"
+
+msgid "Unsupported file size!"
+msgstr "Filstorleken stöds inte!"

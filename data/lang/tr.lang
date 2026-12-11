@@ -1182,3 +1182,99 @@ msgstr ""
 
 msgid "under the terms of the GNU General Public License (GPL) Version 2."
 msgstr "GNU General Public License (GPL) Sürüm 2 koşulları altında."
+
+msgid "Browse"
+msgstr "Gözat"
+
+msgid "Favorites"
+msgstr "Favoriler"
+
+msgid "Recent"
+msgstr "Son Oynanan"
+
+msgid "Favorite"
+msgstr "Favori"
+
+msgid "Unfavorite"
+msgstr "Favori değil"
+
+msgid "Remove"
+msgstr "Kaldır"
+
+msgid "Open"
+msgstr "Aç"
+
+msgid "View"
+msgstr "Görünüm"
+
+msgid "List"
+msgstr "Liste"
+
+msgid "Cover Flow"
+msgstr "Cover Flow"
+
+msgid "Grid"
+msgstr "Izgara"
+
+msgid "Game List View"
+msgstr "Oyun Listesi Görünümü"
+
+msgid "No favorites yet"
+msgstr "Henüz favori yok"
+
+msgid "Highlight a game in Browse"
+msgstr "Gözat'ta bir oyun seçin"
+
+msgid "and press + to add it here."
+msgstr "ve buraya eklemek için + tuşuna basın."
+
+msgid "No recent games yet"
+msgstr "Henüz son oynanan oyun yok"
+
+msgid "The games you play show up here."
+msgstr "Oynadığınız oyunlar burada görünür."
+
+msgid "Nothing here yet"
+msgstr "Henüz burada bir şey yok"
+
+msgid "1 game, A to Z"
+msgstr "1 oyun, A'dan Z'ye"
+
+msgid "%d games, A to Z"
+msgstr "%d oyun, A'dan Z'ye"
+
+msgid "Last played first"
+msgstr "Son oynanan en üstte"
+
+msgid "Choose a location"
+msgstr "Bir konum seçin"
+
+msgid "of %d"
+msgstr "/ %d"
+
+msgid "Favorites list is full!"
+msgstr "Favori listesi dolu!"
+
+msgid "Favorites can't be used: settings location not available!"
+msgstr "Favoriler kullanılamıyor: ayarların konumu erişilemiyor!"
+
+msgid "Could not save favorites!"
+msgstr "Favoriler kaydedilemedi!"
+
+msgid "Invalid favorite entry!"
+msgstr "Geçersiz favori girişi!"
+
+msgid "Empty or invalid ZIP file!"
+msgstr "Boş veya geçersiz ZIP dosyası!"
+
+msgid "Error extracting ZIP file!"
+msgstr "ZIP dosyası çıkarılamadı!"
+
+msgid "Compressed ROM file is too large to decompress!"
+msgstr "Sıkıştırılmış ROM dosyası açılamayacak kadar büyük!"
+
+msgid "Out of memory!"
+msgstr "Bellek yetersiz!"
+
+msgid "Unsupported file size!"
+msgstr "Desteklenmeyen dosya boyutu!"

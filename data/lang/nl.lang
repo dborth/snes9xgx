@@ -1182,3 +1182,99 @@ msgstr ""
 
 msgid "under the terms of the GNU General Public License (GPL) Version 2."
 msgstr "onder de voorwaarden van de GNU General Public License (GPL) versie 2."
+
+msgid "Browse"
+msgstr "Bladeren"
+
+msgid "Favorites"
+msgstr "Favorieten"
+
+msgid "Recent"
+msgstr "Recent"
+
+msgid "Favorite"
+msgstr "Favoriet"
+
+msgid "Unfavorite"
+msgstr "Geen favoriet"
+
+msgid "Remove"
+msgstr "Verwijder"
+
+msgid "Open"
+msgstr "Open"
+
+msgid "View"
+msgstr "Weergave"
+
+msgid "List"
+msgstr "Lijst"
+
+msgid "Cover Flow"
+msgstr "Cover Flow"
+
+msgid "Grid"
+msgstr "Raster"
+
+msgid "Game List View"
+msgstr "Weergave Spellijst"
+
+msgid "No favorites yet"
+msgstr "Nog geen favorieten"
+
+msgid "Highlight a game in Browse"
+msgstr "Selecteer een spel in Bladeren"
+
+msgid "and press + to add it here."
+msgstr "en druk op + om het hier toe te voegen."
+
+msgid "No recent games yet"
+msgstr "Nog geen recente spellen"
+
+msgid "The games you play show up here."
+msgstr "De spellen die je speelt verschijnen hier."
+
+msgid "Nothing here yet"
+msgstr "Nog niets hier"
+
+msgid "1 game, A to Z"
+msgstr "1 spel, A tot Z"
+
+msgid "%d games, A to Z"
+msgstr "%d spellen, A tot Z"
+
+msgid "Last played first"
+msgstr "Laatst gespeeld eerst"
+
+msgid "Choose a location"
+msgstr "Kies een locatie"
+
+msgid "of %d"
+msgstr "van %d"
+
+msgid "Favorites list is full!"
+msgstr "De favorietenlijst is vol!"
+
+msgid "Favorites can't be used: settings location not available!"
+msgstr "Favorieten niet beschikbaar: locatie van de instellingen niet beschikbaar!"
+
+msgid "Could not save favorites!"
+msgstr "Favorieten opslaan mislukt!"
+
+msgid "Invalid favorite entry!"
+msgstr "Ongeldig favorietenitem!"
+
+msgid "Empty or invalid ZIP file!"
+msgstr "Leeg of verkeerd ZIP bestand!"
+
+msgid "Error extracting ZIP file!"
+msgstr "Fout bij het uitpakken van het ZIP bestand!"
+
+msgid "Compressed ROM file is too large to decompress!"
+msgstr "Het gecomprimeerde ROM bestand is te groot om uit te pakken!"
+
+msgid "Out of memory!"
+msgstr "Te weinig geheugen!"
+
+msgid "Unsupported file size!"
+msgstr "Bestandsgrootte niet ondersteund!"

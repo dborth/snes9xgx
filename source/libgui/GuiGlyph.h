@@ -25,7 +25,11 @@ enum class GLYPH {
 	MINUS,
 	STICK,		//!< A circle with an inner ring (stick click; the letter goes on it)
 	CAPTURE,	//!< A rounded square with a ring
-	HOME
+	HOME,
+	SYMBOL_CIRCLE,		//!< A PlayStation face button: a circle with a ring
+	SYMBOL_CROSS,		//!< A circle with a cross
+	SYMBOL_SQUARE,		//!< A circle with a square outline
+	SYMBOL_TRIANGLE		//!< A circle with a triangle outline
 };
 
 class GuiText;
@@ -43,6 +47,13 @@ class GuiGlyph : public GuiElement
 		~GuiGlyph();
 		void draw() override;
 
+		//!Turns the glyph into another one, in place: for a hint that follows the controller in use (the "A" of a GameCube pad
+		//!is a circle on a DualShock). The glyph takes the new kind's natural size, so a layout holding it reflows; nothing
+		//!happens if it already is that glyph.
+		//!\param kind Which icon
+		//!\param letter As for the constructor
+		void set(GLYPH kind, const char * letter = "");
+
 		//!Gets the natural size of a glyph, from the theme (glyphSize, glyphBumperWidth, glyphBumperHeight).
 		//!\ingroup grp_shapes
 		static void size(GLYPH kind, float& w, float& h);
@@ -52,7 +63,10 @@ class GuiGlyph : public GuiElement
 		static void build(GuiMesh& mesh, GLYPH kind, float w, float h);
 
 	private:
+		void apply(const char * letter);
+
 		GLYPH kind;
+		char letter[4];
 		GuiText * text;
 		GuiMesh mesh;
 		float meshFeather;
@@ -125,6 +139,33 @@ inline void GuiGlyph::build(GuiMesh& mesh, GLYPH kind, float w, float h)
 		case GLYPH::STICK:
 			mesh.strokeEllipse(GuiRect{ 2.5f * u, 2.5f * u, w - 5.0f * u, h - 5.0f * u }, 1.2f * u, STROKE::INSIDE, dark);
 			break;
+		case GLYPH::SYMBOL_CIRCLE:
+			mesh.strokeEllipse(GuiRect{ cx - 4.8f * u, cy - 4.8f * u, 9.6f * u, 9.6f * u }, 1.8f * u, STROKE::INSIDE, dark);
+			break;
+		case GLYPH::SYMBOL_CROSS:
+		{
+			// two bars crossing at the middle, one turned a quarter the other way
+			const float half = 5.2f * u, thick = 1.0f * u;
+			for(int bar = 0; bar < 2; bar++)
+			{
+				const float a = (bar == 0 ? 45.0f : 135.0f) * 3.14159265f / 180.0f, c = cosf(a), s = sinf(a);
+				const float pts[4][2] = { { -half, -thick }, { half, -thick }, { half, thick }, { -half, thick } };
+				std::vector<GuiPoint> quad;
+				for(int i = 0; i < 4; i++)
+					quad.push_back(GuiPoint{ cx + pts[i][0] * c - pts[i][1] * s, cy + pts[i][0] * s + pts[i][1] * c });
+				mesh.addPolygon(quad, dark);
+			}
+			break;
+		}
+		case GLYPH::SYMBOL_SQUARE:
+			mesh.strokeRoundRect(GuiRect{ cx - 4.4f * u, cy - 4.4f * u, 8.8f * u, 8.8f * u }, GuiCorners(0.6f * u), 1.8f * u, STROKE::INSIDE, dark);
+			break;
+		case GLYPH::SYMBOL_TRIANGLE:
+		{
+			std::vector<GuiPoint> tri = { { cx, cy - 5.4f * u }, { cx + 5.2f * u, cy + 3.6f * u }, { cx - 5.2f * u, cy + 3.6f * u } };
+			mesh.strokePolygon(tri, 1.8f * u, STROKE::INSIDE, dark);
+			break;
+		}
 		default:
 			break;
 	}

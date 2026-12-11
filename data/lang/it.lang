@@ -1182,3 +1182,99 @@ msgstr "Snapshot %d"
 
 msgid "This is the snapshot you started from. This can't be undone."
 msgstr "Questo è lo snapshot da cui sei partito. Questa azione non può essere annullata."
+
+msgid "Browse"
+msgstr "Sfoglia"
+
+msgid "Favorites"
+msgstr "Preferiti"
+
+msgid "Recent"
+msgstr "Recenti"
+
+msgid "Favorite"
+msgstr "Preferito"
+
+msgid "Unfavorite"
+msgstr "Non preferito"
+
+msgid "Remove"
+msgstr "Rimuovi"
+
+msgid "Open"
+msgstr "Apri"
+
+msgid "View"
+msgstr "Vista"
+
+msgid "List"
+msgstr "Elenco"
+
+msgid "Cover Flow"
+msgstr "Cover Flow"
+
+msgid "Grid"
+msgstr "Griglia"
+
+msgid "Game List View"
+msgstr "Vista elenco giochi"
+
+msgid "No favorites yet"
+msgstr "Ancora nessun preferito"
+
+msgid "Highlight a game in Browse"
+msgstr "Evidenzia un gioco in Sfoglia"
+
+msgid "and press + to add it here."
+msgstr "e premi + per aggiungerlo qui."
+
+msgid "No recent games yet"
+msgstr "Ancora nessun gioco recente"
+
+msgid "The games you play show up here."
+msgstr "I giochi a cui giochi compaiono qui."
+
+msgid "Nothing here yet"
+msgstr "Ancora niente qui"
+
+msgid "1 game, A to Z"
+msgstr "1 gioco, dalla A alla Z"
+
+msgid "%d games, A to Z"
+msgstr "%d giochi, dalla A alla Z"
+
+msgid "Last played first"
+msgstr "Giocati di recente per primi"
+
+msgid "Choose a location"
+msgstr "Scegli una posizione"
+
+msgid "of %d"
+msgstr "di %d"
+
+msgid "Favorites list is full!"
+msgstr "La lista dei preferiti è piena!"
+
+msgid "Favorites can't be used: settings location not available!"
+msgstr "Impossibile usare i preferiti: posizione delle impostazioni non disponibile!"
+
+msgid "Could not save favorites!"
+msgstr "Impossibile salvare i preferiti!"
+
+msgid "Invalid favorite entry!"
+msgstr "Voce dei preferiti non valida!"
+
+msgid "Empty or invalid ZIP file!"
+msgstr "File ZIP vuoto o non valido!"
+
+msgid "Error extracting ZIP file!"
+msgstr "Errore nell'estrazione del file ZIP!"
+
+msgid "Compressed ROM file is too large to decompress!"
+msgstr "Il file ROM compresso è troppo grande da decomprimere!"
+
+msgid "Out of memory!"
+msgstr "Memoria esaurita!"
+
+msgid "Unsupported file size!"
+msgstr "Dimensione del file non supportata!"

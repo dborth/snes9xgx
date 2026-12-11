@@ -1182,3 +1182,99 @@ msgstr "Sauvegarde d'état %d"
 
 msgid "This is the snapshot you started from. This can't be undone."
 msgstr "C'est la sauvegarde d'état de départ. Cette action est irréversible."
+
+msgid "Browse"
+msgstr "Parcourir"
+
+msgid "Favorites"
+msgstr "Favoris"
+
+msgid "Recent"
+msgstr "Récents"
+
+msgid "Favorite"
+msgstr "Favori"
+
+msgid "Unfavorite"
+msgstr "Non favori"
+
+msgid "Remove"
+msgstr "Retirer"
+
+msgid "Open"
+msgstr "Ouvrir"
+
+msgid "View"
+msgstr "Vue"
+
+msgid "List"
+msgstr "Liste"
+
+msgid "Cover Flow"
+msgstr "Cover Flow"
+
+msgid "Grid"
+msgstr "Grille"
+
+msgid "Game List View"
+msgstr "Affichage de la liste"
+
+msgid "No favorites yet"
+msgstr "Aucun favori pour l'instant"
+
+msgid "Highlight a game in Browse"
+msgstr "Sélectionnez un jeu dans Parcourir"
+
+msgid "and press + to add it here."
+msgstr "puis appuyez sur + pour l'ajouter ici."
+
+msgid "No recent games yet"
+msgstr "Aucun jeu récent pour l'instant"
+
+msgid "The games you play show up here."
+msgstr "Les jeux auxquels vous jouez apparaissent ici."
+
+msgid "Nothing here yet"
+msgstr "Rien ici pour l'instant"
+
+msgid "1 game, A to Z"
+msgstr "1 jeu, de A à Z"
+
+msgid "%d games, A to Z"
+msgstr "%d jeux, de A à Z"
+
+msgid "Last played first"
+msgstr "Derniers joués en premier"
+
+msgid "Choose a location"
+msgstr "Choisissez un emplacement"
+
+msgid "of %d"
+msgstr "sur %d"
+
+msgid "Favorites list is full!"
+msgstr "La liste des favoris est pleine !"
+
+msgid "Favorites can't be used: settings location not available!"
+msgstr "Favoris indisponibles : emplacement des paramètres introuvable !"
+
+msgid "Could not save favorites!"
+msgstr "Impossible d'enregistrer les favoris !"
+
+msgid "Invalid favorite entry!"
+msgstr "Entrée de favori invalide !"
+
+msgid "Empty or invalid ZIP file!"
+msgstr "Fichier ZIP vide ou invalide !"
+
+msgid "Error extracting ZIP file!"
+msgstr "Erreur lors de l'extraction du fichier ZIP !"
+
+msgid "Compressed ROM file is too large to decompress!"
+msgstr "Le fichier ROM compressé est trop volumineux pour être décompressé !"
+
+msgid "Out of memory!"
+msgstr "Mémoire insuffisante !"
+
+msgid "Unsupported file size!"
+msgstr "Taille de fichier non prise en charge !"
