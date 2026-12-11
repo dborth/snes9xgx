@@ -611,6 +611,39 @@ void OgcImageRenderer::drawTexture(void * texture, float xpos, float ypos, uint1
 	GX_SetVtxDesc (GX_VA_TEX0, GX_NONE);
 }
 
+void OgcImageRenderer::drawTextureQuad(void * texture, uint16_t width, uint16_t height, const float corners[8], const float uvs[8], uint8_t alpha)
+{
+	if(!texture)
+		return;
+
+	GXTexObj texObj;
+
+	u8 texFormat = GX_TF_RGBA8;
+#if TEXTURE_POOL_ENABLED
+	if(pool && pool->owns(texture))
+		texFormat = GX_TF_RGB565;
+#endif
+	GX_InitTexObj(&texObj, texture, width, height, texFormat, GX_CLAMP, GX_CLAMP, GX_FALSE);
+	GX_LoadTexObj(&texObj, GX_TEXMAP0);
+	GX_InvalidateTexAll();
+
+	GX_SetTevOp (GX_TEVSTAGE0, GX_MODULATE);
+	GX_SetVtxDesc (GX_VA_TEX0, GX_DIRECT);
+
+	// the corners are already in design pixels: the default 2D view maps them as they are
+	GX_Begin(GX_QUADS, GX_VTXFMT0, 4);
+	for(int i = 0; i < 4; i++)
+	{
+		GX_Position3f32(corners[i * 2], corners[i * 2 + 1], 0);
+		GX_Color4u8(0xFF, 0xFF, 0xFF, alpha);
+		GX_TexCoord2f32(uvs[i * 2], uvs[i * 2 + 1]);
+	}
+	GX_End();
+
+	GX_SetTevOp (GX_TEVSTAGE0, GX_PASSCLR);
+	GX_SetVtxDesc (GX_VA_TEX0, GX_NONE);
+}
+
 void OgcImageRenderer::drawRectangle(float x, float y, float width, float height, PixelColor color)
 {
 	long n = 4;

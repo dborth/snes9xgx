@@ -245,6 +245,12 @@ Texture2DShader::Texture2DShader()
 	rotatedBuffer.elemSize = cuRotatedSlotSize;
 	rotatedBuffer.elemCount = cuMaxRotatedDraws;
 	GX2RCreateBuffer(&rotatedBuffer);
+
+	memset(&rotatedUvBuffer, 0, sizeof(rotatedUvBuffer));
+	rotatedUvBuffer.flags = rotatedBuffer.flags;
+	rotatedUvBuffer.elemSize = cuRotatedSlotSize;
+	rotatedUvBuffer.elemCount = cuMaxRotatedDraws;
+	GX2RCreateBuffer(&rotatedUvBuffer);
 	rotatedSlot = 0;
 }
 
@@ -254,5 +260,7 @@ Texture2DShader::~Texture2DShader()
 	free(texCoords);
 	if(GX2RBufferExists(&rotatedBuffer))
 		GX2RDestroyBufferEx(&rotatedBuffer, static_cast<GX2RResourceFlags>(0));
+	if(GX2RBufferExists(&rotatedUvBuffer))
+		GX2RDestroyBufferEx(&rotatedUvBuffer, static_cast<GX2RResourceFlags>(0));
 	delete fetchShader;
 }

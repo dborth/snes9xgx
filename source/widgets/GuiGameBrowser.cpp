@@ -7,6 +7,7 @@
 #include "libgui/Gui.h"
 #include "GuiGameBrowser.h"
 #include "GuiCoverBrowser.h"
+#include "GuiViewSwitch.h"
 #include "../coverflow/CoverFlowConfig.h"
 #include "../filelist.h"
 #include "../filebrowser.h"
@@ -34,6 +35,11 @@
 #define ROW_FONT			18
 #define STRIP_FONT			15
 #define STRIP_SPACE			5		// between the position and "of 13"
+#if COVERFLOW_ENABLED
+#define STRIP_INSET			VIEW_SWITCH_INSET	// the view switch takes the right end of the strip
+#else
+#define STRIP_INSET			0
+#endif
 
 //! Step size (in rows) for one scroll action while the on-screen scrollbar
 //! arrow is held, based on how long it's been held continuously.
@@ -114,17 +120,24 @@ GuiGameBrowser::GuiGameBrowser(int w, int h, int stripH, int barH)
 		stripText->setParent(stripShape);
 		stripText->setAlignment(ALIGN_H::LEFT, ALIGN_V::MIDDLE);
 		stripText->setPosition(13, ROW_TEXT_Y);
-		stripText->setMaxWidth(w - 26 - 70);
+		stripText->setMaxWidth(w - 26 - 70 - STRIP_INSET);
 
 		stripPos = new GuiText(nullptr, STRIP_FONT - 2, theme.textMuted);
 		stripPos->setParent(stripShape);
 		stripPos->setAlignment(ALIGN_H::RIGHT, ALIGN_V::MIDDLE);
-		stripPos->setPosition(-13, ROW_TEXT_Y);
+		stripPos->setPosition(-13 - STRIP_INSET, ROW_TEXT_Y);
 
 		stripIndex = new GuiText(nullptr, STRIP_FONT - 2, theme.textMuted);
 		stripIndex->setParent(stripShape);
 		stripIndex->setAlignment(ALIGN_H::RIGHT, ALIGN_V::MIDDLE);
-		stripIndex->setPosition(-13, ROW_TEXT_Y);
+		stripIndex->setPosition(-13 - STRIP_INSET, ROW_TEXT_Y);
+
+#if COVERFLOW_ENABLED
+		viewSwitch = new GuiViewSwitch();
+		viewSwitch->setParent(this);
+		viewSwitch->setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
+		placeViewSwitch(w);
+#endif
 	}
 
 	// the bar across the bottom: the same gray as the strip, with the card's bottom corners
@@ -277,6 +290,7 @@ GuiGameBrowser::~GuiGameBrowser()
 {
 #if COVERFLOW_ENABLED
 	delete covers; // stops its cache and gives the cover memory back
+	delete viewSwitch;
 #endif
 	releasePreviewCache();
 
@@ -340,7 +354,7 @@ void GuiGameBrowser::setContext(const char * text, int position, int total)
 		stripPos->setRawText(s);
 		snprintf(s, sizeof(s), "%d", position);
 		stripIndex->setRawText(s);
-		stripIndex->setPosition(-(13 + stripPos->getTextWidth() + STRIP_SPACE), ROW_TEXT_Y);
+		stripIndex->setPosition(-(13 + STRIP_INSET + stripPos->getTextWidth() + STRIP_SPACE), ROW_TEXT_Y);
 	}
 }
 
@@ -470,6 +484,8 @@ void GuiGameBrowser::draw()
 	if(view != GameBrowserView::List && covers)
 	{
 		covers->draw();
+		if(viewSwitch)
+			viewSwitch->draw();
 		this->updateEffects();
 		return;
 	}
@@ -488,6 +504,10 @@ void GuiGameBrowser::draw()
 			stripIndex->draw();
 		}
 	}
+#if COVERFLOW_ENABLED
+	if(viewSwitch)
+		viewSwitch->draw();
+#endif
 
 	if(barShape)
 	{
@@ -518,6 +538,9 @@ void GuiGameBrowser::update(InputController * controller)
 		return;
 
 #if COVERFLOW_ENABLED
+	if(viewSwitch)
+		viewSwitch->update(controller);
+
 	if(view != GameBrowserView::List && covers)
 	{
 		updateCoverView(controller);
@@ -927,6 +950,8 @@ bool GuiGameBrowser::setView(GameBrowserView newView)
 	}
 
 	view = newView;
+	placeViewSwitch(coverCardWidth);
+	viewSwitch->setActive(view);
 	covers->setFocus(focus);
 	covers->setState(STATE::DEFAULT);
 	triggerUpdate();
@@ -943,6 +968,11 @@ void GuiGameBrowser::leaveCoverView()
 		covers->stop();
 #endif
 	view = GameBrowserView::List;
+#if COVERFLOW_ENABLED
+	placeViewSwitch(width);
+	if(viewSwitch)
+		viewSwitch->setActive(view);
+#endif
 	restorePreviewCache();
 
 	// show the rows again, on the page the selection is on
@@ -976,5 +1006,25 @@ void GuiGameBrowser::updateCoverView(InputController * controller)
 		updateCB(this);
 #else
 	(void)controller;
+#endif
+}
+
+void GuiGameBrowser::placeViewSwitch(int cardWidth)
+{
+#if COVERFLOW_ENABLED
+	if(viewSwitch)
+		viewSwitch->setPosition(cardWidth - 13 - VIEW_SWITCH_W, (stripH - VIEW_SWITCH_H) / 2);
+#else
+	(void)cardWidth;
+#endif
+}
+
+bool GuiGameBrowser::takeViewRequest(GameBrowserView & requested)
+{
+#if COVERFLOW_ENABLED
+	return viewSwitch && viewSwitch->takeRequest(requested);
+#else
+	(void)requested;
+	return false;
 #endif
 }

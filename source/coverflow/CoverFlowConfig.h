@@ -36,8 +36,8 @@
 //!Largest cover texture, in design-canvas pixels. Every cover is pre-scaled to fit this box
 //!while decoding, so a 640x480 source never becomes a 1.2 MB texture. Grid cells are smaller
 //!and use the same slots.
-#define COVERFLOW_COVER_W 192
-#define COVERFLOW_COVER_H 136
+#define COVERFLOW_COVER_W 160
+#define COVERFLOW_COVER_H 114
 
 #ifndef COVERFLOW_POOL_BYTES
 	#if defined(HW_DOL)

@@ -737,6 +737,43 @@ void WutImageRenderer::drawTexture(void * texture, float xpos, float ypos, uint1
 	driver->queueDraw(cmd);
 }
 
+void WutImageRenderer::drawTextureQuad(void * texture, uint16_t width, uint16_t height, const float corners[8], const float uvs[8], uint8_t alpha)
+{
+	(void)width;
+	(void)height;
+	if(!texture || !driver->isForeground())
+		return;
+
+	// to NDC, in the vertex order of the shader's unit quad: bottom left, bottom right, top right, top left
+	// (our corners come top left, top right, bottom right, bottom left)
+	static const int order[4] = { 3, 2, 1, 0 };
+	float ndc[8], uv[8];
+	for(int i = 0; i < 4; i++)
+	{
+		const int c = order[i];
+		ndc[i * 2 + 0] = (corners[c * 2 + 0] / driver->getScreenWidth()) * 2.0f - 1.0f;
+		ndc[i * 2 + 1] = 1.0f - (corners[c * 2 + 1] / driver->getScreenHeight()) * 2.0f;
+		uv[i * 2 + 0] = uvs[c * 2 + 0];
+		uv[i * 2 + 1] = uvs[c * 2 + 1];
+	}
+
+	uint32_t slot = 0;
+	if(!Texture2DShader::instance()->uploadRotatedQuad(ndc, slot, uv))
+		return; // out of slots this frame: skip the strip rather than draw it wrong
+
+	WutDrawCmd cmd;
+	cmd.kind = WutDrawCmd::Kind::TextureRotated;
+	cmd.slot = slot;
+	cmd.texture = static_cast<GX2Texture *>(texture);
+	cmd.sampler = &sampler;
+	cmd.angle = 0.0f;
+	cmd.colorIntensity[0] = 1.0f;
+	cmd.colorIntensity[1] = 1.0f;
+	cmd.colorIntensity[2] = 1.0f;
+	cmd.colorIntensity[3] = alpha / 255.0f;
+	driver->queueDraw(cmd);
+}
+
 void WutImageRenderer::drawMesh(const MeshVertex* vertices, size_t count)
 {
 	if(!driver->isForeground())

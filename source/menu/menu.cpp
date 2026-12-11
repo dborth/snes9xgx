@@ -89,9 +89,9 @@ extern void ToggleCheat(uint32);
 #define BROWSE_MODE_NEXT_BUTTON INPUT_TRIGGER_R
 #define BROWSE_MODE_NEXT_ALT_BUTTON INPUT_BTN_MINUS
 
-// Steps the game list through its views: rows, Cover Flow, Grid. It is also the "View" button at the
-// bottom, which is how a Wiimote does it: - and L/R are taken by the tabs, and 1 and 2 are B and A
-// when the Wiimote is held sideways.
+// Steps the game list through its views: rows, Cover Flow, Grid. The three icons at the top right of the
+// list's card pick a view directly (that is how a Wiimote does it: - and L/R are taken by the tabs, and
+// 1 and 2 are B and A when the Wiimote is held sideways); this is the shortcut for pads that have a Y.
 #define BROWSER_VIEW_BUTTON INPUT_BTN_Y
 
 #ifndef HW_DOL
@@ -1350,11 +1350,15 @@ static int MenuGameSelection()
 	buttonWindow.append(&modeNextBtn);
 
 #if COVERFLOW_ENABLED
-	// the view button, between Settings and Exit: rows -> Cover Flow -> Grid -> rows
+	// the shortcut: rows -> Cover Flow -> Grid -> rows
 	GuiTrigger trigView;
 	trigView.setButtonOnlyTrigger(-1, BROWSER_VIEW_BUTTON);
-	MenuCompactButton viewBtn("View", nullptr, ALIGN_H::CENTRE, ALIGN_V::BOTTOM, 0, MENU_SETTINGS_BTN_Y, &trigView);
-	buttonWindow.append(&viewBtn);
+	GuiButton viewKey;
+	viewKey.setSoundOver(nullptr);
+	viewKey.setSoundClick(nullptr);
+	viewKey.setTrigger(&trigView);
+	viewKey.setSelectable(false);
+	buttonWindow.append(&viewKey);
 #endif
 
 	#ifdef __WIIU__
@@ -1687,10 +1691,17 @@ static int MenuGameSelection()
 		}
 
 #if COVERFLOW_ENABLED
-		if(viewBtn.getState() == STATE::CLICKED)
+		GameBrowserView asked;
+		if(gameBrowser.takeViewRequest(asked)) // an icon at the top of the card was clicked
 		{
-			viewBtn.resetState();
-			EmuSettings.browserView = ((int)gameBrowser.getView() + 1) % BROWSERVIEW_LENGTH; // the enums line up
+			EmuSettings.browserView = (int)asked; // the enums line up
+			applyBrowserView(EmuSettings.browserView);
+		}
+
+		if(viewKey.getState() == STATE::CLICKED)
+		{
+			viewKey.resetState();
+			EmuSettings.browserView = ((int)gameBrowser.getView() + 1) % BROWSERVIEW_LENGTH;
 			applyBrowserView(EmuSettings.browserView);
 		}
 #endif

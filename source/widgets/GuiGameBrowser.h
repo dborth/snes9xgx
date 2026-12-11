@@ -5,6 +5,8 @@
  ***************************************************************************/
 #pragma once
 
+#include "GameBrowserView.h"
+
 #include "libgui/Gui.h"
 
 #include <cstddef>
@@ -15,15 +17,8 @@
 class GuiImage;
 class GuiShape;
 class GuiCoverBrowser;
+class GuiViewSwitch;
 
-//!How the game list is shown. List is always available; the others need the cover memory
-//!(see coverflow/CoverMemory.h) and are not compiled at all when COVERFLOW_ENABLED is 0.
-enum class GameBrowserView
-{
-	List,
-	CoverFlow,
-	Grid
-};
 
 #define FILE_PAGESIZE 			8		// rows per page (MAX_RECENT, the length of the Recent list, is one page)
 
@@ -77,6 +72,10 @@ class GuiGameBrowser : public GuiElement
 		//!Width of the card in the cover views (the list's card keeps the width given to the constructor).
 		//!Set before the first setView() to a cover view.
 		void setCoverCardWidth(int w) { coverCardWidth = w; }
+		//!The three icons at the top right of the card ask for a view by being clicked. The owner applies it
+		//!(it also has the rest of the screen to rearrange) and calls setView().
+		//!\return true once per such click, with the view asked for
+		bool takeViewRequest(GameBrowserView & view);
 	protected:
 		int stripH;
 		int barH;
@@ -152,6 +151,8 @@ class GuiGameBrowser : public GuiElement
 		// cover views
 		GameBrowserView view = GameBrowserView::List;
 		GuiCoverBrowser * covers = nullptr;
+		GuiViewSwitch * viewSwitch = nullptr;
+		void placeViewSwitch(int cardWidth);
 		int coverCardWidth = 0;
 		void leaveCoverView();
 		void updateCoverView(InputController * controller);

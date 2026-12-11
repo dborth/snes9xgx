@@ -22,6 +22,7 @@
 #include "libgui/Gui.h"
 #include "libgui/GuiImageData.h"
 #include "GuiGameBrowser.h"
+#include "GameBrowserView.h"
 #include "GuiImageAsyncCache.h"
 
 #include <memory>
@@ -66,15 +67,26 @@ class GuiCoverBrowser : public GuiElement
 	private:
 		static const int MAX_HITS = 16;
 		struct Hit { int x, y, w, h, index; };
+		//!What to draw for an entry: a texture and the size it takes in the box
+		struct Picture { void * texture; int textureWidth, textureHeight; float width, height; };
+		static const int CHANNELS = 4;
 
 		static void onMemoryReleased(void * context);
 		void releaseCache();
 		void select(int index);
 		void requestAround();
 		void drawFlow(float seconds);
+		void drawFlowFlat(float seconds);
+		void drawFlow3D(float seconds);
+		void drawCover3D(int index, float offset, float centerX, float floorY, bool reflection, float * bounds);
+		bool pictureFor(int index, float boxW, float boxH, Picture & picture);
+		void requestMissing();
+		void createArt();
+		void freeArt();
 		void drawGrid();
 		void drawEntry(int index, float centerX, float centerY, int boxW, int boxH, float scaleX, float scaleY, int alpha, bool selected);
 		void addHit(float centerX, float centerY, int w, int h, int index);
+		void addHitRect(float left, float top, float right, float bottom, int index);
 		int hitAt(int x, int y) const;
 		void setTitle(GuiText * text, int & shownIndex, int index);
 		static bool isUpEntry(int index);
@@ -107,11 +119,15 @@ class GuiCoverBrowser : public GuiElement
 		GuiShape * highlight;
 		GuiShape * tile;			//!< folder / device tile body
 		GuiShape * tileTab;
-		GuiShape * plate;			//!< the Up One Level tile: a plate with an arrow on it
-		GuiShape * arrowHead;
-		GuiShape * arrowShaft;
+		GuiShape * reflectionFade;	//!< over the reflections: from clear to the card's color
 		GuiShape * trackShape;
 		GuiShape * thumbShape;
+		GuiShape * gridTrack;		//!< the grid's scroll bar
+		GuiShape * gridThumb;
+		int gridThumbHeight = 0;
+		ImageRenderer * renderer = nullptr;
+		void * folderTexture = nullptr;	//!< the folder and Up pictures (CoverFlowArt), plain RGBA textures
+		void * upTexture = nullptr;
 		GuiTrigger trigPrimary;
 		GuiText * title;
 		int titleIndex = -1;
@@ -123,10 +139,16 @@ class GuiCoverBrowser : public GuiElement
 		float position = 0.0f;		//!< where the flow is, in list indices (glides toward browser.selIndex)
 		int topRow = 0;				//!< first visible grid row
 		int requestedIndex = -1;
-		int trackX = 0, trackY = 0, trackWidth = 0;	//!< the flow's track on screen, for dragging
+		int trackX = 0, trackY = 0, trackWidth = 0, trackHeight = 0;	//!< the scroll bar on screen (flow: wide, grid: tall), for dragging
+		bool trackVisible = false;
 		bool dragging = false;								//!< the pointer holds the track
-		int lastCursorX = -1;
-		int lastCursorY = -1;
+		// who is driving, per controller: its pointer, once it moves or touches, until a direction is pressed
+		bool usingPointer[CHANNELS] = { false, false, false, false };
+		bool haveCursor[CHANNELS] = { false, false, false, false };
+		int lastCursorX[CHANNELS] = { 0, 0, 0, 0 };
+		int lastCursorY[CHANNELS] = { 0, 0, 0, 0 };
+		float retryClock = 0.0f;
+		bool retryDue = false;
 		bool activated = false;
 		bool selectionChanged = false;
 		Hit hits[MAX_HITS];

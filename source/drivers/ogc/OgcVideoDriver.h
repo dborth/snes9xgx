@@ -66,6 +66,8 @@ class OgcImageRenderer : public ImageRenderer
 		void* createMesh(const MeshVertex* vertices, size_t count) override;
 		void destroyMesh(void* mesh) override;
 		void drawMeshInstance(void* mesh, float x, float y, float scaleX, float scaleY) override;
+		bool supportsTextureQuad() const override { return true; }
+		void drawTextureQuad(void * texture, uint16_t width, uint16_t height, const float corners[8], const float uvs[8], uint8_t alpha) override;
 #if TEXTURE_POOL_ENABLED
 		bool supportsTexturePool(TextureFormat format) const override { return format == TextureFormat::RGB565; }
 		size_t textureBytes(int width, int height, TextureFormat format) const override;
