@@ -1376,7 +1376,7 @@ static int MenuGameSelection()
 	GuiLayout& hintFavorite = ui.row().gap(7).align(LAYOUT_ALIGN::CENTRE);
 	hintFavorite.add(glyphFavorite).add(labelFavorite);
 	GuiGlyph& glyphView = ui.glyph(GLYPH::BUTTON, "Y");
-	GuiLabel& labelView = ui.label("View").fontSize(15).textColor(listTheme.textMuted).nudgeY(1);
+	GuiLabel& labelView = ui.label("Change View").fontSize(15).textColor(listTheme.textMuted).nudgeY(1);
 	GuiLayout& hintView = ui.row().gap(7).align(LAYOUT_ALIGN::CENTRE);
 	hintView.add(glyphView).add(labelView);
 	GuiLayout& hintRow = ui.row().size(MENU_GAMELIST_W, MENU_GAMELIST_BAR_H).gap(22).align(LAYOUT_ALIGN::CENTRE)
