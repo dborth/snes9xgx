@@ -63,7 +63,7 @@ namespace
 
 		if(!renderer->supportsTexturePool(TextureFormat::RGB565))
 		{
-			// Wii U: plain RGBA8 textures, memory is not a constraint
+			// Wii U: plain RGBA8 textures, no budget
 			plan.cacheCapacity = COVERFLOW_UNPOOLED_CACHE;
 			currentPlan = plan;
 			LOG_INFO("[coverflow] no texture pool on this platform; cache of %d covers", plan.cacheCapacity);
