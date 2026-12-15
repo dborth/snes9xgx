@@ -13,38 +13,6 @@
 
 namespace CoverFlowLayout
 {
-	// Cover Flow: the selected cover is in the middle at full size; the others sit beside it,
-	// narrower and shorter and fading out, so the row reads as turned away from the viewer.
-	static const float FLOW_NEAR = 118.0f;	//!< middle of the selected cover to the middle of its neighbour
-	static const float FLOW_STEP = 46.0f;	//!< each cover after that, further out
-	static const float FLOW_VISIBLE = 3.5f;	//!< covers further than this from the middle are not drawn
-
-	struct Slot
-	{
-		float x;		//!< offset of the cover's middle from the middle of the row, in pixels
-		float scaleX;
-		float scaleY;
-		int alpha;		//!< 0-255
-	};
-
-	//!The place of a cover d positions from the middle (fractional while the row is moving)
-	static inline Slot FlowSlot(float d)
-	{
-		const float a = std::fabs(d);
-		const float sign = d < 0.0f ? -1.0f : 1.0f;
-		const float near = a < 1.0f ? a : 1.0f;				// 0..1 over the first step out
-		float far = a > 1.0f ? a - 1.0f : 0.0f;				// then 0..2 over the next two
-		if(far > 2.0f) far = 2.0f;
-		const float fade = a < 3.0f ? a : 3.0f;
-
-		Slot s;
-		s.x = sign * (a <= 1.0f ? a * FLOW_NEAR : FLOW_NEAR + (a - 1.0f) * FLOW_STEP);
-		s.scaleX = 1.0f - 0.34f * near - 0.04f * far;
-		s.scaleY = 1.0f - 0.16f * near - 0.03f * far;
-		s.alpha = 255 - (int)(fade * 45.0f);
-		return s;
-	}
-
 	//!Moves the row's position toward the selection: a smooth glide, and a jump when the
 	//!selection is far away (another folder, another tab) so the row never races through the list.
 	static inline float EaseToward(float position, float target, float seconds)
@@ -136,12 +104,12 @@ namespace CoverFlowLayout
 	// corners projected, and its own piece of the texture, which keeps the picture from bending along
 	// the diagonal the way one big warped quad would.
 
-	static const float FLOW3D_NEAR = 150.0f;		//!< middle of the selected cover to the middle of its neighbour
-	static const float FLOW3D_STEP = 34.0f;			//!< each cover after that, further out
-	static const float FLOW3D_ANGLE = 58.0f;		//!< how far the others are turned, in degrees
-	static const float FLOW3D_DEPTH = 70.0f;		//!< and how far they are pushed back
-	static const float FLOW3D_FOCAL = 480.0f;		//!< camera distance: smaller is stronger perspective
-	static const float FLOW3D_VISIBLE = 3.5f;		//!< covers further than this from the middle are not drawn
+	static const float FLOW_NEAR = 150.0f;		//!< middle of the selected cover to the middle of its neighbour
+	static const float FLOW_STEP = 34.0f;			//!< each cover after that, further out
+	static const float FLOW_ANGLE = 58.0f;		//!< how far the others are turned, in degrees
+	static const float FLOW_DEPTH = 70.0f;		//!< and how far they are pushed back
+	static const float FLOW_FOCAL = 480.0f;		//!< camera distance: smaller is stronger perspective
+	static const float FLOW_VISIBLE = 3.5f;		//!< covers further than this from the middle are not drawn
 
 	struct Pose
 	{
@@ -162,9 +130,9 @@ namespace CoverFlowLayout
 		const float fade = a < 3.0f ? a : 3.0f;
 
 		Pose p;
-		p.x = side * (a <= 1.0f ? a * FLOW3D_NEAR : FLOW3D_NEAR + (a - 1.0f) * FLOW3D_STEP);
-		p.angle = side * turn * FLOW3D_ANGLE;
-		p.depth = turn * FLOW3D_DEPTH + more * 12.0f;
+		p.x = side * (a <= 1.0f ? a * FLOW_NEAR : FLOW_NEAR + (a - 1.0f) * FLOW_STEP);
+		p.angle = side * turn * FLOW_ANGLE;
+		p.depth = turn * FLOW_DEPTH + more * 12.0f;
 		p.alpha = 255 - (int)(fade * 40.0f);
 		return p;
 	}
@@ -184,7 +152,7 @@ namespace CoverFlowLayout
 		const float lx = (u - 0.5f) * width;
 		// The edge toward the middle of the row is the one turned away
 		const float away = angle < 0.0f ? lx * s : (angle > 0.0f ? -lx * s : 0.0f);
-		const float k = FLOW3D_FOCAL / (FLOW3D_FOCAL + away + pose.depth);
+		const float k = FLOW_FOCAL / (FLOW_FOCAL + away + pose.depth);
 		Point out;
 		out.x = centerX + (pose.x + lx * c) * k;
 		// the camera is level with the middle of the box

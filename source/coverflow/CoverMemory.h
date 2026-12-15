@@ -24,7 +24,7 @@
  * Budget accounting (Wii, defaults; COVERFLOW_COVER_W/H and COVERFLOW_POOL_BYTES in CoverFlowConfig.h):
  *   slot  = one 160x114 RGB565 texture = 36.25 KiB
  *   pool  = the 2 MiB budget, capped at COVERFLOW_MAX_SLOTS = 40 slots = 1.42 MiB, taken from MEM2, at most this
- *           (GameCube, if enabled: 512 KiB = 14 slots)
+ *           (GameCube: the same, from main RAM)
  *   other = cache staging (~2 decoded covers, 0.2 MiB, libc heap) and the
  *           cache's 512 KiB PNG read buffer, both only while a cover view is up
  ***************************************************************************/

@@ -6,6 +6,7 @@
 
 #include "libgui/Gui.h"
 #include "GuiGameBrowser.h"
+#include "GuiCardChrome.h"
 #include "GuiCoverBrowser.h"
 #include "GuiViewSwitch.h"
 #include "../coverflow/CoverFlowConfig.h"
@@ -33,8 +34,6 @@
 #define ROW_TEXT_PAD		6		// room kept at the row's right end
 #define ROW_STAR_INSET		6		// favorite star: distance from the row's right edge
 #define ROW_FONT			18
-#define STRIP_FONT			15
-#define STRIP_SPACE			5		// between the position and "of 13"
 #if COVERFLOW_ENABLED
 #define STRIP_INSET			VIEW_SWITCH_INSET	// the view switch takes the right end of the strip
 #else
@@ -86,79 +85,19 @@ GuiGameBrowser::GuiGameBrowser(int w, int h, int stripH, int barH)
 	trigHeldA = new GuiTrigger;
 	trigHeldA->setHeldTrigger(-1, INPUT_BTN_A);
 
-	// the card everything sits on
-	cardShape = new GuiShape(w, h);
-	cardShape->setParent(this);
-	cardShape->setCorners(GuiCorners(theme.radius));
-	cardShape->setStyle(theme.cardStyle());
-
-	// the strip across the top of the card: where the list is, or what it holds
-	stripShape = nullptr;
-	stripLine = nullptr;
-	stripText = nullptr;
-	stripPos = nullptr;
-	stripIndex = nullptr;
-	stripHasPos = false;
-	if(stripH > 0)
-	{
-		const float r = theme.radius - 1.0f;
-		stripShape = new GuiShape(w - 2, stripH - 1);
-		stripShape->setParent(this);
-		stripShape->setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
-		stripShape->setPosition(1, 1);
-		stripShape->setCorners(GuiCorners(r, r, 0.0f, 0.0f));
-		stripShape->setPaint(GuiPaint().color(theme.surface));
-
-		stripLine = new GuiShape(w - 2, 1);
-		stripLine->setParent(this);
-		stripLine->setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
-		stripLine->setPosition(1, stripH);
-		stripLine->setPaint(GuiPaint().color(theme.outline));
-
-		// (centred in the strip, with the same nudge as the rows' text)
-		stripText = new GuiText(nullptr, STRIP_FONT, theme.textMuted);
-		stripText->setParent(stripShape);
-		stripText->setAlignment(ALIGN_H::LEFT, ALIGN_V::MIDDLE);
-		stripText->setPosition(13, ROW_TEXT_Y);
-		stripText->setMaxWidth(w - 26 - 70 - STRIP_INSET);
-
-		stripPos = new GuiText(nullptr, STRIP_FONT - 2, theme.textMuted);
-		stripPos->setParent(stripShape);
-		stripPos->setAlignment(ALIGN_H::RIGHT, ALIGN_V::MIDDLE);
-		stripPos->setPosition(-13 - STRIP_INSET, ROW_TEXT_Y);
-
-		stripIndex = new GuiText(nullptr, STRIP_FONT - 2, theme.textMuted);
-		stripIndex->setParent(stripShape);
-		stripIndex->setAlignment(ALIGN_H::RIGHT, ALIGN_V::MIDDLE);
-		stripIndex->setPosition(-13 - STRIP_INSET, ROW_TEXT_Y);
+	// the card everything sits on, with the strip across its top (where the list is, or what it holds) and the
+	// bar across its bottom
+	chrome.reset(new GuiCardChrome(this, w, h, stripH, barH, STRIP_INSET));
 
 #if COVERFLOW_ENABLED
+	if(stripH > 0)
+	{
 		viewSwitch = new GuiViewSwitch();
 		viewSwitch->setParent(this);
 		viewSwitch->setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
 		placeViewSwitch(w);
+	}
 #endif
-	}
-
-	// the bar across the bottom: the same gray as the strip, with the card's bottom corners
-	barShape = nullptr;
-	barLine = nullptr;
-	if(barH > 0)
-	{
-		const float r = theme.radius - 1.0f;
-		barShape = new GuiShape(w - 2, barH - 2);
-		barShape->setParent(this);
-		barShape->setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
-		barShape->setPosition(1, h - barH + 1);
-		barShape->setCorners(GuiCorners(0.0f, 0.0f, r, r));
-		barShape->setPaint(GuiPaint().color(theme.surface));
-
-		barLine = new GuiShape(w - 2, 1);
-		barLine->setParent(this);
-		barLine->setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
-		barLine->setPosition(1, h - barH);
-		barLine->setPaint(GuiPaint().color(theme.outline));
-	}
 
 	iconFolder = new GuiImageData(icon_folder_png);
 	iconSD = new GuiImageData(icon_sd_png);
@@ -298,15 +237,6 @@ GuiGameBrowser::~GuiGameBrowser()
 	delete arrowDownBtn;
 	delete scrollbarBoxBtn;
 
-	delete stripText;
-	delete stripPos;
-	delete stripIndex;
-	delete stripShape;
-	delete stripLine;
-	delete barShape;
-	delete barLine;
-
-	delete cardShape;
 	delete trackShape;
 	delete arrowUpShape;
 	delete arrowDownShape;
@@ -341,20 +271,7 @@ void GuiGameBrowser::setContext(const char * text, int position, int total)
 	if(covers)
 		covers->setContext(text, position, total);
 #endif
-	if(!stripText)
-		return;
-
-	stripText->setRawText(text ? text : "");
-
-	stripHasPos = position > 0 && total > 0;
-	if(stripHasPos)
-	{
-		char s[24];
-		stripPos->setRawText(TrFormat("of %d", total).c_str()); // (the position, "9", is its own text before it)
-		snprintf(s, sizeof(s), "%d", position);
-		stripIndex->setRawText(s);
-		stripIndex->setPosition(-(13 + STRIP_INSET + stripPos->getTextWidth() + STRIP_SPACE), ROW_TEXT_Y);
-	}
+	chrome->setContext(text, position, total);
 }
 
 void GuiGameBrowser::setFocus(int f)
@@ -490,29 +407,11 @@ void GuiGameBrowser::draw()
 	}
 #endif
 
-	cardShape->draw();
-
-	if(stripShape)
-	{
-		stripShape->draw();
-		stripLine->draw();
-		stripText->draw();
-		if(stripHasPos)
-		{
-			stripPos->draw();
-			stripIndex->draw();
-		}
-	}
+	chrome->draw();
 #if COVERFLOW_ENABLED
 	if(viewSwitch)
 		viewSwitch->draw();
 #endif
-
-	if(barShape)
-	{
-		barShape->draw();
-		barLine->draw();
-	}
 
 	for(uint32_t i=0; i<FILE_PAGESIZE; ++i)
 	{

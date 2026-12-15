@@ -28,7 +28,7 @@ namespace
 			const char * name() const override { return "MEM2"; }
 	};
 #elif defined(HW_DOL)
-	// GameCube (opt-in): main RAM, since the GX cannot read the ARAM swap space extmem uses there.
+	// GameCube: main RAM, since the GX cannot read the ARAM swap space extmem uses there.
 	class PoolMemory : public TexturePoolMemory
 	{
 		public:

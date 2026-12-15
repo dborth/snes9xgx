@@ -75,7 +75,7 @@ Every push builds automatically. Grab the latest continuous-integration build:
 - SNES Superscope, Mouse, and Justifier support, remappable per input device
 - **USB mouse** support on **Wii and Wii U** — it moves the pointer in the menus and aims the Super Scope, Justifier and SNES Mouse (left click is A, right click is B, middle click is X; the Super Scope's middle click pauses)
 - **USB pen tablet** support on **Wii** (Wacom, XP-Pen, Huion and other tablets that describe their pen to the system) — the pen points like the mouse: the tip is A, the lower side switch B, the upper one X
-- **Game list** with three modes, **Browse | Favorites | Recent**, and three layouts, **List**, **Cover Flow** and **Grid** (Wii and Wii U). Press **+** (**Start** on GameCube) on a game to mark it with a star: Favorites collects every starred game across SD, USB and SMB, and Recent shows the last 8 games you played. The button tips on the page follow whichever controller you are using. See [Game List](#game-list)
+- **Game list** with three modes, **Browse | Favorites | Recent**, and three layouts, **List**, **Cover Flow** and **Grid**. Press **+** (**Start** on GameCube) on a game to mark it with a star: Favorites collects every starred game across SD, USB and SMB, and Recent shows the last 8 games you played. The button tips on the page follow whichever controller you are using. See [Game List](#game-list)
 - Cheat code support (`.cht` files)
 - Cover art / screenshot / artwork preview support
 - Satellaview (BS-X) support
@@ -301,7 +301,7 @@ Which saves are written and loaded for you automatically is set by the **Save Mo
 | **Music Volume** / **Sound Effects Volume** | |
 | **Language** | See [Language & Custom Fonts](#language--custom-fonts) |
 | **Preview Image** | See [Artwork](#artwork) |
-| **Game List View** | List, Cover Flow, Grid — see [Layouts](#layouts). Not in the GameCube build |
+| **Game List View** | List, Cover Flow, Grid — see [Layouts](#layouts) |
 | **Rumble** | Enabled/Disabled — on Wii U, the GamePad uses a shorter, reduced-amplitude pattern than the Wiimote |
 
 ### Language & Custom Fonts
@@ -360,7 +360,7 @@ Step through the modes with the mode buttons (see [Controls](#controls)), or cli
 - **Cover Flow** — the covers in a row, the selected one in front; folders and **Up One Level** are tiles in the row like any other entry.
 - **Grid** — covers in a grid, with a scroll bar on the side.
 
-Switch layouts with the view button (see [Controls](#controls)), by clicking one of the three icons at the top right of the list, or under **Settings → Menu → Game List View**. The layout you leave the list in is the one it opens with. Cover Flow and Grid need some memory for the covers, and are not in the GameCube build; if there isn't enough free memory for them, the list stays in the List layout.
+Switch layouts with the view button (see [Controls](#controls)), by clicking one of the three icons at the top right of the list, or under **Settings → Menu → Game List View**. The layout you leave the list in is the one it opens with. Cover Flow and Grid need some memory for the covers; if there isn't enough free memory for them, the list stays in the List layout.
 
 ### Controls
 

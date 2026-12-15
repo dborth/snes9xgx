@@ -16,6 +16,7 @@
 
 class GuiImage;
 class GuiShape;
+class GuiCardChrome;
 class GuiCoverBrowser;
 class GuiViewSwitch;
 
@@ -80,14 +81,7 @@ class GuiGameBrowser : public GuiElement
 		int stripH;
 		int barH;
 		int trackY;
-		GuiShape * barShape;
-		GuiShape * barLine;
-		GuiShape * stripShape;
-		GuiShape * stripLine;
-		GuiText * stripText;
-		GuiText * stripPos;		// "of 13", at the right end
-		GuiText * stripIndex;	// the "2" before it. They are two texts so "of 13" is drawn the same whatever the number is:
-		bool stripHasPos;		// the glyphs are placed on whole pixels, so after a digit of another width "of" would get different spacing
+		std::unique_ptr<GuiCardChrome> chrome;	//!< the card, its strip and its bar
 
 		GuiText * fileListText[FILE_PAGESIZE];
 		GuiShape * fileListBg[FILE_PAGESIZE];
@@ -97,7 +91,6 @@ class GuiGameBrowser : public GuiElement
 		GuiButton * arrowDownBtn;
 		GuiButton * scrollbarBoxBtn;
 
-		GuiShape * cardShape;
 		GuiShape * trackShape;
 		GuiShape * arrowUpShape;
 		GuiShape * arrowDownShape;

@@ -115,9 +115,7 @@ class ImageRenderer
 		virtual void setTexturePool(TexturePool * pool) { (void)pool; }
 		//!Takes a slot from pool for a texture of this size, or nullptr (pool full, or too big for a slot)
 		virtual void * createTextureInPool(TexturePool & pool, int width, int height) { (void)pool; (void)width; (void)height; return nullptr; }
-		//!Whether drawTextureQuad() works on this platform. Without it callers draw flat, scaled textures.
-		virtual bool supportsTextureQuad() const { return false; }
-		//!Draws a texture on any four-cornered shape, for panels seen at an angle.
+		//!Draws a texture on any four-cornered shape, for panels seen at an angle (the Cover Flow). Every platform provides it.
 		//!\param corners x, y of the top left, top right, bottom right and bottom left corner, in design pixels
 		//!\param uvs the texture coordinates (0..1) of those four corners, same order: a part of the texture, or
 		//!reversed to flip it

@@ -21,6 +21,7 @@
 
 #include "libgui/Gui.h"
 #include "libgui/GuiImageData.h"
+#include "GuiCardChrome.h"
 #include "GuiGameBrowser.h"
 #include "GameBrowserView.h"
 #include "GuiImageAsyncCache.h"
@@ -76,8 +77,6 @@ class GuiCoverBrowser : public GuiElement
 		void select(int index);
 		void requestAround();
 		void drawFlow(float seconds);
-		void drawFlowFlat(float seconds);
-		void drawFlow3D(float seconds);
 		void drawFlowTrack(int n);
 		void drawCover3D(int index, float offset, float centerX, float floorY, bool reflection, float * bounds);
 		bool pictureFor(int index, float boxW, float boxH, Picture & picture);
@@ -85,7 +84,7 @@ class GuiCoverBrowser : public GuiElement
 		void createArt();
 		void freeArt();
 		void drawGrid();
-		void drawEntry(int index, float centerX, float centerY, int boxW, int boxH, float scaleX, float scaleY, int alpha, bool selected);
+		void drawEntry(int index, float centerX, float centerY, int boxW, int boxH, bool selected);
 		void addHit(float centerX, float centerY, int w, int h, int index);
 		void addHitRect(float left, float top, float right, float bottom, int index);
 		int hitAt(int x, int y) const;
@@ -101,16 +100,7 @@ class GuiCoverBrowser : public GuiElement
 		void * resolverContext = nullptr;
 		bool listeningForRelease = false;
 
-		// chrome, same look as the list card
-		GuiShape * cardShape;
-		GuiShape * stripShape = nullptr;
-		GuiShape * stripLine = nullptr;
-		GuiText * stripText = nullptr;
-		GuiText * stripPos = nullptr;
-		GuiText * stripIndex = nullptr;
-		bool stripHasPos = false;
-		GuiShape * barShape = nullptr;
-		GuiShape * barLine = nullptr;
+		GuiCardChrome chrome;		//!< the card, strip and bar: the same as the list's
 
 		// content
 		GuiImageData * defaultCover;

@@ -48,9 +48,6 @@
 #define THUMB_HOVER_X		8		// how far beside / above the thumb the pointer still lights it
 #define THUMB_HOVER_Y		6
 #define HIGHLIGHT_PAD		4
-#define STRIP_FONT			15
-#define STRIP_SPACE			5
-#define TEXT_Y				2
 #define CACHE_STOP_TIMEOUT_MS 1000
 #define RETRY_SECONDS		0.3f	// how often covers still missing on screen are asked for again
 #define FLOW_MAX_DRAWN		16		// most covers a flow draws at once (FLOW_VISIBLE either side is 9)
@@ -77,7 +74,7 @@ static int FarthestFirst(int first, int last, float position, int * order, int c
 }
 
 GuiCoverBrowser::GuiCoverBrowser(int w, int h, int stripHIn, int barHIn, GuiImageData * defaultCoverImage, GuiImageData * starIcon)
-	: stripH(stripHIn), barH(barHIn), defaultCover(defaultCoverImage), iconStar(starIcon)
+	: stripH(stripHIn), barH(barHIn), chrome(this, w, h, stripHIn, barHIn, VIEW_SWITCH_INSET), defaultCover(defaultCoverImage), iconStar(starIcon)
 {
 	width = w;
 	height = h;
@@ -87,61 +84,6 @@ GuiCoverBrowser::GuiCoverBrowser(int w, int h, int stripHIn, int barHIn, GuiImag
 	const GuiTheme & theme = GuiTheme::current();
 
 	trigPrimary.setPrimaryTrigger();
-
-	cardShape = new GuiShape(w, h);
-	cardShape->setParent(this);
-	cardShape->setCorners(GuiCorners(theme.radius));
-	cardShape->setStyle(theme.cardStyle());
-
-	if(stripH > 0)
-	{
-		const float r = theme.radius - 1.0f;
-		stripShape = new GuiShape(w - 2, stripH - 1);
-		stripShape->setParent(this);
-		stripShape->setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
-		stripShape->setPosition(1, 1);
-		stripShape->setCorners(GuiCorners(r, r, 0.0f, 0.0f));
-		stripShape->setPaint(GuiPaint().color(theme.surface));
-
-		stripLine = new GuiShape(w - 2, 1);
-		stripLine->setParent(this);
-		stripLine->setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
-		stripLine->setPosition(1, stripH);
-		stripLine->setPaint(GuiPaint().color(theme.outline));
-
-		stripText = new GuiText(nullptr, STRIP_FONT, theme.textMuted);
-		stripText->setParent(stripShape);
-		stripText->setAlignment(ALIGN_H::LEFT, ALIGN_V::MIDDLE);
-		stripText->setPosition(13, TEXT_Y);
-		stripText->setMaxWidth(w - 26 - 70 - VIEW_SWITCH_INSET);
-
-		stripPos = new GuiText(nullptr, STRIP_FONT - 2, theme.textMuted);
-		stripPos->setParent(stripShape);
-		stripPos->setAlignment(ALIGN_H::RIGHT, ALIGN_V::MIDDLE);
-		stripPos->setPosition(-13 - VIEW_SWITCH_INSET, TEXT_Y);
-
-		stripIndex = new GuiText(nullptr, STRIP_FONT - 2, theme.textMuted);
-		stripIndex->setParent(stripShape);
-		stripIndex->setAlignment(ALIGN_H::RIGHT, ALIGN_V::MIDDLE);
-		stripIndex->setPosition(-13 - VIEW_SWITCH_INSET, TEXT_Y);
-	}
-
-	if(barH > 0)
-	{
-		const float r = theme.radius - 1.0f;
-		barShape = new GuiShape(w - 2, barH - 2);
-		barShape->setParent(this);
-		barShape->setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
-		barShape->setPosition(1, h - barH + 1);
-		barShape->setCorners(GuiCorners(0.0f, 0.0f, r, r));
-		barShape->setPaint(GuiPaint().color(theme.surface));
-
-		barLine = new GuiShape(w - 2, 1);
-		barLine->setParent(this);
-		barLine->setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
-		barLine->setPosition(1, h - barH);
-		barLine->setPaint(GuiPaint().color(theme.outline));
-	}
 
 	coverImage.setParent(this);
 	coverImage.setAlignment(ALIGN_H::CENTRE, ALIGN_V::MIDDLE);
@@ -209,14 +151,6 @@ GuiCoverBrowser::~GuiCoverBrowser()
 {
 	stop();
 
-	delete stripText;
-	delete stripPos;
-	delete stripIndex;
-	delete stripShape;
-	delete stripLine;
-	delete barShape;
-	delete barLine;
-	delete cardShape;
 	delete highlight;
 	delete reflectionFade;
 	delete trackShape;
@@ -350,20 +284,7 @@ void GuiCoverBrowser::flush()
 
 void GuiCoverBrowser::setContext(const char * text, int positionIn, int total)
 {
-	if(!stripText)
-		return;
-
-	stripText->setRawText(text ? text : "");
-
-	stripHasPos = positionIn > 0 && total > 0;
-	if(stripHasPos)
-	{
-		char s[24];
-		stripPos->setRawText(TrFormat("of %d", total).c_str()); // (the position, "9", is its own text before it)
-		snprintf(s, sizeof(s), "%d", positionIn);
-		stripIndex->setRawText(s);
-		stripIndex->setPosition(-(13 + VIEW_SWITCH_INSET + stripPos->getTextWidth() + STRIP_SPACE), TEXT_Y);
-	}
+	chrome.setContext(text, positionIn, total);
 }
 
 void GuiCoverBrowser::select(int index)
@@ -666,8 +587,8 @@ bool GuiCoverBrowser::pictureFor(int index, float boxW, float boxH, Picture & p)
 	return true;
 }
 
-// Flat drawing: the grid's cells, and the flow when the renderer cannot tilt a texture
-void GuiCoverBrowser::drawEntry(int index, float centerX, float centerY, int boxW, int boxH, float scaleX, float scaleY, int alpha, bool selected)
+// A grid cell: the entry's picture fitted in a boxW x boxH box around (centerX, centerY), framed when selected
+void GuiCoverBrowser::drawEntry(int index, float centerX, float centerY, int boxW, int boxH, bool selected)
 {
 	const BROWSERENTRY & e = browserList[index];
 	const float relX = centerX - width / 2.0f;	// offsets from the card's middle, which is where
@@ -677,13 +598,11 @@ void GuiCoverBrowser::drawEntry(int index, float centerX, float centerY, int box
 	if(!pictureFor(index, (float)boxW, (float)boxH, p))
 		return;
 
-	const float drawW = p.width * scaleX, drawH = p.height * scaleY;
-
 	if(selected)
 	{
-		highlight->setSize((int)drawW + 2 * HIGHLIGHT_PAD, (int)drawH + 2 * HIGHLIGHT_PAD);
+		highlight->setSize((int)p.width + 2 * HIGHLIGHT_PAD, (int)p.height + 2 * HIGHLIGHT_PAD);
 		highlight->setPosition((int)relX, (int)relY);
-		highlight->setAlpha(alpha);
+		highlight->setAlpha(255);
 		highlight->draw();
 	}
 
@@ -692,29 +611,28 @@ void GuiCoverBrowser::drawEntry(int index, float centerX, float centerY, int box
 		// the picture's own size, scaled about its middle
 		renderer->drawTexture(p.texture, getLeft() + centerX - p.textureWidth / 2.0f, getTop() + centerY - p.textureHeight / 2.0f,
 			(uint16_t)p.textureWidth, (uint16_t)p.textureHeight, 0.0f,
-			p.width / p.textureWidth * scaleX, p.height / p.textureHeight * scaleY, (uint8_t)alpha);
+			p.width / p.textureWidth, p.height / p.textureHeight, 255);
 	}
 	else
 	{
 		coverImage.setImage(p.image);
 		coverImage.setPosition((int)relX, (int)relY);
-		coverImage.setScaleX(p.width / p.textureWidth * scaleX);
-		coverImage.setScaleY(p.height / p.textureHeight * scaleY);
-		coverImage.setAlpha(alpha);
+		coverImage.setScaleX(p.width / p.textureWidth);
+		coverImage.setScaleY(p.height / p.textureHeight);
+		coverImage.setAlpha(255);
 		coverImage.draw();
 
 		if(e.favorite)
 		{
-			const float s = std::min(1.0f, scaleX);
 			starImage.setImage(iconStar);
-			starImage.setPosition((int)(relX + drawW / 2 - 12 * s), (int)(relY - drawH / 2 + 12 * s));
-			starImage.setScale(s);
-			starImage.setAlpha(alpha);
+			starImage.setPosition((int)(relX + p.width / 2 - 12), (int)(relY - p.height / 2 + 12));
+			starImage.setScale(1.0f);
+			starImage.setAlpha(255);
 			starImage.draw();
 		}
 	}
 
-	addHit(centerX, centerY, (int)drawW, (int)drawH, index);
+	addHit(centerX, centerY, (int)p.width, (int)p.height, index);
 }
 
 // The flow's scroll bar: where the row is in the list. The thumb is gray, blue while the pointer is
@@ -796,14 +714,6 @@ void GuiCoverBrowser::drawCover3D(int index, float offset, float centerX, float 
 
 void GuiCoverBrowser::drawFlow(float seconds)
 {
-	if(renderer && renderer->supportsTextureQuad())
-		drawFlow3D(seconds);
-	else
-		drawFlowFlat(seconds);
-}
-
-void GuiCoverBrowser::drawFlow3D(float seconds)
-{
 	const int n = browser.numEntries;
 	position = CoverFlowLayout::EaseToward(position, (float)browser.selIndex, seconds);
 
@@ -811,8 +721,8 @@ void GuiCoverBrowser::drawFlow3D(float seconds)
 	const float floorLocal = (float)(stripH + FLOW_COVER_TOP + COVERFLOW_COVER_H);
 	const float floorY = getTop() + floorLocal;
 
-	int first = (int)std::floor(position - CoverFlowLayout::FLOW3D_VISIBLE);
-	int last = (int)std::ceil(position + CoverFlowLayout::FLOW3D_VISIBLE);
+	int first = (int)std::floor(position - CoverFlowLayout::FLOW_VISIBLE);
+	int last = (int)std::ceil(position + CoverFlowLayout::FLOW_VISIBLE);
 	if(first < 0) first = 0;
 	if(last > n - 1) last = n - 1;
 
@@ -872,39 +782,6 @@ void GuiCoverBrowser::drawFlow3D(float seconds)
 	drawFlowTrack(n);
 }
 
-// The flow without 3D, for a renderer that cannot tilt a texture: narrower, shorter, fading covers
-void GuiCoverBrowser::drawFlowFlat(float seconds)
-{
-	const int n = browser.numEntries;
-	position = CoverFlowLayout::EaseToward(position, (float)browser.selIndex, seconds);
-
-	const float centerX = width / 2.0f;
-	const float centerY = stripH + FLOW_COVER_TOP + COVERFLOW_COVER_H / 2.0f;
-
-	int first = (int)std::floor(position - CoverFlowLayout::FLOW_VISIBLE);
-	int last = (int)std::ceil(position + CoverFlowLayout::FLOW_VISIBLE);
-	if(first < 0) first = 0;
-	if(last > n - 1) last = n - 1;
-
-	int order[FLOW_MAX_DRAWN];
-	const int count = FarthestFirst(first, last, position, order, FLOW_MAX_DRAWN);
-
-	const int nearest = (int)std::lround(position);
-	hitCount = 0;
-	for(int k = 0; k < count; k++)
-	{
-		const int i = order[k];
-		const CoverFlowLayout::Slot s = CoverFlowLayout::FlowSlot(i - position);
-		drawEntry(i, centerX + s.x, centerY, COVERFLOW_COVER_W, COVERFLOW_COVER_H, s.scaleX, s.scaleY, s.alpha, i == nearest);
-	}
-
-	setTitle(title, titleIndex, browser.selIndex);
-	title->setPosition(0, stripH + FLOW_TITLE_TOP);
-	title->draw();
-
-	drawFlowTrack(n);
-}
-
 void GuiCoverBrowser::drawGrid()
 {
 	const int n = browser.numEntries;
@@ -926,7 +803,7 @@ void GuiCoverBrowser::drawGrid()
 
 		const float left = GRID_MARGIN_L + c * (GRID_CELL_W + gapX);
 		const float top = stripH + GRID_TOP + r * (GRID_CELL_H + GRID_LABEL_H + GRID_ROW_GAP);
-		drawEntry(i, left + GRID_CELL_W / 2.0f, top + GRID_CELL_H / 2.0f, GRID_CELL_W, GRID_CELL_H, 1.0f, 1.0f, 255, i == browser.selIndex);
+		drawEntry(i, left + GRID_CELL_W / 2.0f, top + GRID_CELL_H / 2.0f, GRID_CELL_W, GRID_CELL_H, i == browser.selIndex);
 
 		setTitle(label, gridLabelIndex[slot], i);
 		label->setPosition((int)(left + GRID_CELL_W / 2.0f - width / 2.0f), (int)(top + GRID_CELL_H + 4));
@@ -979,23 +856,7 @@ void GuiCoverBrowser::draw()
 	if(!this->isVisible())
 		return;
 
-	cardShape->draw();
-	if(stripShape)
-	{
-		stripShape->draw();
-		stripLine->draw();
-		stripText->draw();
-		if(stripHasPos)
-		{
-			stripPos->draw();
-			stripIndex->draw();
-		}
-	}
-	if(barShape)
-	{
-		barShape->draw();
-		barLine->draw();
-	}
+	chrome.draw();
 
 	if(cache && browser.numEntries > 0 && browserList)
 	{
