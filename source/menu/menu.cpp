@@ -84,11 +84,9 @@ extern void ToggleCheat(uint32);
 // Button that toggles "favorite" in the game list.
 #define FAVORITE_TOGGLE_BUTTON INPUT_BTN_PLUS
 
-#if COVERFLOW_ENABLED
 // EmuSettings.browserView (BROWSERVIEW_*) and the widget's GameBrowserView are cast to each other below
 static_assert((int)GameBrowserView::List == BROWSERVIEW_LIST && (int)GameBrowserView::CoverFlow == BROWSERVIEW_COVERFLOW &&
 	(int)GameBrowserView::Grid == BROWSERVIEW_GRID && BROWSERVIEW_LENGTH == 3, "GameBrowserView and BROWSERVIEW_* must line up");
-#endif
 
 // The other buttons of the game list - the ones that step through its modes (Browse | Favorites | Recent) and
 // its views (rows, Cover Flow, Grid) - differ by controller, and so do the tips that show them. They are
@@ -1488,11 +1486,7 @@ static int MenuGameSelection()
 		if(gView.exists()) glyphView.set(gView.glyphKind(), gView.letter);
 		hintFavorite.setVisible(canFavorite && gFavorite.exists());
 		hintOpen.setVisible(haveEntry && gOpen.exists()); // an empty list has nothing to open
-#if COVERFLOW_ENABLED
 		hintView.setVisible(gView.exists());
-#else
-		hintView.setVisible(false); // no other views in this build
-#endif
 		tabs.setGlyphs(listControls.glyph(ListAction::MODE_PREV), listControls.glyph(ListAction::MODE_NEXT));
 
 		uiSignatureLast = uiSignature();
@@ -1509,7 +1503,6 @@ static int MenuGameSelection()
 	listControls.update();
 	refreshListUi();
 
-#if COVERFLOW_ENABLED
 	// Shows the list as rows or covers. The cover views take the whole width, so the detail card
 	// (the cover beside the list) goes while they are up and the hints and empty messages widen.
 	// If the covers cannot be shown (not enough memory) the rows stay.
@@ -1533,7 +1526,6 @@ static int MenuGameSelection()
 		uiSignatureValid = false; // the strip is the covers' own: set it again
 	};
 	applyBrowserView(EmuSettings.browserView);
-#endif
 
 	while(selection == MENU_NONE)
 	{
@@ -1693,7 +1685,6 @@ static int MenuGameSelection()
 				gameBrowser.setState(STATE::DEFAULT);
 		}
 
-#if COVERFLOW_ENABLED
 		GameBrowserView asked;
 		if(gameBrowser.takeViewRequest(asked)) // an icon at the top of the card was clicked
 		{
@@ -1706,7 +1697,6 @@ static int MenuGameSelection()
 			EmuSettings.browserView = ((int)gameBrowser.getView() + 1) % BROWSERVIEW_LENGTH;
 			applyBrowserView(EmuSettings.browserView);
 		}
-#endif
 
 		if(favoriteBtn.getState() == STATE::CLICKED)
 		{
@@ -4487,11 +4477,7 @@ static int MenuSettingsMenu()
 	sprintf(options.name[i++], "Rumble");
 	sprintf(options.name[i++], "Language");
 	sprintf(options.name[i++], "Preview Image");
-#if COVERFLOW_ENABLED
 	sprintf(options.name[i++], "Game List View");
-#else
-	options.name[i++][0] = 0; // Cover Flow is not built into this version
-#endif
 	options.length = i;
 
 	for(i=0; i < options.length; i++)
@@ -4654,14 +4640,12 @@ static int MenuSettingsMenu()
 					break; 
 			}
 
-#if COVERFLOW_ENABLED
 			switch(EmuSettings.browserView)
 			{
 				case BROWSERVIEW_COVERFLOW: sprintf(options.value[7], "Cover Flow"); break;
 				case BROWSERVIEW_GRID: sprintf(options.value[7], "Grid"); break;
 				default: sprintf(options.value[7], "List"); break;
 			}
-#endif
 			
 			optionBrowser.triggerUpdate();
 		}

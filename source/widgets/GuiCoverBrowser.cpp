@@ -6,8 +6,6 @@
 
 #include "GuiCoverBrowser.h"
 
-#if COVERFLOW_ENABLED
-
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -876,5 +874,3 @@ void GuiCoverBrowser::draw()
 
 	this->updateEffects();
 }
-
-#endif // COVERFLOW_ENABLED

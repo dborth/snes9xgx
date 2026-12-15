@@ -2,9 +2,6 @@
  * TexturePool.cpp
  ***************************************************************************/
 #include "TexturePool.h"
-#include "../coverflow/CoverFlowConfig.h"
-
-#if TEXTURE_POOL_ENABLED
 
 #include <new>
 
@@ -106,5 +103,3 @@ bool TexturePool::release(void * slot)
 	acquired--;
 	return true;
 }
-
-#endif // TEXTURE_POOL_ENABLED

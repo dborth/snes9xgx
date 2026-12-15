@@ -17,8 +17,6 @@
 
 #include "../coverflow/CoverFlowConfig.h"
 
-#if COVERFLOW_ENABLED
-
 #include "libgui/Gui.h"
 #include "libgui/GuiImageData.h"
 #include "GuiCardChrome.h"
@@ -145,5 +143,3 @@ class GuiCoverBrowser : public GuiElement
 		Hit hits[MAX_HITS];
 		int hitCount = 0;
 };
-
-#endif // COVERFLOW_ENABLED

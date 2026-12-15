@@ -5,8 +5,6 @@
  ***************************************************************************/
 #include "CoverMemory.h"
 
-#if COVERFLOW_ENABLED
-
 #include <malloc.h>
 #include <cstdlib>
 
@@ -173,5 +171,3 @@ namespace CoverMemory
 		return s;
 	}
 }
-
-#endif // COVERFLOW_ENABLED

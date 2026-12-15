@@ -71,20 +71,10 @@ namespace CoverMemory
 		return n < (size_t)minSlots ? 0 : (int)n;
 	}
 
-#if COVERFLOW_ENABLED
 	bool Acquire(Plan * plan);
 	void Release();
 	bool IsAcquired();
 	bool AddReleaseListener(ReleaseListener listener, void * context);
 	void RemoveReleaseListener(ReleaseListener listener, void * context);
 	Stats GetStats();
-#else
-	// Compiled out: every call is a no-op, so callers carry no #ifdefs.
-	static inline bool Acquire(Plan *) { return false; }
-	static inline void Release() {}
-	static inline bool IsAcquired() { return false; }
-	static inline bool AddReleaseListener(ReleaseListener, void *) { return false; }
-	static inline void RemoveReleaseListener(ReleaseListener, void *) {}
-	static inline Stats GetStats() { return Stats(); }
-#endif
 }

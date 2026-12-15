@@ -3,13 +3,8 @@
  *
  * CoverFlowConfig.h
  *
- * Build-time switch and memory budget for the Cover Flow / Grid game views.
+ * Cover size and memory budget for the Cover Flow / Grid game views.
  *
- *   COVERFLOW_ENABLED   1: the feature is compiled in. 0: none of it is
- *                       compiled and CoverMemory becomes no-op stubs, so the
- *                       rest of the program needs no #ifdefs.
- *                       Default: on, for GameCube, Wii and Wii U.
- *                       Override with -DCOVERFLOW_ENABLED=0 in the Makefile.
  *   COVERFLOW_POOL_BYTES  Texture memory the views may use (see CoverMemory.h).
  *                       0 means "no pool" (the platform's own allocator).
  *
@@ -23,13 +18,6 @@
  *            cache of COVERFLOW_UNPOOLED_CACHE covers.
  ***************************************************************************/
 #pragma once
-
-#ifndef COVERFLOW_ENABLED
-	#define COVERFLOW_ENABLED 1
-#endif
-
-//!The texture pool in the drivers is compiled exactly when the feature is
-#define TEXTURE_POOL_ENABLED COVERFLOW_ENABLED
 
 //!Largest cover texture, in design-canvas pixels. Every cover is pre-scaled to fit this box
 //!while decoding, so a 640x480 source never becomes a 1.2 MB texture. Grid cells are smaller

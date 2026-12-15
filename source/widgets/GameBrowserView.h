@@ -6,7 +6,7 @@
 #pragma once
 
 //!How the game list is shown. List is always available; the others need the cover memory
-//!(see coverflow/CoverMemory.h) and are not compiled at all when COVERFLOW_ENABLED is 0.
+//!(see coverflow/CoverMemory.h), and fall back to List when there is not enough of it.
 //!The values are the BROWSERVIEW_* settings.
 enum class GameBrowserView
 {

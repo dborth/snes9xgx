@@ -6,7 +6,6 @@
 
 #include "GuiViewSwitch.h"
 
-#if COVERFLOW_ENABLED
 
 static const PixelColor ICON_LIT = { 255, 255, 255, 255 };
 
@@ -135,5 +134,3 @@ void GuiViewSwitch::draw()
 
 	this->updateEffects();
 }
-
-#endif // COVERFLOW_ENABLED

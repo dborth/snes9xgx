@@ -34,11 +34,7 @@
 #define ROW_TEXT_PAD		6		// room kept at the row's right end
 #define ROW_STAR_INSET		6		// favorite star: distance from the row's right edge
 #define ROW_FONT			18
-#if COVERFLOW_ENABLED
 #define STRIP_INSET			VIEW_SWITCH_INSET	// the view switch takes the right end of the strip
-#else
-#define STRIP_INSET			0
-#endif
 
 //! Step size (in rows) for one scroll action while the on-screen scrollbar
 //! arrow is held, based on how long it's been held continuously.
@@ -89,7 +85,6 @@ GuiGameBrowser::GuiGameBrowser(int w, int h, int stripH, int barH)
 	// bar across its bottom
 	chrome.reset(new GuiCardChrome(this, w, h, stripH, barH, STRIP_INSET));
 
-#if COVERFLOW_ENABLED
 	if(stripH > 0)
 	{
 		viewSwitch = new GuiViewSwitch();
@@ -97,7 +92,6 @@ GuiGameBrowser::GuiGameBrowser(int w, int h, int stripH, int barH)
 		viewSwitch->setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
 		placeViewSwitch(w);
 	}
-#endif
 
 	iconFolder = new GuiImageData(icon_folder_png);
 	iconSD = new GuiImageData(icon_sd_png);
@@ -227,10 +221,8 @@ void GuiGameBrowser::releasePreviewCache()
 
 GuiGameBrowser::~GuiGameBrowser()
 {
-#if COVERFLOW_ENABLED
 	delete covers; // stops its cache and gives the cover memory back
 	delete viewSwitch;
-#endif
 	releasePreviewCache();
 
 	delete arrowUpBtn;
@@ -267,20 +259,16 @@ GuiGameBrowser::~GuiGameBrowser()
 
 void GuiGameBrowser::setContext(const char * text, int position, int total)
 {
-#if COVERFLOW_ENABLED
 	if(covers)
 		covers->setContext(text, position, total);
-#endif
 	chrome->setContext(text, position, total);
 }
 
 void GuiGameBrowser::setFocus(int f)
 {
 	focus = f;
-#if COVERFLOW_ENABLED
 	if(covers)
 		covers->setFocus(f);
-#endif
 
 	for(int i=0; i<FILE_PAGESIZE; i++)
 		fileList[i]->resetState();
@@ -300,10 +288,8 @@ void GuiGameBrowser::resetState()
 		fileList[i]->resetState();
 	}
 
-#if COVERFLOW_ENABLED
 	if(covers)
 		covers->flush(); // the listing changed: index N is another file now
-#endif
 
 	// The listing itself just changed (new folder/device) - index N no
 	// longer refers to the same file it used to, so any cached/in-flight
@@ -364,10 +350,8 @@ void GuiGameBrowser::showPreview(GuiImageData * img, bool isDefault)
 
 void GuiGameBrowser::refreshPreview()
 {
-#if COVERFLOW_ENABLED
 	if(covers)
 		covers->flush();
-#endif
 	if(!previewCache)
 		return;
 
@@ -396,7 +380,6 @@ void GuiGameBrowser::draw()
 	if(!this->isVisible())
 		return;
 
-#if COVERFLOW_ENABLED
 	if(view != GameBrowserView::List && covers)
 	{
 		covers->draw();
@@ -405,13 +388,10 @@ void GuiGameBrowser::draw()
 		this->updateEffects();
 		return;
 	}
-#endif
 
 	chrome->draw();
-#if COVERFLOW_ENABLED
 	if(viewSwitch)
 		viewSwitch->draw();
-#endif
 
 	for(uint32_t i=0; i<FILE_PAGESIZE; ++i)
 	{
@@ -435,7 +415,6 @@ void GuiGameBrowser::update(InputController * controller)
 	if(state == STATE::DISABLED || !controller)
 		return;
 
-#if COVERFLOW_ENABLED
 	if(viewSwitch)
 		viewSwitch->update(controller);
 
@@ -444,7 +423,6 @@ void GuiGameBrowser::update(InputController * controller)
 		updateCoverView(controller);
 		return;
 	}
-#endif
 
 	int position = 0;
 	int positionWiimote = 0;
@@ -813,7 +791,6 @@ bool GuiGameBrowser::setView(GameBrowserView newView)
 	if(newView == view)
 		return true;
 
-#if COVERFLOW_ENABLED
 	if(newView == GameBrowserView::List)
 	{
 		leaveCoverView();
@@ -855,23 +832,16 @@ bool GuiGameBrowser::setView(GameBrowserView newView)
 	covers->setState(STATE::DEFAULT);
 	triggerUpdate();
 	return true;
-#else
-	return false;
-#endif
 }
 
 void GuiGameBrowser::leaveCoverView()
 {
-#if COVERFLOW_ENABLED
 	if(covers)
 		covers->stop();
-#endif
 	view = GameBrowserView::List;
-#if COVERFLOW_ENABLED
 	placeViewSwitch(width);
 	if(viewSwitch)
 		viewSwitch->setActive(view);
-#endif
 	restorePreviewCache();
 
 	// show the rows again, on the page the selection is on
@@ -884,7 +854,6 @@ void GuiGameBrowser::leaveCoverView()
 
 void GuiGameBrowser::updateCoverView(InputController * controller)
 {
-#if COVERFLOW_ENABLED
 	if(!covers->isActive())
 	{
 		// the cover memory was taken back (a game is starting): back to the rows
@@ -903,27 +872,15 @@ void GuiGameBrowser::updateCoverView(InputController * controller)
 
 	if(updateCB)
 		updateCB(this);
-#else
-	(void)controller;
-#endif
 }
 
 void GuiGameBrowser::placeViewSwitch(int cardWidth)
 {
-#if COVERFLOW_ENABLED
 	if(viewSwitch)
 		viewSwitch->setPosition(cardWidth - 13 - VIEW_SWITCH_W, (stripH - VIEW_SWITCH_H) / 2);
-#else
-	(void)cardWidth;
-#endif
 }
 
 bool GuiGameBrowser::takeViewRequest(GameBrowserView & requested)
 {
-#if COVERFLOW_ENABLED
 	return viewSwitch && viewSwitch->takeRequest(requested);
-#else
-	(void)requested;
-	return false;
-#endif
 }

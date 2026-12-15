@@ -76,7 +76,7 @@ enum {
 
 enum {
 	BROWSERVIEW_LIST = 0,		// the game list as rows (always available)
-	BROWSERVIEW_COVERFLOW,		// covers in a flow; needs COVERFLOW_ENABLED and the cover memory
+	BROWSERVIEW_COVERFLOW,		// covers in a flow; needs the cover memory (coverflow/CoverMemory.h)
 	BROWSERVIEW_GRID,			// covers in a grid; same
 	BROWSERVIEW_LENGTH
 };

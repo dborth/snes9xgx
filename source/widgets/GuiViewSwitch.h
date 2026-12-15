@@ -8,10 +8,6 @@
  ***************************************************************************/
 #pragma once
 
-#include "../coverflow/CoverFlowConfig.h"
-
-#if COVERFLOW_ENABLED
-
 #include "libgui/Gui.h"
 #include "GameBrowserView.h"
 
@@ -45,5 +41,3 @@ class GuiViewSwitch : public GuiElement
 		GameBrowserView requested = GameBrowserView::List;
 		bool hasRequest = false;
 };
-
-#endif // COVERFLOW_ENABLED

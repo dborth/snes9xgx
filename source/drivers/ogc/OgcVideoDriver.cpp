@@ -457,7 +457,6 @@ static inline uint32_t OgcTiledPixelOffset(int x, int y, int padWidth)
 	return ((((y >> 2) * (padWidth >> 2) + (x >> 2)) << 5) + ((y & 3) << 2) + (x & 3)) << 1;
 }
 
-#if TEXTURE_POOL_ENABLED
 size_t OgcImageRenderer::textureBytes(int width, int height, TextureFormat format) const
 {
 	switch(format)
@@ -475,23 +474,17 @@ void * OgcImageRenderer::createTextureInPool(TexturePool & fromPool, int width, 
 		return nullptr;
 	return fromPool.acquire();
 }
-#endif
 
 u8 OgcImageRenderer::gxFormatOf(void * texture) const
 {
-#if TEXTURE_POOL_ENABLED
 	if(pool && pool->owns(texture))
 		return GX_TF_RGB565;
-#else
-	(void)texture;
-#endif
 	return GX_TF_RGBA8;
 }
 
 void OgcImageRenderer::loadTextureData(void* texture, const uint8_t* rgba, int width, int height)
 {
 	if(!texture || !rgba) return;
-#if TEXTURE_POOL_ENABLED
 	if(pool && pool->owns(texture))
 	{
 		if(width > pool->maxWidth() || height > pool->maxHeight())
@@ -500,7 +493,6 @@ void OgcImageRenderer::loadTextureData(void* texture, const uint8_t* rgba, int w
 		DCFlushRange(texture, OgcTexFormat::rgb565Bytes(width, height));
 		return;
 	}
-#endif
 	uint8_t* dst = (uint8_t*)texture;
 	int padWidth = width + (4 - width % 4) % 4;
 	int padHeight = height + (4 - height % 4) % 4;
@@ -528,9 +520,7 @@ void OgcImageRenderer::loadTextureData(void* texture, const uint8_t* rgba, int w
 void OgcImageRenderer::fillTexture(void* texture, int width, int height, ImageRenderer::PixelSourceFn source, void* userdata)
 {
 	if(!texture || !source) return;
-#if TEXTURE_POOL_ENABLED
 	if(pool && pool->owns(texture)) return;	// pooled textures are filled from decoded images only
-#endif
 	uint8_t* dst = (uint8_t*)texture;
 	int padWidth = width + (4 - width % 4) % 4;
 	int padHeight = height + (4 - height % 4) % 4;
@@ -559,13 +549,11 @@ void OgcImageRenderer::fillTexture(void* texture, int width, int height, ImageRe
 
 void OgcImageRenderer::destroyTexture(void * texture)
 {
-#if TEXTURE_POOL_ENABLED
 	if(texture && pool && pool->owns(texture))
 	{
 		pool->release(texture);
 		return;
 	}
-#endif
 	if(texture)
 		free(texture);
 }
