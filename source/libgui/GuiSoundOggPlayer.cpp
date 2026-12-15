@@ -8,12 +8,6 @@
 #include <string.h>
 #include <unistd.h>
 
-#ifdef __WIIU__
-#include <coreinit/cache.h>
-#else
-#include <ogc/cache.h>
-#endif
-
 #define OGGPLAYER_THREAD_STACKSIZE (8 * 1024)
 
 GuiSoundOggPlayer::GuiSoundOggPlayer() : vfOpen(false), threadRunning(false), streamPaused(false), sampleRate(0), channels(0) {
@@ -167,7 +161,6 @@ void GuiSoundOggPlayer::threadLoop() {
 			}
 
 			if (bytesRead > 0) {
-				DCFlushRange(pcmBuffer[decodeIndex], bytesRead);
 				pcmBufferSize[decodeIndex] = bytesRead;
 				bufferReady[decodeIndex] = true;
 				decodeIndex ^= 1;
