@@ -84,6 +84,12 @@ extern void ToggleCheat(uint32);
 // Button that toggles "favorite" in the game list.
 #define FAVORITE_TOGGLE_BUTTON INPUT_BTN_PLUS
 
+#if COVERFLOW_ENABLED
+// EmuSettings.browserView (BROWSERVIEW_*) and the widget's GameBrowserView are cast to each other below
+static_assert((int)GameBrowserView::List == BROWSERVIEW_LIST && (int)GameBrowserView::CoverFlow == BROWSERVIEW_COVERFLOW &&
+	(int)GameBrowserView::Grid == BROWSERVIEW_GRID && BROWSERVIEW_LENGTH == 3, "GameBrowserView and BROWSERVIEW_* must line up");
+#endif
+
 // The other buttons of the game list - the ones that step through its modes (Browse | Favorites | Recent) and
 // its views (rows, Cover Flow, Grid) - differ by controller, and so do the tips that show them. They are
 // all in listcontrols.h: read with ListActionPressed(), drawn from ListControls. The three icons at the top

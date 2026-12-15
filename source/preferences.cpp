@@ -456,6 +456,7 @@ decodePrefsData ()
 	loadXMLSetting(&EmuSettings.browserView, "browserView");
 	if(EmuSettings.browserView < 0 || EmuSettings.browserView >= BROWSERVIEW_LENGTH)
 		EmuSettings.browserView = BROWSERVIEW_LIST; // a hand-edited or newer file
+
 	// Controller Settings
 
 	loadXMLSetting(&EmuSettings.controller, "controller");

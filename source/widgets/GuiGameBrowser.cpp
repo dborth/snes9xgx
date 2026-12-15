@@ -950,7 +950,8 @@ bool GuiGameBrowser::setView(GameBrowserView newView)
 
 	view = newView;
 	placeViewSwitch(coverCardWidth);
-	viewSwitch->setActive(view);
+	if(viewSwitch)	// only made when the card has a strip
+		viewSwitch->setActive(view);
 	covers->setFocus(focus);
 	covers->setState(STATE::DEFAULT);
 	triggerUpdate();

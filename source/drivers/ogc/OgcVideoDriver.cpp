@@ -470,11 +470,23 @@ size_t OgcImageRenderer::textureBytes(int width, int height, TextureFormat forma
 
 void * OgcImageRenderer::createTextureInPool(TexturePool & fromPool, int width, int height)
 {
-	if(fromPool.format() != TextureFormat::RGB565 || width > fromPool.maxWidth() || height > fromPool.maxHeight())
+	// drawTexture() only knows the pool it was given with setTexturePool(): a slot of any other pool would be drawn as RGBA8
+	if(&fromPool != pool || fromPool.format() != TextureFormat::RGB565 || width > fromPool.maxWidth() || height > fromPool.maxHeight())
 		return nullptr;
 	return fromPool.acquire();
 }
 #endif
+
+u8 OgcImageRenderer::gxFormatOf(void * texture) const
+{
+#if TEXTURE_POOL_ENABLED
+	if(pool && pool->owns(texture))
+		return GX_TF_RGB565;
+#else
+	(void)texture;
+#endif
+	return GX_TF_RGBA8;
+}
 
 void OgcImageRenderer::loadTextureData(void* texture, const uint8_t* rgba, int width, int height)
 {
@@ -482,6 +494,8 @@ void OgcImageRenderer::loadTextureData(void* texture, const uint8_t* rgba, int w
 #if TEXTURE_POOL_ENABLED
 	if(pool && pool->owns(texture))
 	{
+		if(width > pool->maxWidth() || height > pool->maxHeight())
+			return;	// would run past the end of the slot
 		OgcTexFormat::rgbaToRgb565((uint8_t*)texture, rgba, width, height);
 		DCFlushRange(texture, OgcTexFormat::rgb565Bytes(width, height));
 		return;
@@ -563,12 +577,7 @@ void OgcImageRenderer::drawTexture(void * texture, float xpos, float ypos, uint1
 
 	GXTexObj texObj;
 
-	u8 texFormat = GX_TF_RGBA8;
-#if TEXTURE_POOL_ENABLED
-	if(pool && pool->owns(texture))
-		texFormat = GX_TF_RGB565;
-#endif
-	GX_InitTexObj(&texObj, texture, width, height, texFormat, GX_CLAMP, GX_CLAMP, GX_FALSE);
+	GX_InitTexObj(&texObj, texture, width, height, gxFormatOf(texture), GX_CLAMP, GX_CLAMP, GX_FALSE);
 	GX_LoadTexObj(&texObj, GX_TEXMAP0);
 	GX_InvalidateTexAll();
 
@@ -618,12 +627,7 @@ void OgcImageRenderer::drawTextureQuad(void * texture, uint16_t width, uint16_t 
 
 	GXTexObj texObj;
 
-	u8 texFormat = GX_TF_RGBA8;
-#if TEXTURE_POOL_ENABLED
-	if(pool && pool->owns(texture))
-		texFormat = GX_TF_RGB565;
-#endif
-	GX_InitTexObj(&texObj, texture, width, height, texFormat, GX_CLAMP, GX_CLAMP, GX_FALSE);
+	GX_InitTexObj(&texObj, texture, width, height, gxFormatOf(texture), GX_CLAMP, GX_CLAMP, GX_FALSE);
 	GX_LoadTexObj(&texObj, GX_TEXMAP0);
 	GX_InvalidateTexAll();
 

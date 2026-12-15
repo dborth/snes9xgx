@@ -73,7 +73,11 @@ class OgcImageRenderer : public ImageRenderer
 		size_t textureBytes(int width, int height, TextureFormat format) const override;
 		void setTexturePool(TexturePool * newPool) override { pool = newPool; }
 		void * createTextureInPool(TexturePool & fromPool, int width, int height) override;
+#endif
 	private:
+		//!The GX format a texture of this renderer is stored in: RGB565 inside the pool, RGBA8 otherwise
+		u8 gxFormatOf(void * texture) const;
+#if TEXTURE_POOL_ENABLED
 		TexturePool * pool = nullptr;	//!< textures inside it are RGB565, everything else RGBA8
 #endif
 };

@@ -44,7 +44,6 @@ GuiModeTabs::GuiModeTabs(const char * const names[MODE_TAB_COUNT]) : activeMode(
 	const int glyphW = glyphL->getWidth();
 	const int glyphH = glyphL->getHeight();
 	glyphSlotW = glyphW; // the bumper: the widest glyph a controller shows here
-	glyphSlotH = glyphH;
 	width = TRACK_PAD + glyphW + GLYPH_MARGIN + tabsW + GLYPH_MARGIN + glyphW + TRACK_PAD;
 	height = TRACK_H;
 

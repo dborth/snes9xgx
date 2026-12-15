@@ -27,7 +27,7 @@ namespace
 			void deallocate(void * block) override { extmem_free(block); }
 			const char * name() const override { return "MEM2"; }
 	};
-#else
+#elif defined(HW_DOL)
 	// GameCube (opt-in): main RAM, since the GX cannot read the ARAM swap space extmem uses there.
 	class PoolMemory : public TexturePoolMemory
 	{
@@ -37,8 +37,11 @@ namespace
 			const char * name() const override { return "main RAM"; }
 	};
 #endif
+	// (Wii U has no pool: its renderer says so in DoAcquire(), before one would be needed)
 
+#if defined(HW_RVL) || defined(HW_DOL)
 	PoolMemory poolMemory;
+#endif
 	TexturePool pool;
 	bool acquired = false;
 	CoverMemory::Plan currentPlan;
@@ -67,6 +70,7 @@ namespace
 			return true;
 		}
 
+#if defined(HW_RVL) || defined(HW_DOL)
 		const size_t slotBytes = renderer->textureBytes(COVERFLOW_COVER_W, COVERFLOW_COVER_H, TextureFormat::RGB565);
 		int slots = CoverMemory::PlanSlots(COVERFLOW_POOL_BYTES, slotBytes, COVERFLOW_MIN_SLOTS, COVERFLOW_MAX_SLOTS);
 
@@ -88,6 +92,9 @@ namespace
 		currentPlan = plan;
 		LOG_INFO("[coverflow] %d covers, %u KiB from %s", pool.slotCount(), (unsigned)(pool.blockBytes() / 1024), poolMemory.name());
 		return true;
+#else
+		return false;	// a renderer that offers a pool, on a platform with no memory to give it one
+#endif
 	}
 }
 
@@ -107,8 +114,10 @@ namespace CoverMemory
 		if(!acquired)
 			return;
 
-		// Listeners first: the cache must drop its textures while the block still exists
-		for(int i = 0; i < listenerCount; i++)
+		// Listeners first: the cache must drop its textures while the block still exists.
+		// Backwards, so a listener that removes itself (RemoveReleaseListener() moves the last one into its place)
+		// does not make the loop skip another.
+		for(int i = listenerCount - 1; i >= 0; i--)
 			listeners[i].fn(listeners[i].context);
 
 		if(pool.isReserved())

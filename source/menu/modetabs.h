@@ -46,7 +46,6 @@ class GuiModeTabs : public GuiElement
 		int activeMode;
 		int clickedTab;
 		int glyphSlotW;
-		int glyphSlotH;
 
 		void applyLook();
 		void placeGlyph(GuiGlyph * glyph, const ListGlyph & wanted, int slotX);

@@ -53,6 +53,28 @@
 #define TEXT_Y				2
 #define CACHE_STOP_TIMEOUT_MS 1000
 #define RETRY_SECONDS		0.3f	// how often covers still missing on screen are asked for again
+#define FLOW_MAX_DRAWN		16		// most covers a flow draws at once (FLOW_VISIBLE either side is 9)
+
+// The entries first..last, farthest from position first, so each cover overlaps the ones behind it and the
+// selected one is drawn last, on top. \return how many were put in order (at most capacity)
+static int FarthestFirst(int first, int last, float position, int * order, int capacity)
+{
+	int count = 0;
+	for(int i = first; i <= last && count < capacity; i++)
+		order[count++] = i;
+	for(int a = 1; a < count; a++)
+	{
+		const int v = order[a];
+		int b = a - 1;
+		while(b >= 0 && std::fabs(order[b] - position) < std::fabs(v - position))
+		{
+			order[b + 1] = order[b];
+			b--;
+		}
+		order[b + 1] = v;
+	}
+	return count;
+}
 
 GuiCoverBrowser::GuiCoverBrowser(int w, int h, int stripHIn, int barHIn, GuiImageData * defaultCoverImage, GuiImageData * starIcon)
 	: stripH(stripHIn), barH(barHIn), defaultCover(defaultCoverImage), iconStar(starIcon)
@@ -609,6 +631,7 @@ bool GuiCoverBrowser::pictureFor(int index, float boxW, float boxH, Picture & p)
 	const BROWSERENTRY & e = browserList[index];
 	float fit;
 
+	p.image = nullptr;
 	if(e.isdir)
 	{
 		p.texture = isUpEntry(index) ? upTexture : folderTexture;
@@ -627,6 +650,7 @@ bool GuiCoverBrowser::pictureFor(int index, float boxW, float boxH, Picture & p)
 		if(isDefault)
 			img = defaultCover;
 
+		p.image = img;
 		p.texture = img->getTexture();
 		p.textureWidth = img->getWidth();
 		p.textureHeight = img->getHeight();
@@ -672,10 +696,7 @@ void GuiCoverBrowser::drawEntry(int index, float centerX, float centerY, int box
 	}
 	else
 	{
-		GuiImageData * img = cache ? cache->get(index) : nullptr;
-		if(!img || !img->getTexture())
-			img = defaultCover;
-		coverImage.setImage(img);
+		coverImage.setImage(p.image);
 		coverImage.setPosition((int)relX, (int)relY);
 		coverImage.setScaleX(p.width / p.textureWidth * scaleX);
 		coverImage.setScaleY(p.height / p.textureHeight * scaleY);
@@ -795,22 +816,8 @@ void GuiCoverBrowser::drawFlow3D(float seconds)
 	if(first < 0) first = 0;
 	if(last > n - 1) last = n - 1;
 
-	// farthest first, so each cover overlaps the ones behind it and the selected one is on top
-	int order[16];
-	int count = 0;
-	for(int i = first; i <= last && count < 16; i++)
-		order[count++] = i;
-	for(int a = 1; a < count; a++)
-	{
-		const int v = order[a];
-		int b = a - 1;
-		while(b >= 0 && std::fabs(order[b] - position) < std::fabs(v - position))
-		{
-			order[b + 1] = order[b];
-			b--;
-		}
-		order[b + 1] = v;
-	}
+	int order[FLOW_MAX_DRAWN];
+	const int count = FarthestFirst(first, last, position, order, FLOW_MAX_DRAWN);
 
 	// the reflections, faded out by the card's color laid over them, then the covers
 	for(int k = 0; k < count; k++)
@@ -879,21 +886,8 @@ void GuiCoverBrowser::drawFlowFlat(float seconds)
 	if(first < 0) first = 0;
 	if(last > n - 1) last = n - 1;
 
-	int order[16];
-	int count = 0;
-	for(int i = first; i <= last && count < 16; i++)
-		order[count++] = i;
-	for(int a = 1; a < count; a++)
-	{
-		const int v = order[a];
-		int b = a - 1;
-		while(b >= 0 && std::fabs(order[b] - position) < std::fabs(v - position))
-		{
-			order[b + 1] = order[b];
-			b--;
-		}
-		order[b + 1] = v;
-	}
+	int order[FLOW_MAX_DRAWN];
+	const int count = FarthestFirst(first, last, position, order, FLOW_MAX_DRAWN);
 
 	const int nearest = (int)std::lround(position);
 	hitCount = 0;

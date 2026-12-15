@@ -68,7 +68,7 @@ class GuiCoverBrowser : public GuiElement
 		static const int MAX_HITS = 16;
 		struct Hit { int x, y, w, h, index; };
 		//!What to draw for an entry: a texture and the size it takes in the box
-		struct Picture { void * texture; int textureWidth, textureHeight; float width, height; };
+		struct Picture { void * texture; int textureWidth, textureHeight; float width, height; GuiImageData * image; /*!< the cover (or default) it is; nullptr for a folder */ };
 		static const int CHANNELS = 4;
 
 		static void onMemoryReleased(void * context);
@@ -118,8 +118,6 @@ class GuiCoverBrowser : public GuiElement
 		GuiImage coverImage;		//!< one image object, pointed at each cover in turn while drawing
 		GuiImage starImage;
 		GuiShape * highlight;
-		GuiShape * tile;			//!< folder / device tile body
-		GuiShape * tileTab;
 		GuiShape * reflectionFade;	//!< over the reflections: from clear to the card's color
 		GuiShape * trackShape;
 		GuiShape * thumbShape;

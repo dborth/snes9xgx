@@ -10,7 +10,8 @@
  *               (never more than COVERFLOW_POOL_BYTES) and attaches it to the
  *               image renderer. Returns false when the feature is compiled out
  *               or there is not enough memory; the caller then stays in the
- *               list view. Calling it again is free.
+ *               list view. Calling it again is free once it has succeeded; a
+ *               failed attempt is made (and logged) again on every call.
  *   Release()   When a game starts (SwitchMemoryModeGame()) and at exit. Tells
  *               every registered listener first, so the cover cache drops its
  *               textures while the memory is still valid, then detaches the
@@ -20,9 +21,10 @@
  * the cache that holds pool textures. Nothing may use a pool texture after the
  * listeners returned. Main thread only.
  *
- * Budget accounting (Wii, defaults; see tests/ and COVERFLOW.md):
- *   slot  = one 192x136 RGB565 texture = 51 KiB
- *   pool  = 2 MiB = 40 slots, taken from MEM2, at most this
+ * Budget accounting (Wii, defaults; COVERFLOW_COVER_W/H and COVERFLOW_POOL_BYTES in CoverFlowConfig.h):
+ *   slot  = one 160x114 RGB565 texture = 36.25 KiB
+ *   pool  = the 2 MiB budget, capped at COVERFLOW_MAX_SLOTS = 40 slots = 1.42 MiB, taken from MEM2, at most this
+ *           (GameCube, if enabled: 512 KiB = 14 slots)
  *   other = cache staging (~2 decoded covers, 0.2 MiB, libc heap) and the
  *           cache's 512 KiB PNG read buffer, both only while a cover view is up
  ***************************************************************************/
