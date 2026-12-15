@@ -6,6 +6,17 @@
 
 #include "Gui.h"
 
+//Copies at most size - 1 characters of src (which may be null) into dst, always null-terminated; longer text is cut
+static void CopyLetter(char * dst, size_t size, const char * src)
+{
+	size_t len = src ? strlen(src) : 0;
+	if(len > size - 1)
+		len = size - 1;
+	if(len)
+		memcpy(dst, src, len);
+	dst[len] = 0;
+}
+
 GuiGlyph::GuiGlyph(GLYPH k, const char * l) : kind(k), text(nullptr), meshFeather(-1.0f)
 {
 	letter[0] = 0;
@@ -15,8 +26,7 @@ GuiGlyph::GuiGlyph(GLYPH k, const char * l) : kind(k), text(nullptr), meshFeathe
 void GuiGlyph::set(GLYPH k, const char * l)
 {
 	char wanted[sizeof(letter)];
-	strncpy(wanted, l ? l : "", sizeof(wanted) - 1);
-	wanted[sizeof(wanted) - 1] = 0;
+	CopyLetter(wanted, sizeof(wanted), l);
 	if(k == kind && strcmp(wanted, letter) == 0)
 		return;
 
@@ -35,8 +45,7 @@ void GuiGlyph::apply(const char * l)
 	width = (int)w;
 	height = (int)h;
 
-	strncpy(letter, l ? l : "", sizeof(letter) - 1);
-	letter[sizeof(letter) - 1] = 0;
+	CopyLetter(letter, sizeof(letter), l);
 
 	const bool takesLetter = kind == GLYPH::BUTTON || kind == GLYPH::BUMPER || kind == GLYPH::STICK;
 	if(takesLetter && letter[0])
