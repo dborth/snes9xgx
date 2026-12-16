@@ -108,6 +108,28 @@ jobs:
         path: |
           dist/Snes9xGX-WiiU/
 
+    # The autoboot kit: the template (wiiu-autoboot/) with the app's .rpx, the images and wuhbtool added.
+    - name: Make Wii U autoboot kit
+      if: ${{ matrix.image == 'WiiU' }}
+      run: |
+        kit=dist/Snes9xGX-WiiU-Autoboot/Snes9xGX-WiiU-Autoboot-Kit
+        mkdir -p $kit
+        cp -r wiiu-autoboot/. $kit/
+        cp executables/snes9xgx-wiiu.rpx $kit/
+        mkdir -p $kit/meta && cp meta/icon.png meta/tv_splash.png meta/drc_splash.png $kit/meta/
+        mkdir -p $kit/tools && cp $DEVKITPRO/tools/bin/wuhbtool $kit/tools/wuhbtool
+        # the kit must build as it is shipped, once it has a game (a stand-in file; nothing of it is kept)
+        echo test > $kit/content/CI.sfc
+        (cd $kit && sh build.sh) && rm $kit/content/CI.sfc $kit/MySNESGame.wuhb
+
+    - name: Upload Wii U autoboot kit
+      uses: actions/upload-artifact@v4
+      if: ${{ matrix.image == 'WiiU' }}
+      with:
+        name: Snes9xGX-WiiU-Autoboot
+        path: |
+          dist/Snes9xGX-WiiU-Autoboot/
+
     - name: Collect debug info
       if: always()
       run: bash .github/scripts/collect-debug.sh ${{ matrix.image }} debug
@@ -151,6 +173,8 @@ jobs:
         zip -r ../Snes9xGX-GameCube.zip *
         cd ../Snes9xGX-WiiU
         zip -r ../Snes9xGX-WiiU.zip *
+        cd ../Snes9xGX-WiiU-Autoboot
+        zip -r ../Snes9xGX-WiiU-Autoboot-Kit.zip *
 
     # Maps the SHA-256 a reporter sees on the Pre-release page back to this commit and run
     - name: Record release checksums

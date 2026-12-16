@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/dir.h>
+#include <dirent.h>
 #include <sys/stat.h>
 
 #include "snes9x/port.h"
@@ -33,6 +34,8 @@
 #include "snes9x/cheats.h"
 #include "drivers/Platform.h"
 #include "drivers/FileSystemDriver.h"
+#include "bundle.h"
+#include "preferences.h"
 #include "drivers/safestr.h"
 
 BROWSERINFO browser;
@@ -786,7 +789,7 @@ int BrowserLoadFile()
 	if(InVirtualListView())
 		return BrowserLoadFavorite();
 
-	if(!FindDevice(browser.dir, &device))
+	if(!Bundle_IsPath(browser.dir) && !FindDevice(browser.dir, &device))
 	{
 		ErrorPrompt("Device not found!");
 		return 0;
@@ -813,7 +816,7 @@ int BrowserLoadFile()
 
 		AutoLoadOnGameOpen();
 
-		RecordRecentLoad(); // (needs browser.dir and the selection, so before ResetBrowser())
+		if(!Bundle_IsPath(browser.dir)) RecordRecentLoad(); // (needs browser.dir and the selection, so before ResetBrowser())
 		ResetBrowser();
 		loaded = 1;
 	}
@@ -1019,3 +1022,119 @@ bool AutoloadGame(char* filepath, char* filename) {
 	}
 	return false;
 }
+
+#ifdef __WIIU__
+/****************************************************************************
+ * LoadBundledGame
+ *
+ * The game bundled in this .wuhb, if it has one (see bundle.h): found, its
+ * settings applied over the SD card's, and loaded as if it had been picked in
+ * the game list. False when there is no game in the app, or it cannot be
+ * started - the reason is shown - and the app carries on as usual.
+ ***************************************************************************/
+namespace
+{
+	class BundleFiles : public BundleHost
+	{
+		public:
+			bool isFile(const std::string & path) override
+			{
+				struct stat st;
+				return stat(path.c_str(), &st) == 0 && S_ISREG(st.st_mode);
+			}
+
+			std::vector<std::string> namesIn(const std::string & folder) override
+			{
+				std::vector<std::string> names;
+				DIR * d = opendir(folder.c_str());
+
+				if(!d)
+					return names;
+
+				while(struct dirent * entry = readdir(d))
+					names.push_back(entry->d_name);
+
+				closedir(d);
+				return names;
+			}
+
+			bool readText(const std::string & path, std::string & text) override
+			{
+				FILE * fp = fopen(path.c_str(), "rb");
+
+				if(!fp)
+					return false;
+
+				char chunk[512];
+				size_t n;
+
+				text.clear();
+
+				while((n = fread(chunk, 1, sizeof(chunk), fp)) > 0 && text.size() < 16384)
+					text.append(chunk, n);
+
+				fclose(fp);
+				return true;
+			}
+
+			bool isRomName(const std::string & name) override
+			{
+				const char * ext = strrchr(name.c_str(), '.');
+
+				// (a 7z is read through the device it is on, which the bundle is not)
+				return IsGameFileName(name.c_str()) && !(ext && strcasecmp(ext, ".7z") == 0);
+			}
+	};
+}
+
+bool LoadBundledGame()
+{
+	BundleFiles files;
+	const BundleGame game = Bundle_Find(BUNDLE_CONTENT_FOLDER, files);
+
+	if(game.failed())
+	{
+		ErrorPrompt(game.error.c_str());
+		return false;
+	}
+
+	if(!game.found())
+		return false;
+
+	// The SD card's settings first (controls, video, ...), the game's own over them
+	LoadPrefs();
+
+	if(!game.settings.empty() && !LoadBundlePrefs(game.settings.c_str()))
+		ErrorPrompt("The settings in the app could not be read.");
+
+	// Saves go where they go for any game: on the SD card
+	AutoDetectDevices();
+	CreateMissingDirectories();
+
+	// From here the SD card's settings.xml is left as it is
+	Bundle_SetActive(game);
+
+	// The game is the browser's one entry
+	ResetBrowser();
+
+	if(!AddBrowserEntry())
+	{
+		Bundle_SetActive(BundleGame());
+		return false;
+	}
+
+	snprintf(browser.dir, sizeof(browser.dir), "%s", game.romDir.c_str());
+	snprintf(browserList[0].filename, sizeof(browserList[0].filename), "%s", game.romName.c_str());
+	snprintf(browserList[0].displayname, sizeof(browserList[0].displayname), "%s", game.romName.c_str());
+	browser.numEntries = 1;
+	browser.selIndex = 0;
+
+	if(BrowserLoadFile() <= 0)
+	{
+		Bundle_SetActive(BundleGame());
+		return false;
+	}
+
+	return true;
+}
+#endif

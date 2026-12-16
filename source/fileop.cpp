@@ -30,6 +30,7 @@
 #include "drivers/Cond.h"
 #include "drivers/Platform.h"
 #include "drivers/FileSystemDriver.h"
+#include "bundle.h"
 #include "drivers/safestr.h"
 #include "drivers/SmbDriver.h"
 
@@ -1001,9 +1002,12 @@ size_t LoadFile (char * rbuffer, char *filepath, size_t length, size_t buffersiz
 	char zipbuffer[2048];
 	size_t size = 0, offset = 0, readsize = 0;
 	int retry = 1;
-	int device;
+	int device = DEVICE_AUTO;
 
-	if(!FindDevice(filepath, &device))
+	// A file in the bundled game's folder is not on a storage device: nothing to find, mount or invalidate
+	const bool bundled = Bundle_IsPath(filepath);
+
+	if(!bundled && !FindDevice(filepath, &device))
 	{
 		if(!silent)
 			ErrorPrompt("Device not found!");
@@ -1015,7 +1019,7 @@ size_t LoadFile (char * rbuffer, char *filepath, size_t length, size_t buffersiz
 	// open the file
 	while(retry)
 	{
-		if(!ChangeInterface(device, silent))
+		if(!bundled && !ChangeInterface(device, silent))
 			break;
 
 		FILE * fp = fopen (filepath, "rb");
@@ -1048,7 +1052,8 @@ size_t LoadFile (char * rbuffer, char *filepath, size_t length, size_t buffersiz
 					break;
 				}
 
-				platform->getFileSystem()->invalidateStorageDevice(device);
+				if(!bundled)
+					platform->getFileSystem()->invalidateStorageDevice(device);
 				retry = ErrorPromptRetry("Error reading file!");
 				fclose (fp);
 				continue;

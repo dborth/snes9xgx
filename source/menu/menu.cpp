@@ -25,6 +25,7 @@
 #include "snes9xgx.h"
 #include "memmanager.h"
 #include "video.h"
+#include "bundle.h"
 #include "filebrowser.h"
 #include "favorites.h"
 #include "utils/decompress.h"
@@ -1861,7 +1862,10 @@ static int MenuGame()
 	}
 
 	char romTitle[512];
-	platform->getFileSystem()->nameToDisplay(Memory.ROMFilename, romTitle, sizeof(romTitle)); // raw name -> UTF-8 for display only
+	if(Bundle_Title()[0]) // a bundled game is known by the name its app gives it
+		snprintf(romTitle, sizeof(romTitle), "%s", Bundle_Title());
+	else
+		platform->getFileSystem()->nameToDisplay(Memory.ROMFilename, romTitle, sizeof(romTitle)); // raw name -> UTF-8 for display only
 	GuiText titleTxt(nullptr, 22, (PixelColor){255, 255, 255, 255});
 	titleTxt.setRawText(romTitle);
 	titleTxt.setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
@@ -2717,7 +2721,10 @@ static int MenuGameSaves()
 	const PixelColor white = (PixelColor){255, 255, 255, 255};
 
 	char romTitle[512];
-	platform->getFileSystem()->nameToDisplay(Memory.ROMFilename, romTitle, sizeof(romTitle)); // raw name -> UTF-8 for display only
+	if(Bundle_Title()[0]) // a bundled game is known by the name its app gives it
+		snprintf(romTitle, sizeof(romTitle), "%s", Bundle_Title());
+	else
+		platform->getFileSystem()->nameToDisplay(Memory.ROMFilename, romTitle, sizeof(romTitle)); // raw name -> UTF-8 for display only
 
 	GuiText titleTxt("Saves", 26, white);
 	titleTxt.setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);

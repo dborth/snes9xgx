@@ -15,6 +15,7 @@ Snes9x GX is homebrew — it isn't signed by Nintendo, so your console needs to 
   - [Wii](#wii)
   - [GameCube](#gamecube)
   - [Wii U](#wii-u)
+- [A Game in Its Own App (Wii U)](#a-game-in-its-own-app-wii-u)
 - [Initial Setup](#initial-setup)
 - [Configuration](#configuration)
   - [Button Mappings](#button-mappings)
@@ -230,6 +231,28 @@ At a high level:
 5. Keep the `snes9xgx/` ROMs/saves folder on your SD card exactly as described [above](#all-platforms-sd-card--folder-layout) — the injected channel reads from the SD card the same way the Homebrew Channel version does.
 
 Consult the injector's own documentation/thread for anything version-specific — like forwarder tooling, this is third-party software this README doesn't track closely.
+
+---
+
+## A Game in Its Own App (Wii U)
+
+On the native Wii U build, a game can be packed together with Snes9x GX into its own `.wuhb`, with its own icon on the Wii U Menu. Starting it goes straight into the game, with no game list, and the in-game menu has **Exit** in place of **Main Menu**. (The Wii has a similar feature through the Homebrew Channel and WiiFlow, which pass the game as launch arguments. The Wii U has no launch arguments, so the game travels inside the app.)
+
+The **Autoboot Kit** (`Snes9xGX-WiiU-Autoboot-Kit.zip`, on the same download page as the app) has everything needed: `snes9xgx-wiiu.rpx`, the `wuhbtool` that packs a `.wuhb`, build scripts for Windows and Linux/macOS, and step-by-step instructions in its `README.md`. In short: put the ROM in the kit's `content/` folder, run the build script, and copy the `.wuhb` to `wiiu/apps/`.
+
+Aroma shows a `.wuhb`'s `content` folder to the app as read-only. What Snes9x GX finds there:
+
+```text
+content/
+├── Super Game.sfc        the ROM (`.smc`, `.sfc`, `.swc`, `.fig`, `.bs`, or a .zip of one). The only ROM here is the game
+├── autoboot.ini     optional: title =, rom =, settings =
+└── settings.xml     optional: settings for this game
+```
+
+- **The Game page shows the game's name:** `title` from `autoboot.ini`, or the ROM's file name. Use `rom` if `content/` holds more than one file that could be a ROM.
+- **Saves are on the SD card.** The Cartridge Save and Snapshots go in `snes9xgx/saves`, named after the ROM's file name, and [Save Mode](#save-mode) works as usual. They are shared with the full app if it is installed. A `.7z` cannot be used inside an app; a `.zip` can.
+- **Settings are read-only.** The SD card's `settings.xml` applies first, then the one in `content/` over it. Changes made in the menu last until you leave; neither file is written, so a bundled game never changes the full app's settings. A `settings.xml` made by the app also holds your network share's login: trim it to what the game needs before sharing the app.
+- **If the app cannot start its game** (no ROM, a name in `autoboot.ini` that is not there, a ROM that cannot be loaded), it says why and opens as usual, with the game list.
 
 ---
 

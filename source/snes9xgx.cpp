@@ -20,6 +20,7 @@
 #include "savemode.h"
 #include "preferences.h"
 #include "fileop.h"
+#include "bundle.h"
 #include "filebrowser.h"
 #include "input.h"
 #include "memmanager.h"
@@ -106,6 +107,16 @@ int main(int, char *[])
 
 		EmuSettings.autoloadGame = AutoloadGame(argv[1], argv[2]);
 		autoboot = EmuSettings.autoloadGame;
+	}
+#endif
+
+#ifdef __WIIU__
+	// A game bundled in this .wuhb (bundle.h): start straight into it. The Wii U has no launch
+	// arguments, so the game travels inside the app. The menu then has Exit where it has Main Menu.
+	if(LoadBundledGame())
+	{
+		EmuSettings.autoloadGame = true;
+		autoboot = true;
 	}
 #endif
 

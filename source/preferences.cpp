@@ -26,6 +26,7 @@
 #include "menu/menu.h"
 #include "fileop.h"
 #include "video.h"
+#include "bundle.h"
 #include "filebrowser.h"
 #include "input.h"
 #include "button_mapping.h"
@@ -817,6 +818,11 @@ static bool SavePrefsNow()
 	int offset = 0;
 	int device = DEVICE_AUTO;
 
+	// A bundled game's settings are the .wuhb's, which cannot change; the SD card's settings.xml
+	// belongs to the full app and is left as it is
+	if(Bundle_Active())
+		return true;
+
 	if(prefpath[0] != 0)
 	{
 		if(!FormatString(filepath, sizeof(filepath), "%s/%s", prefpath, PREF_FILE_NAME))
@@ -918,6 +924,36 @@ bool SavePrefsAndWait()
 
 	return SavePrefsNow();
 }
+
+#ifdef __WIIU__
+/****************************************************************************
+ * Load the settings of a bundled game (bundle.h), over the ones already loaded
+ ***************************************************************************/
+bool LoadBundlePrefs(const char * path)
+{
+	char filepath[MAXPATHLEN];
+
+	if(!FormatString(filepath, sizeof(filepath), "%s", path))
+		return false;
+
+	AllocSaveBuffer ();
+
+	const bool loaded = LoadFile(filepath, SILENT) > 0 && decodePrefsData ();
+
+	FreeSaveBuffer ();
+
+	if(!loaded)
+		return false;
+
+	FixInvalidSettings();
+	ApplySettings();
+
+	bg_music = (uint8_t * )bg_music_ogg;
+	bg_music_size = bg_music_ogg_size;
+	LoadBgMusic();
+	return true;
+}
+#endif
 
 /****************************************************************************
  * Load Preferences from specified filepath

@@ -90,5 +90,8 @@ void CloseSzIfOpen();
 int BrowserChangeFolder();
 int BrowserLoadFile();
 bool AutoloadGame(char* filepath, char* filename);
+#ifdef __WIIU__
+bool LoadBundledGame(); // the game bundled in this .wuhb (bundle.h); false when there is none
+#endif
 
 #endif
