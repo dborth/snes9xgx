@@ -15,6 +15,7 @@ Snes9x GX is homebrew — it isn't signed by Nintendo, so your console needs to 
   - [Wii](#wii)
   - [GameCube](#gamecube)
   - [Wii U](#wii-u)
+- [Autoboot (Wii)](#autoboot-wii)
 - [A Game in Its Own App (Wii U)](#a-game-in-its-own-app-wii-u)
 - [Initial Setup](#initial-setup)
 - [Configuration](#configuration)
@@ -25,7 +26,7 @@ Snes9x GX is homebrew — it isn't signed by Nintendo, so your console needs to 
   - [Menu](#menu)
   - [Language & Custom Fonts](#language--custom-fonts)
   - [Artwork](#artwork)
-  - [Network](#network)
+  - [Network Shares (SMB)](#network-shares-smb)
 - [Game List](#game-list)
   - [Modes](#modes)
   - [Layouts](#layouts)
@@ -82,12 +83,13 @@ Every push builds automatically. Grab the latest continuous-integration build:
 - Satellaview (BS-X) support
 - Save Mode: automatically resume from a Snapshot, keep the Cartridge Save, or manage everything yourself
 - Fully customizable, per-controller button mappings
-- SD, USB, DVD, and SMB network share support (modern SMB2/3 via `libsmb2` — see [Network](#network)), plus ZIP/7z archive loading
+- SD, USB, DVD, and SMB network share support (modern SMB2/3 via `libsmb2` — see [Network Shares (SMB)](#network-shares-smb)), plus ZIP/7z archive loading
 - Auto-detected PAL/NTSC, 16:9 widescreen correction
 - Selectable video output mode including authentic 240p on Wii / GameCube
 - Upscaling filters (hq2x, Scale2x, 2xBR, DDT on GameCube/Wii; ScaleFX on Wii U) plus scanlines
 - Configurable and remappable Turbo Mode
 - Adjustable screen zoom and screen position
+- **Autoboot** straight into a game: with launch arguments on the [Wii](#autoboot-wii), or as [its own app](#a-game-in-its-own-app-wii-u) on the Wii U
 - Open source
 
 ---
@@ -96,7 +98,7 @@ Every push builds automatically. Grab the latest continuous-integration build:
 
 ### All Platforms: SD Card & Folder Layout
 
-However you load Snes9x GX, it looks for its files in a `snes9xgx` folder at the root of your storage device. Format your SD card as **FAT32** — it's the most reliable, best-tested option across all three consoles, and the one this guide assumes throughout. USB drives, DVD, and SMB network shares are also supported (see [Storage](#storage) and [Network](#network)), but SD is the simplest starting point and works identically on GameCube, Wii, and Wii U.
+However you load Snes9x GX, it looks for its files in a `snes9xgx` folder at the root of your storage device. Format your SD card as **FAT32** — it's the most reliable, best-tested option across all three consoles, and the one this guide assumes throughout. USB drives, DVD, and SMB network shares are also supported (see [Storage](#storage) and [Network Shares (SMB)](#network-shares-smb)), but SD is the simplest starting point and works identically on GameCube, Wii, and Wii U.
 
 Once you've placed the loader files for your console (below), also create these folders and drop your content in:
 
@@ -234,9 +236,67 @@ Consult the injector's own documentation/thread for anything version-specific �
 
 ---
 
+## Autoboot (Wii)
+
+Snes9x GX can start straight into a game, with no game list. The game is passed to the app as two launch arguments, from the Homebrew Channel or from WiiFlow:
+
+| Argument | What to give | Example |
+|---|---|---|
+| 1 | The folder the ROM is in, starting with `sd:/` or `usb:/`, with no file name | `sd:/snes9xgx/roms` |
+| 2 | The ROM's full file name, with its extension | `Super Game.sfc` |
+
+Both are needed. The ROM can be uncompressed, a `.zip`, or a `.7z` (the first file in it is loaded). Give the whole file name: a partial one matches the first file that contains it.
+
+### From the Homebrew Channel
+
+Each channel in the Homebrew Channel is a folder in `apps/` holding a `boot.dol`, so give the game its own folder, with a copy of Snes9x GX's `boot.dol`, a `meta.xml` and, if you like, its own `icon.png`:
+
+```text
+SD:/apps/supergame/
+├── boot.dol          ← copied from apps/snes9xgx/
+├── meta.xml          ← with the <arguments> below
+└── icon.png
+```
+
+```xml
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<app version="1">
+  <name>Super Game</name>
+  <short_description>Snes9x GX</short_description>
+  <long_description>Super Game, started in Snes9x GX</long_description>
+  <arguments>
+    <arg>sd:/snes9xgx/roms</arg>
+    <arg>Super Game.sfc</arg>
+  </arguments>
+  <ahb_access />
+</app>
+```
+
+Each `<arg>` is one argument, so names with spaces need no quoting. A `&` in a name must be written `&amp;`. When you update Snes9x GX, copy the new `boot.dol` into these folders too.
+
+### From WiiFlow
+
+In the WiiFlow plugin `.ini` for Snes9x GX, set these two lines and leave the rest as they are:
+
+```text
+dolFile=apps/snes9xgx/boot.dol
+arguments={device}:/{path}|{name}
+```
+
+The `|` separates the two arguments. A third `|{loader}` argument, found in some plugin files, is ignored. Games on a USB drive need a FAT32 partition. WiiFlow keeps its game list in a cache, so use **Reload Cache** after adding games.
+
+### While autobooted
+
+- The in-game menu has **Exit** in place of **Main Menu**. It returns to the loader that started the game, or to the Wii Menu if there is none; the **Exit Action** setting is not used.
+- **Load Device** and **Save Device** are set to the drive named in the first argument, and saved in your settings. Saves for a game on `usb:/` therefore go to USB.
+- Your usual `settings.xml`, [Save Mode](#save-mode) and button mappings apply.
+- If the game cannot be loaded, Snes9x GX opens as usual.
+
+---
+
 ## A Game in Its Own App (Wii U)
 
-On the native Wii U build, a game can be packed together with Snes9x GX into its own `.wuhb`, with its own icon on the Wii U Menu. Starting it goes straight into the game, with no game list, and the in-game menu has **Exit** in place of **Main Menu**. (The Wii has a similar feature through the Homebrew Channel and WiiFlow, which pass the game as launch arguments. The Wii U has no launch arguments, so the game travels inside the app.)
+On the native Wii U build, a game can be packed together with Snes9x GX into its own `.wuhb`, with its own icon on the Wii U Menu. Starting it goes straight into the game, with no game list, and the in-game menu has **Exit** in place of **Main Menu**. (On the Wii, see [Autoboot](#autoboot-wii): the Homebrew Channel and WiiFlow pass the game as launch arguments. The Wii U has no launch arguments, so the game travels inside the app.)
 
 The **Autoboot Kit** (`Snes9xGX-WiiU-Autoboot-Kit.zip`, on the same download page as the app) has everything needed: `snes9xgx-wiiu.rpx`, the `wuhbtool` that packs a `.wuhb`, build scripts for Windows and Linux/macOS, and step-by-step instructions in its `README.md`. In short: put the ROM in the kit's `content/` folder, run the build script, and copy the `.wuhb` to `wiiu/apps/`.
 
@@ -308,10 +368,14 @@ The **General Mappings** screen (reached from Button Mappings) also lets you con
 
 | Option | Options |
 |---|---|
-| **Load Method** | SD, USB, DVD, Network, Auto |
+| **Load Device** | SD, USB, DVD, Network, Auto |
+| **Save Device** | SD, USB, Network, Auto |
 | **Load Folder** | Opens an on-screen keyboard to set a custom ROM folder |
-| **Save Method** | SD, USB, Network, Auto |
 | **Save Folder** | Opens an on-screen keyboard to set a custom save folder |
+| **Cheats Folder** | Opens an on-screen keyboard to set a custom cheats folder |
+| **Screenshots Folder** | Opens an on-screen keyboard to set a custom screenshots folder |
+| **Covers Folder** | Opens an on-screen keyboard to set a custom covers folder |
+| **Artwork Folder** | Opens an on-screen keyboard to set a custom artwork folder |
 
 Which saves are written and loaded for you automatically is set by the **Save Mode**, on the Saves screen — see [Saves](#saves).
 
@@ -414,12 +478,13 @@ The lists are kept in `favorites.txt` (up to 300 favorites) and `recent.txt` nex
 
 ## Gameplay
 
-Press **Home** while playing to open the in-game menu (Saves, Reset, Controller, Cheats). Select **Main Menu** to return to the [game list](#game-list), or **Close** to resume play.
+Press **Home** while playing to open the in-game menu (Saves, Button Mappings, Reset, Controller, Game Settings). Select **Main Menu** to return to the [game list](#game-list), or **Close** to resume play.
 
 - **Saves** manages your Snapshots and the game's Cartridge Save, and sets the Save Mode (see [Saves](#saves)).
+- **Button Mappings** opens the [button mapping](#button-mappings) screen.
 - **Reset** resets the current game.
-- **Controller** toggles which controller drives the game.
-- **Cheats** toggles your loaded cheat codes (below).
+- **Controller** chooses which SNES controller is emulated: pads, the Mouse, the Super Scope or the Justifier.
+- **Game Settings** has Emulation, Video, Screenshot, and Cheats (your loaded cheat codes, below).
 
 ## Saves
 

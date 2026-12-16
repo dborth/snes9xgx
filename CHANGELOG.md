@@ -2,7 +2,7 @@
 
 All notable changes to Snes9x GX are recorded here, newest first. For the current features and setup instructions, see [README.md](README.md).
 
-## Unreleased
+## 5.0.7 - December 15, 2026
 * **New game list.** A header with mode tabs, a strip on the list that says where you are, the game's image beside it, and a row of button tips under it that shows the buttons of the controller you are using - GameCube, Wiimote, Nunchuk, Classic, Pro, GamePad, DualShock 4, Xbox 360 or another USB pad - and changes when you pick up another one
 * **Game list modes: Browse | Favorites | Recent.** Click a tab, or step through them with the mode buttons: L / R, 1 / - on a Wiimote, C / - with a Nunchuk. **Browse** is your folders and games, and remembers the folder. **Favorites** collects every starred game, from every device, A to Z. **Recent** shows the last 8 games you played, newest first. Each mode remembers its place, and the list reopens in the mode you left it in
 * **Favorites.** Press + (Start on GameCube) on a game to mark it with a star (thanks TeleTubby666!)
@@ -12,6 +12,12 @@ All notable changes to Snes9x GX are recorded here, newest first. For the curren
 * Fixed MSU1 stutters
 * Fixed ZIP file loading failures (from archives created from some tools), and ZIP load errors are now reported consistently
 * Exiting no longer hangs if a background thread is stuck
+* GameCube/Wii: if audio falls behind, you now hear a brief silence while it catches up, not old sound repeated
+* Fixed a ROM with the same name as the `.7z` it is in showing as a blank row
+* Fixed a timing problem that could upset the file list on the Saves screen
+* Fixed uneven letter spacing in menu text
+* Translated text on the Saves screen now shrinks to fit
+* Updated translations
 
 ## 5.0.6 - November 18, 2026
 
