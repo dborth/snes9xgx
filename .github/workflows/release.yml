@@ -60,8 +60,21 @@ jobs:
         grep -q "<release_date>$cl_ymd</release_date>" hbc/meta.xml \
           || fail "hbc/meta.xml release_date does not match the changelog date ($cl_ymd)"
 
-        if git rev-parse -q --verify "refs/tags/$version" >/dev/null; then
-          fail "Tag $version already exists"
+        # A version that is already released means the bump was not made (or not pushed)
+        if git rev-parse -q --verify "refs/tags/$version" >/dev/null \
+           || gh release view "$version" >/dev/null 2>&1; then
+          fail "$version is already released (tag or release exists). Did you forget to bump the version? To redo a release, delete its tag and release first."
+        fi
+        previous=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)
+        [ "$(printf '%s\n%s\n' "$previous" "$version" | sort -V | tail -n1)" = "$version" ] \
+          || fail "$version is not newer than the latest release ($previous)"
+
+        # Warnings only: things that are usually a sign something was left undone
+        [ "$cl_ymd" = "$(date -u +%Y%m%d)" ] \
+          || echo "::warning::The changelog date ($cl_date) is not today (UTC)"
+        if git rev-parse -q --verify "refs/tags/$previous" >/dev/null \
+           && git diff --quiet "refs/tags/$previous" HEAD -- README.md; then
+          echo "::warning::README.md has not changed since $previous"
         fi
 
         # ---- 2. Wait for the build of this commit, then check it produced the Pre-release ----
@@ -97,7 +110,6 @@ jobs:
         done
 
         # Files that don't change between versions move over from the latest release
-        previous=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)
         mapfile -t carried < <(gh release view "$previous" --json assets --jq '.assets[].name' \
           | grep -E -- '-(Channel-Installer|vWii-Channel-Installer|Cheat-Files)\.zip$' || true)
         for name in "${carried[@]}"; do
@@ -118,9 +130,14 @@ jobs:
         grep -q '[^[:space:]]' notes.md || fail "The changelog entry for $version is empty"
 
         # Title: same pattern as the previous release
+        # (the version is swapped, and so is a date like "November 18, 2026" if the title has one)
         title=$(gh release view "$previous" --json name --jq .name)
         if [[ $title == *"$previous"* ]]; then
           title=${title//"$previous"/"$version"}
+          date_re='[A-Z][a-z]+ [0-9]{1,2}, [0-9]{4}'
+          if [[ $title =~ $date_re ]]; then
+            title=${title/"${BASH_REMATCH[0]}"/"$cl_date"}
+          fi
         else
           title=$version
         fi
