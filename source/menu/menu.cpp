@@ -410,9 +410,11 @@ static void DrawGui() {
 	#ifndef HW_DOL
 	for(int i = 3; i >= 0; i--)
 	{
-		if(controller[i]->getPadData().validPointer) {
-			cursorImg[i].setPosition(controller[i]->getPadData().cursor_x - cursorImg[i].getWidth()/2, controller[i]->getPadData().cursor_y - cursorImg[i].getHeight()/2);
-			cursorImg[i].setAngle(controller[i]->getPadData().cursor_angle);
+		const InputPadData & pad = controller[i]->getPadData();
+
+		if(pad.validPointer && !pad.isTouch) {
+			cursorImg[i].setPosition(pad.cursor_x - cursorImg[i].getWidth()/2, pad.cursor_y - cursorImg[i].getHeight()/2);
+			cursorImg[i].setAngle(pad.cursor_angle);
 			cursorImg[i].draw();
 		}
 	}
