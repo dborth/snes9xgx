@@ -242,7 +242,7 @@ Consult the injector's own documentation/thread for anything version-specific â€
 
 ### Switch
 
-The Switch version is a native application that runs from the Homebrew Menu on a Switch with custom firmware (Atmosphere). It plays in both handheld and docked mode, and outputs up to **1080p**. It is new and has had less testing on real hardware than the other versions.
+The Switch version is a native application that runs from the Homebrew Menu on a Switch with custom firmware (Atmosphere). It plays in both handheld and docked mode, and outputs up to **1080p**.
 
 1. Follow the **[Switch Homebrew Guide](https://switch.hacks.guide/)** to set up custom firmware and the Homebrew Menu if you haven't already. One-time setup per console.
 2. Download the Switch build (`Snes9xGX-Switch.zip` above) and copy its `switch/` folder to the root of your SD card. This puts `snes9xgx.nro` in `switch/snes9xgx/`.
