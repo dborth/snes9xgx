@@ -238,5 +238,92 @@ CtrlrMap ctrlr_def[INPUT_HW_MAX] = {
 		{INPUT_BTN_NONE, ""},
 		{INPUT_BTN_NONE, ""}
 	}
+},
+// Switch Pro controller, and a pair of Joy-Cons (the same buttons: the console has no HOME to give the app)
+{
+	INPUT_HW_SWITCH_PRO,
+	14,
+	{
+		{INPUT_BTN_DOWN, "DOWN"},
+		{INPUT_BTN_UP, "UP"},
+		{INPUT_BTN_LEFT, "LEFT"},
+		{INPUT_BTN_RIGHT, "RIGHT"},
+		{INPUT_BTN_A, "A"},
+		{INPUT_BTN_B, "B"},
+		{INPUT_BTN_X, "X"},
+		{INPUT_BTN_Y, "Y"},
+		{INPUT_BTN_PLUS, "PLUS"},
+		{INPUT_BTN_MINUS, "MINUS"},
+		{INPUT_TRIGGER_L, "L"},
+		{INPUT_TRIGGER_R, "R"},
+		{INPUT_TRIGGER_ZL, "ZL"},
+		{INPUT_TRIGGER_ZR, "ZR"},
+		{INPUT_BTN_NONE, ""}
+	}
+},
+{
+	INPUT_HW_SWITCH_JOYCONS,
+	14,
+	{
+		{INPUT_BTN_DOWN, "DOWN"},
+		{INPUT_BTN_UP, "UP"},
+		{INPUT_BTN_LEFT, "LEFT"},
+		{INPUT_BTN_RIGHT, "RIGHT"},
+		{INPUT_BTN_A, "A"},
+		{INPUT_BTN_B, "B"},
+		{INPUT_BTN_X, "X"},
+		{INPUT_BTN_Y, "Y"},
+		{INPUT_BTN_PLUS, "PLUS"},
+		{INPUT_BTN_MINUS, "MINUS"},
+		{INPUT_TRIGGER_L, "L"},
+		{INPUT_TRIGGER_R, "R"},
+		{INPUT_TRIGGER_ZL, "ZL"},
+		{INPUT_TRIGGER_ZR, "ZR"},
+		{INPUT_BTN_NONE, ""}
+	}
+},
+// A single left Joy-Con, held sideways: the four buttons are named by where they are then
+{
+	INPUT_HW_SWITCH_JOYCON_L,
+	11,
+	{
+		{INPUT_BTN_DOWN, "DOWN"},
+		{INPUT_BTN_UP, "UP"},
+		{INPUT_BTN_LEFT, "LEFT"},
+		{INPUT_BTN_RIGHT, "RIGHT"},
+		{INPUT_BTN_A, "A"},
+		{INPUT_BTN_B, "B"},
+		{INPUT_BTN_X, "X"},
+		{INPUT_BTN_Y, "Y"},
+		{INPUT_BTN_MINUS, "MINUS"},
+		{INPUT_TRIGGER_L, "SL"},
+		{INPUT_TRIGGER_R, "SR"},
+		{INPUT_BTN_NONE, ""},
+		{INPUT_BTN_NONE, ""},
+		{INPUT_BTN_NONE, ""},
+		{INPUT_BTN_NONE, ""}
+	}
+},
+// A single right Joy-Con, held sideways: the four buttons are named by where they are then
+{
+	INPUT_HW_SWITCH_JOYCON_R,
+	11,
+	{
+		{INPUT_BTN_DOWN, "DOWN"},
+		{INPUT_BTN_UP, "UP"},
+		{INPUT_BTN_LEFT, "LEFT"},
+		{INPUT_BTN_RIGHT, "RIGHT"},
+		{INPUT_BTN_A, "A"},
+		{INPUT_BTN_B, "B"},
+		{INPUT_BTN_X, "X"},
+		{INPUT_BTN_Y, "Y"},
+		{INPUT_BTN_PLUS, "PLUS"},
+		{INPUT_TRIGGER_L, "SL"},
+		{INPUT_TRIGGER_R, "SR"},
+		{INPUT_BTN_NONE, ""},
+		{INPUT_BTN_NONE, ""},
+		{INPUT_BTN_NONE, ""},
+		{INPUT_BTN_NONE, ""}
+	}
 }
 };

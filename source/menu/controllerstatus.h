@@ -17,7 +17,8 @@
  *
  * A Classic Controller, Pro Controller or Nunchuk is shown instead of the
  * Wiimote it rides on, with that Wiimote's battery below it. Controllers that
- * have no battery to report (GameCube pads, USB controllers) show the icon alone.
+ * have no battery to report (GameCube pads, USB controllers) show the icon alone. The Switch's
+ * controllers report their own.
  *
  * The left slot shows one of: GamePad, DualShock 4, Xbox 360, other USB
  * controller, in that order; only one even if several are connected. A USB
@@ -49,6 +50,12 @@ class ControllerStatus
 			iconXbox360(controller_xbox360_png),
 			iconUsb(controller_usb_png),
 			iconReplug(controller_replug_png),
+#ifdef __SWITCH__
+			iconSwitchPro(controller_switch_pro_png),
+			iconJoyCons(controller_joycons_png),
+			iconJoyConLeft(controller_joycon_left_png),
+			iconJoyConRight(controller_joycon_right_png),
+#endif
 			screenW(platform->getVideo()->getScreenWidth()),
 			numBadges(0),
 			leftColumn(LEFT_ALWAYS),
@@ -142,7 +149,20 @@ class ControllerStatus
 
 				// Every Wiimote-based controller reports the battery of the Wiimote it rides on
 				if(slot.kind != NONE && slot.kind != GAMECUBE)
+				{
+#ifdef __SWITCH__
+					// A Switch controller reports its own battery (the lower of the two, for a pair)
+					if(slot.kind >= SWITCH_PRO && slot.kind <= JOYCON_R)
+					{
+						const int hw = (slot.kind == SWITCH_PRO) ? INPUT_HW_SWITCH_PRO : (slot.kind == JOYCONS) ? INPUT_HW_SWITCH_JOYCONS :
+							(slot.kind == JOYCON_L) ? INPUT_HW_SWITCH_JOYCON_L : INPUT_HW_SWITCH_JOYCON_R;
+						slot.segs = Segments(pad.hw_battery_level[hw]);
+						slot.charging = pad.hw_charging[hw];
+					}
+					else
+#endif
 					slot.segs = Segments(pad.hw_battery_level[INPUT_HW_WIIMOTE]);
+				}
 
 				// a USB controller playing on this channel
 				if(slot.kind == NONE)
@@ -168,7 +188,7 @@ class ControllerStatus
 		}
 
 	private:
-		enum Kind { NONE, GAMEPAD, WIIMOTE, NUNCHUK, CLASSIC, PRO, GAMECUBE, DUALSHOCK4, XBOX_360, USB_PAD };
+		enum Kind { NONE, GAMEPAD, WIIMOTE, NUNCHUK, CLASSIC, PRO, GAMECUBE, DUALSHOCK4, XBOX_360, USB_PAD, SWITCH_PRO, JOYCONS, JOYCON_L, JOYCON_R };
 
 		//!What one badge shows
 		struct Slot
@@ -194,6 +214,10 @@ class ControllerStatus
 				case INPUT_HW_DS4: return DUALSHOCK4;
 				case INPUT_HW_XBOX360: return XBOX_360;
 				case INPUT_HW_GENERIC_USB: return USB_PAD;
+				case INPUT_HW_SWITCH_PRO: return SWITCH_PRO;
+				case INPUT_HW_SWITCH_JOYCONS: return JOYCONS;	// a pair, or handheld
+				case INPUT_HW_SWITCH_JOYCON_L: return JOYCON_L;
+				case INPUT_HW_SWITCH_JOYCON_R: return JOYCON_R;
 				default: return NONE;
 			}
 		}
@@ -401,6 +425,12 @@ class ControllerStatus
 					case DUALSHOCK4: data = &iconDs4; break;
 					case XBOX_360: data = &iconXbox360; break;
 					case USB_PAD: data = &iconUsb; break;
+#ifdef __SWITCH__
+					case SWITCH_PRO: data = &iconSwitchPro; break;
+					case JOYCONS: data = &iconJoyCons; break;
+					case JOYCON_L: data = &iconJoyConLeft; break;
+					case JOYCON_R: data = &iconJoyConRight; break;
+#endif
 					default: break;
 				}
 				b.icon.setImage(data);
@@ -442,6 +472,9 @@ class ControllerStatus
 		}
 
 		GuiImageData iconGamepad, iconWiimote, iconNunchuk, iconClassic, iconPro, iconGameCube, iconCharging, iconDs4, iconXbox360, iconUsb, iconReplug;
+#ifdef __SWITCH__
+		GuiImageData iconSwitchPro, iconJoyCons, iconJoyConLeft, iconJoyConRight;
+#endif
 		int screenW;
 		int numBadges;
 		bool leftColumn;			// whether the left slot's column is laid out

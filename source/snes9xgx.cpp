@@ -49,15 +49,20 @@ static WiiPlatform platformInstance;
 #include "drivers/wut/WutPlatform.h"
 static WutPlatform platformInstance;
 #endif
+#ifdef __SWITCH__
+Platform* NxGetPlatform(); // drivers/nx/NxPlatform.cpp
+Platform* platform = NxGetPlatform();
+#else
 Platform* platform = &platformInstance;
+#endif
 
 AppRequest appRequest = AppRequest::NONE;
 char appPath[1024] = { 0 };
 static bool autoboot = false;
 static void SaveAppDataBeforeRelease();
 
-#ifdef HW_RVL
-int main(int argc, char *argv[]) // the Wii's loader passes the path and the game to start
+#if defined(HW_RVL) || defined(__SWITCH__)
+int main(int argc, char *argv[]) // the loader passes the path (and on the Wii, the game to start)
 #else
 int main(int, char *[])
 #endif
@@ -65,7 +70,7 @@ int main(int, char *[])
 	PlatformConfig platformConfig;
 	platformConfig.canvasWidth = 640;
 	platformConfig.canvasHeight = 480;
-#ifdef __WIIU__
+#if defined(__WIIU__) || defined(__SWITCH__)
 	platformConfig.assetScaleX = 3.0f;
 	platformConfig.assetScaleY = 2.25f;
 #endif
@@ -86,11 +91,13 @@ int main(int, char *[])
 
 	savebuffer = (uint8_t *)extmem_malloc(SAVEBUFFERSIZE);
 
-	#ifdef HW_RVL
+	#if defined(HW_RVL) || defined(__SWITCH__)
 	// store path app was loaded from
 	if(argc > 0 && argv[0] != nullptr)
 		CreateAppPath(argv[0]);
+#endif
 
+#ifdef HW_RVL
 	if(argc > 2 && argv[1] != nullptr && argv[2] != nullptr) {
 		LoadPrefs();
 		if(strncmp(argv[1], "sd", 2) == 0)

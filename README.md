@@ -15,6 +15,7 @@ Snes9x GX is homebrew — it isn't signed by Nintendo, so your console needs to 
   - [Wii](#wii)
   - [GameCube](#gamecube)
   - [Wii U](#wii-u)
+  - [Switch](#switch)
 - [Autoboot (Wii)](#autoboot-wii)
 - [A Game in Its Own App (Wii U)](#a-game-in-its-own-app-wii-u)
 - [Initial Setup](#initial-setup)
@@ -55,6 +56,7 @@ Every push builds automatically. Grab the latest continuous-integration build:
 | Wii / vWii                  | [![Build Status][Build]][Actions]  | [![Download][Download]][snes9xgx-wii]         |
 | GameCube                    | [![Build Status][Build]][Actions]  | [![Download][Download]][snes9xgx-gamecube]    |
 | Wii U                       | [![Build Status][Build]][Actions]  | [![Download][Download]][snes9xgx-wiiu]        |
+| Switch                      | [![Build Status][Build]][Actions]  | [![Download][Download]][snes9xgx-switch]      |
 
 [Actions]: https://github.com/dborth/snes9xgx/actions/workflows/build.yml
 [Build]: https://github.com/dborth/snes9xgx/actions/workflows/build.yml/badge.svg
@@ -62,6 +64,7 @@ Every push builds automatically. Grab the latest continuous-integration build:
 [snes9xgx-wii]: https://github.com/dborth/snes9xgx/releases/download/Pre-release/Snes9xGX-Wii.zip
 [snes9xgx-gamecube]: https://github.com/dborth/snes9xgx/releases/download/Pre-release/Snes9xGX-GameCube.zip
 [snes9xgx-wiiu]: https://github.com/dborth/snes9xgx/releases/download/Pre-release/Snes9xGX-WiiU.zip
+[snes9xgx-switch]: https://github.com/dborth/snes9xgx/releases/download/Pre-release/Snes9xGX-Switch.zip
 
 > The Wii build also runs unmodified in **vWii** (the Wii U's built-in Wii-compatibility mode), including via Virtual Console-style injection. The Wii U build is a separate, **native** Wii U (Aroma) application — see [Wii U](#wii-u) below for how the three options compare.
 
@@ -86,7 +89,7 @@ Every push builds automatically. Grab the latest continuous-integration build:
 - SD, USB, DVD, and SMB network share support (modern SMB2/3 via `libsmb2` — see [Network Shares (SMB)](#network-shares-smb)), plus ZIP/7z archive loading
 - Auto-detected PAL/NTSC, 16:9 widescreen correction
 - Selectable video output mode including authentic 240p on Wii / GameCube
-- Upscaling filters (hq2x, Scale2x, 2xBR, DDT on GameCube/Wii; ScaleFX on Wii U) plus scanlines
+- Upscaling filters (hq2x, Scale2x, 2xBR, DDT on GameCube/Wii; ScaleFX and Sharp Bilinear on Wii U and Switch) plus scanlines
 - Configurable and remappable Turbo Mode
 - Adjustable screen zoom and screen position
 - **Autoboot** straight into a game: with launch arguments on the [Wii](#autoboot-wii), or as [its own app](#a-game-in-its-own-app-wii-u) on the Wii U
@@ -236,6 +239,21 @@ Consult the injector's own documentation/thread for anything version-specific �
 
 ---
 
+### Switch
+
+A native Switch build, run as a homebrew application from the Homebrew Menu (with Atmosphere). It is a **preview**: the menus, sound, storage and the picture work, but it is new and has had little testing on real hardware.
+
+1. Download `Snes9xGX-Switch.zip` (above) and copy its `switch/` folder to the root of your SD card. This puts `snes9xgx.nro` in `switch/snes9xgx/`.
+2. Put your games where every other version looks for them: the `snes9xgx/` folder at the root of the SD card (see [All Platforms: SD Card & Folder Layout](#all-platforms-sd-card--folder-layout)).
+3. Start **Snes9x GX** from the Homebrew Menu. Open the Homebrew Menu by holding **R** while starting a game ("title takeover") rather than from the Album, which gives applications far less memory.
+
+What to know:
+
+- **Controllers.** The Pro Controller, a pair of Joy-Con and handheld mode each have their own button mapping, and so does a single Joy-Con held sideways, where its four buttons are named by where they are (right is A, bottom is B, top is X, left is Y), SL and SR are L and R, and the stick moves. A single left Joy-Con opens the menu with SL + SR + Minus. The touch screen works in the menus.
+- **Pressing HOME** saves, then pauses the emulator until you return. The Switch does not hand HOME to the application, so it cannot be used as an in-game button.
+- **Not there yet:** a USB mouse, controller battery levels, and a game packed into its own app.
+- **Storage:** the SD card, up to three USB drives (FAT32 and exFAT) and SMB network shares.
+
 ## Autoboot (Wii)
 
 Snes9x GX can start straight into a game, with no game list. The game is passed to the app as two launch arguments, from the Homebrew Channel or from WiiFlow:
@@ -318,7 +336,7 @@ content/
 
 ## Initial Setup
 
-The first time you run Snes9x GX, it writes a new `settings.xml` next to the app (in `apps/snes9xgx/` on Wii/GameCube, `wiiu/apps/` on Wii U) to store your configuration. On launch it auto-detects your storage device and drops you straight into the [game list](#game-list) — highlight a game and press **A** to load it with default settings, or head into **Settings** first to configure things to your liking.
+The first time you run Snes9x GX, it writes a new `settings.xml` next to the app (in `apps/snes9xgx/` on Wii/GameCube, `wiiu/apps/` on Wii U; on Switch it goes in `snes9xgx/` on the SD card root instead) to store your configuration. On launch it auto-detects your storage device and drops you straight into the [game list](#game-list) — highlight a game and press **A** to load it with default settings, or head into **Settings** first to configure things to your liking.
 
 ## Configuration
 
@@ -343,9 +361,9 @@ The **General Mappings** screen (reached from Button Mappings) also lets you con
 |---|---|
 | **Output Mode** *(GameCube/Wii only)* | Automatic (recommended), NTSC (480i), Progressive (480p), PAL (50Hz), PAL (60Hz), Progressive (576p), Original (240p) |
 | **Aspect Ratio Correction** | None, 16:9, 16:9 (Fixed Pixel Ratio) |
-| **Bilinear Filtering** | On/Off — has no effect when Sharp Bilinear is selected as the Wii U upscaling filter, since that filter does its own filtering |
+| **Bilinear Filtering** | On/Off — has no effect when Sharp Bilinear is selected as the Wii U or Switch upscaling filter, since that filter does its own filtering |
 | **Hardware Softening** *(GameCube/Wii only)* | Off, Auto, Sharp, Soft |
-| **Upscaling** | GameCube/Wii: None, hq2x, hq2x Soft, hq2x Bold, Scale2x, 2xBR, 2xBR-lv1, DDT · Wii U: None, ScaleFX, Sharp Bilinear |
+| **Upscaling** | GameCube/Wii: None, hq2x, hq2x Soft, hq2x Bold, Scale2x, 2xBR, 2xBR-lv1, DDT · Wii U and Switch: None, ScaleFX, Sharp Bilinear |
 | **Scanline Overlay** | On/Off |
 | **Screen Zoom** | Adjust horizontal/vertical zoom with the left/right arrows; 100% is default |
 | **Screen Position** | Nudge the output with the on-screen arrows if it isn't centered on your display |

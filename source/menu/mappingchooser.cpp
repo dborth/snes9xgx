@@ -33,6 +33,11 @@ const char * ClearHint(int hw)
 	{
 		case INPUT_HW_GAMECUBE: return "Home or the C-Stick clears it.";
 		case INPUT_HW_DS4: return "PS clears it.";
+		// no Home on the Switch: a tap on the screen, or the right stick where there is one
+		case INPUT_HW_SWITCH_PRO:
+		case INPUT_HW_SWITCH_JOYCONS: return "The right stick or a tap on the screen clears it.";
+		case INPUT_HW_SWITCH_JOYCON_L:
+		case INPUT_HW_SWITCH_JOYCON_R: return "A tap on the screen clears it.";
 	}
 	return "Home clears it.";
 }
@@ -94,6 +99,20 @@ void ChooserView::poll()
 		if(pad.hw_substickX[INPUT_HW_GAMECUBE] < -0.55f || pad.hw_substickX[INPUT_HW_GAMECUBE] > 0.55f ||
 		   pad.hw_substickY[INPUT_HW_GAMECUBE] < -0.55f || pad.hw_substickY[INPUT_HW_GAMECUBE] > 0.55f)
 			pressed = INPUT_BTN_HOME;
+	}
+	// The Switch has no Home to give: its controllers clear with a tap on the screen, and the Pro Controller and a
+	// pair of Joy-Con also with the right stick
+	if(hardware >= (int)INPUT_HW_SWITCH_PRO && hardware <= (int)INPUT_HW_SWITCH_JOYCON_R)
+	{
+		// a touch that has just started (the one that chose to listen has long since begun, or let go: it is not an edge here)
+		if(pad.isTouch && (pad.buttons_d & INPUT_BTN_A))
+			pressed = INPUT_BTN_HOME;
+		else if(hardware == INPUT_HW_SWITCH_PRO || hardware == INPUT_HW_SWITCH_JOYCONS)
+		{
+			if(pad.hw_substickX[hardware] < -0.55f || pad.hw_substickX[hardware] > 0.55f ||
+			   pad.hw_substickY[hardware] < -0.55f || pad.hw_substickY[hardware] > 0.55f)
+				pressed = INPUT_BTN_HOME;
+		}
 	}
 	if(pressed == 0)
 		return;

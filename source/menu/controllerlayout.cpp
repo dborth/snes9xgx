@@ -384,6 +384,125 @@ static ControllerLayout buildUsb()
 	return l;
 }
 
+static const float kSwitchJoyCons_1[] = { 161.3f, 47.15f, 161.03f, 40.65f, 160.24f, 38.06f, 158.98f, 35.7f, 157.31f, 33.64f, 155.27f, 31.92f, 152.9f, 30.63f, 150.27f, 29.8f, 147.41f, 29.51f, 101.24f, 29.51f, 92.96f, 29.92f, 84.92f, 31.16f, 77.16f, 33.17f, 69.72f, 35.89f, 62.63f, 39.31f, 55.95f, 43.38f, 49.7f, 48.06f, 43.94f, 53.3f, 38.7f, 59.06f, 34.02f, 65.3f, 29.95f, 72.0f, 26.53f, 79.08f, 23.8f, 86.53f, 21.8f, 94.28f, 20.57f, 102.32f, 20.15f, 110.59f, 20.15f, 313.69f, 20.57f, 321.96f, 21.8f, 330.0f, 23.81f, 337.77f, 26.53f, 345.21f, 29.95f, 352.3f, 34.02f, 358.98f, 38.7f, 365.22f, 43.94f, 370.98f, 49.7f, 376.22f, 55.95f, 380.9f, 62.64f, 384.97f, 69.72f, 388.39f, 77.17f, 391.13f, 84.92f, 393.12f, 92.96f, 394.36f, 101.24f, 394.78f, 147.41f, 394.78f, 151.48f, 394.17f, 155.11f, 392.46f, 157.17f, 390.79f, 158.89f, 388.75f, 160.18f, 386.38f, 161.01f, 383.75f, 161.3f, 380.89f, 161.3f, 375.63f, 164.33f, 375.06f, 166.99f, 373.47f, 168.48f, 371.92f, 169.71f, 370.04f, 170.98f, 366.69f, 171.43f, 362.87f, 171.45f, 58.59f, 170.8f, 54.9f, 169.88f, 52.73f, 168.62f, 50.85f, 167.08f, 49.3f, 165.31f, 48.14f, 163.37f, 47.4f, 161.3f, 47.15f, 287.44f, 29.88f, 240.89f, 29.88f, 238.14f, 30.16f, 235.55f, 30.95f, 233.19f, 32.2f, 231.13f, 33.87f, 229.41f, 35.91f, 228.12f, 38.28f, 227.07f, 42.32f, 227.0f, 52.41f, 223.97f, 52.97f, 222.16f, 53.93f, 220.54f, 55.29f, 219.17f, 57.01f, 218.08f, 59.05f, 217.07f, 62.57f, 216.87f, 65.17f, 216.92f, 369.82f, 217.32f, 372.33f, 218.08f, 374.62f, 219.17f, 376.65f, 220.54f, 378.38f, 222.16f, 379.74f, 223.97f, 380.69f, 227.0f, 381.27f, 227.6f, 385.71f, 228.63f, 388.19f, 230.11f, 390.41f, 231.97f, 392.3f, 234.18f, 393.82f, 236.68f, 394.89f, 239.44f, 395.45f, 287.07f, 395.53f, 295.34f, 395.11f, 303.38f, 393.87f, 311.14f, 391.87f, 318.59f, 389.14f, 325.67f, 385.72f, 332.36f, 381.65f, 338.6f, 376.98f, 344.36f, 371.74f, 349.6f, 365.98f, 354.28f, 359.73f, 358.35f, 353.04f, 361.77f, 345.95f, 364.5f, 338.51f, 366.5f, 330.75f, 367.74f, 322.71f, 368.15f, 314.44f, 368.15f, 110.59f, 367.79f, 102.32f, 366.63f, 94.3f, 364.67f, 86.56f, 361.98f, 79.13f, 358.59f, 72.08f, 354.55f, 65.42f, 349.9f, 59.21f, 344.69f, 53.49f, 338.94f, 48.28f, 332.71f, 43.64f, 326.03f, 39.6f, 318.95f, 36.21f, 311.51f, 33.5f, 303.75f, 31.52f, 295.71f, 30.3f, 287.44f, 29.88f };
+static const float kSwitchJoyCons_2[] = { 15.94f, 62.07f, 15.54f, 63.13f, 15.57f, 64.27f, 16.03f, 65.3f, 16.84f, 66.1f, 25.26f, 70.58f, 26.74f, 70.78f, 28.12f, 70.24f, 28.93f, 69.37f, 32.21f, 64.0f, 37.03f, 57.58f, 42.41f, 51.67f, 48.23f, 46.39f, 54.63f, 41.58f, 61.5f, 37.39f, 68.78f, 33.87f, 73.48f, 32.12f, 74.39f, 31.45f, 75.07f, 30.2f, 75.1f, 28.78f, 71.85f, 19.2f, 70.72f, 18.24f, 68.97f, 17.97f, 62.2f, 20.49f, 53.67f, 24.72f, 46.98f, 28.78f, 39.49f, 34.3f, 32.36f, 40.67f, 25.98f, 47.58f, 20.27f, 55.1f };
+static const float kSwitchJoyCons_3[] = { 4.98f, 47.14f, 4.49f, 49.13f, 4.85f, 50.27f, 5.63f, 51.17f, 13.96f, 56.33f, 15.36f, 56.5f, 16.91f, 55.84f, 24.39f, 46.01f, 30.88f, 38.99f, 36.7f, 33.7f, 45.91f, 26.82f, 52.59f, 22.75f, 61.57f, 18.31f, 62.43f, 17.57f, 63.02f, 16.29f, 62.94f, 14.88f, 59.06f, 5.57f, 57.88f, 4.69f, 56.15f, 4.53f, 47.79f, 8.42f, 38.07f, 14.14f, 29.22f, 20.57f, 18.53f, 30.3f, 11.3f, 38.46f };
+static const float kSwitchJoyCons_4[] = { 319.85f, 18.3f, 317.8f, 18.3f, 316.79f, 18.93f, 316.1f, 19.9f, 313.11f, 29.25f, 313.27f, 30.66f, 314.07f, 31.83f, 319.88f, 34.18f, 327.15f, 37.67f, 334.01f, 41.82f, 340.41f, 46.6f, 346.22f, 51.85f, 351.58f, 57.73f, 356.36f, 64.11f, 359.69f, 69.54f, 360.58f, 70.33f, 361.71f, 70.71f, 363.19f, 70.51f, 371.37f, 66.17f, 372.25f, 65.45f, 372.88f, 64.19f, 372.77f, 62.5f, 368.23f, 55.1f, 362.53f, 47.61f, 356.25f, 40.83f, 350.5f, 35.63f, 342.88f, 29.85f, 334.83f, 24.9f, 326.29f, 20.72f };
+static const float kSwitchJoyCons_5[] = { 325.4f, 14.75f, 325.31f, 16.74f, 326.51f, 18.33f, 334.43f, 22.15f, 342.7f, 27.04f, 351.97f, 33.94f, 357.71f, 39.15f, 364.2f, 46.14f, 371.76f, 55.93f, 373.37f, 56.44f, 374.75f, 56.12f, 382.57f, 51.25f, 383.59f, 50.18f, 383.96f, 49.05f, 383.85f, 47.86f, 382.03f, 44.94f, 377.3f, 38.61f, 370.07f, 30.45f, 359.46f, 20.83f, 350.38f, 14.27f, 340.9f, 8.73f, 333.69f, 5.27f, 331.51f, 4.6f, 330.1f, 4.96f, 329.03f, 5.95f };
+static const float kSwitchJoyCons_6[] = { 117.24f, 281.31f, 130.65f, 281.31f, 131.26f, 281.35f, 132.12f, 281.55f, 132.91f, 281.92f, 133.61f, 282.42f, 134.19f, 283.05f, 134.65f, 283.77f, 134.88f, 284.31f, 135.03f, 284.88f, 135.11f, 285.47f, 135.11f, 299.5f, 134.96f, 300.38f, 134.65f, 301.19f, 134.19f, 301.92f, 133.81f, 302.35f, 133.39f, 302.73f, 132.66f, 303.19f, 132.12f, 303.41f, 131.55f, 303.57f, 130.96f, 303.65f, 116.93f, 303.65f, 116.05f, 303.5f, 115.24f, 303.19f, 114.51f, 302.73f, 114.08f, 302.35f, 113.7f, 301.92f, 113.24f, 301.19f, 113.02f, 300.66f, 112.86f, 300.09f, 112.78f, 299.5f, 112.77f, 285.78f, 112.86f, 284.88f, 113.02f, 284.31f, 113.38f, 283.52f, 113.88f, 282.82f, 114.51f, 282.24f, 115.24f, 281.78f, 115.77f, 281.55f, 116.63f, 281.35f };
+static ControllerLayout buildSwitchJoyCons()
+{
+	ControllerLayout l;
+	l.width = 388.44f;	l.height = 400.0f;
+	l.bodyPaths.push_back(mk("MLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLZMLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLZ", kSwitchJoyCons_1, 264));
+	l.spots.push_back(spot(INPUT_TRIGGER_L, CTL_SHAPE::PATH, 15.54f, 17.97f, 59.55f, 52.81f, 0.0f, "L", mk("MLLLLLLLLLLLLLLLLLLLLLLLLLLLLLZ", kSwitchJoyCons_2, 60), 0u));
+	l.spots.push_back(spot(INPUT_TRIGGER_ZL, CTL_SHAPE::PATH, 4.49f, 4.53f, 58.53f, 51.97f, 0.0f, "ZL", mk("MLLLLLLLLLLLLLLLLLLLLLLLZ", kSwitchJoyCons_3, 48), 0u));
+	l.spots.push_back(spot(INPUT_TRIGGER_R, CTL_SHAPE::PATH, 313.11f, 18.3f, 59.78f, 52.41f, 0.0f, "R", mk("MLLLLLLLLLLLLLLLLLLLLLLLLLLLLZ", kSwitchJoyCons_4, 58), 0u));
+	l.spots.push_back(spot(INPUT_TRIGGER_ZR, CTL_SHAPE::PATH, 325.31f, 4.6f, 58.64f, 51.83f, 0.0f, "ZR", mk("MLLLLLLLLLLLLLLLLLLLLLLLLZ", kSwitchJoyCons_5, 50), 0u));
+	l.spots.push_back(spot(INPUT_THUMB_L, CTL_SHAPE::STICK, 61.31f, 83.81f, 64.08f, 64.08f, 40.24f, nullptr, GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_THUMB_R, CTL_SHAPE::STICK, 265.91f, 186.29f, 64.08f, 64.08f, 40.24f, nullptr, GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_UP, CTL_SHAPE::CIRCLE, 77.31f, 179.77f, 26.83f, 26.83f, 0.0f, nullptr, GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_DOWN, CTL_SHAPE::CIRCLE, 77.31f, 229.71f, 26.83f, 26.83f, 0.0f, nullptr, GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_LEFT, CTL_SHAPE::CIRCLE, 52.91f, 203.8f, 26.83f, 26.83f, 0.0f, nullptr, GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_RIGHT, CTL_SHAPE::CIRCLE, 102.08f, 203.8f, 26.83f, 26.83f, 0.0f, nullptr, GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_X, CTL_SHAPE::CIRCLE, 284.54f, 77.67f, 26.83f, 26.83f, 0.0f, "X", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_B, CTL_SHAPE::CIRCLE, 284.54f, 127.22f, 26.83f, 26.83f, 0.0f, "B", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_A, CTL_SHAPE::CIRCLE, 308.94f, 101.69f, 26.83f, 26.83f, 0.0f, "A", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_Y, CTL_SHAPE::CIRCLE, 259.76f, 101.69f, 26.83f, 26.83f, 0.0f, "Y", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_MINUS, CTL_SHAPE::CIRCLE, 109.6f, 49.88f, 26.83f, 26.83f, 0.0f, "-", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_PLUS, CTL_SHAPE::CIRCLE, 250.75f, 49.88f, 26.83f, 26.83f, 0.0f, "+", GuiPath(), 0u));
+	l.spots.push_back(spot(CTL_CAPTURE, CTL_SHAPE::PATH, 112.77f, 281.31f, 22.34f, 22.34f, 0.0f, nullptr, mk("MLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLZ", kSwitchJoyCons_6, 80), 0u));
+	l.spots.push_back(spot(INPUT_BTN_HOME, CTL_SHAPE::CIRCLE, 251.49f, 280.37f, 23.84f, 23.84f, 0.0f, nullptr, GuiPath(), 0u));
+	return l;
+}
+
+static const float kSwitchJoyConLeft_1[] = { 47.23f, 30.32f, 40.72f, 30.59f, 38.13f, 31.38f, 35.77f, 32.64f, 33.7f, 34.32f, 31.98f, 36.36f, 30.68f, 38.73f, 29.85f, 41.37f, 29.56f, 44.23f, 29.56f, 90.5f, 29.99f, 98.79f, 31.22f, 106.84f, 33.23f, 114.62f, 35.97f, 122.08f, 39.4f, 129.18f, 43.47f, 135.87f, 48.15f, 142.13f, 53.4f, 147.91f, 59.18f, 153.15f, 65.43f, 157.84f, 72.13f, 161.91f, 79.23f, 165.34f, 86.69f, 168.08f, 94.47f, 170.09f, 102.52f, 171.32f, 110.8f, 171.74f, 314.28f, 171.74f, 322.58f, 171.32f, 330.62f, 170.09f, 338.4f, 168.08f, 345.86f, 165.34f, 352.96f, 161.91f, 359.66f, 157.84f, 365.91f, 153.15f, 371.69f, 147.9f, 376.94f, 142.13f, 381.62f, 135.87f, 385.7f, 129.18f, 389.12f, 122.08f, 391.86f, 114.62f, 393.87f, 106.84f, 395.1f, 98.79f, 395.52f, 90.5f, 395.52f, 44.23f, 394.92f, 40.16f, 393.2f, 36.53f, 391.53f, 34.45f, 389.48f, 32.74f, 387.11f, 31.44f, 384.47f, 30.61f, 381.61f, 30.32f, 376.34f, 30.32f, 375.77f, 27.29f, 374.18f, 24.63f, 372.62f, 23.13f, 370.74f, 21.89f, 367.38f, 20.62f, 363.55f, 20.16f, 58.7f, 20.16f, 55.01f, 20.8f, 52.83f, 21.72f, 50.94f, 22.99f, 49.4f, 24.53f, 48.23f, 26.3f, 47.49f, 28.25f, 47.23f, 30.32f };
+static const float kSwitchJoyConLeft_2[] = { 62.19f, 175.96f, 63.25f, 176.36f, 64.39f, 176.32f, 65.43f, 175.87f, 66.23f, 175.06f, 70.71f, 166.61f, 70.91f, 165.14f, 70.38f, 163.75f, 69.5f, 162.93f, 64.12f, 159.65f, 57.7f, 154.83f, 51.77f, 149.44f, 46.47f, 143.61f, 41.66f, 137.19f, 37.46f, 130.31f, 33.94f, 123.02f, 32.18f, 118.31f, 31.5f, 117.39f, 30.27f, 116.72f, 28.85f, 116.69f, 19.24f, 119.93f, 18.28f, 121.07f, 18.01f, 122.82f, 20.54f, 129.61f, 24.76f, 138.16f, 28.84f, 144.86f, 34.36f, 152.36f, 40.75f, 159.51f, 47.68f, 165.91f, 55.2f, 171.62f };
+static const float kSwitchJoyConLeft_3[] = { 47.23f, 186.94f, 48.33f, 187.39f, 49.53f, 187.38f, 51.27f, 186.29f, 56.43f, 177.95f, 56.61f, 176.54f, 55.95f, 174.98f, 46.09f, 167.49f, 39.07f, 160.99f, 33.77f, 155.16f, 26.87f, 145.94f, 22.79f, 139.23f, 18.35f, 130.24f, 17.6f, 129.38f, 16.32f, 128.79f, 14.91f, 128.86f, 5.58f, 132.76f, 4.61f, 134.21f, 4.54f, 135.68f, 8.44f, 144.04f, 14.18f, 153.78f, 20.62f, 162.65f, 30.35f, 173.36f, 38.54f, 180.6f };
+static const float kSwitchJoyConLeft_4[] = { 187.16f, 4.48f, 121.03f, 4.5f, 118.98f, 5.23f, 118.01f, 6.11f, 117.33f, 7.24f, 116.98f, 8.96f, 117.01f, 13.88f, 117.33f, 15.15f, 118.3f, 16.6f, 119.75f, 17.57f, 121.03f, 17.89f, 187.6f, 17.89f, 189.65f, 17.16f, 190.62f, 16.27f, 191.3f, 15.15f, 191.62f, 13.88f, 191.64f, 8.96f, 191.3f, 7.24f, 190.33f, 5.79f, 188.88f, 4.82f };
+static const float kSwitchJoyConLeft_5[] = { 303.62f, 4.48f, 237.49f, 4.5f, 236.22f, 4.82f, 235.09f, 5.49f, 233.79f, 7.24f, 233.45f, 8.96f, 233.47f, 13.88f, 233.79f, 15.15f, 234.76f, 16.6f, 236.22f, 17.57f, 237.49f, 17.89f, 304.06f, 17.89f, 305.34f, 17.57f, 306.47f, 16.9f, 307.76f, 15.15f, 308.08f, 13.88f, 308.1f, 8.96f, 307.76f, 7.24f, 306.79f, 5.79f, 305.34f, 4.82f };
+static const float kSwitchJoyConLeft_6[] = { 286.32f, 56.54f, 299.75f, 56.54f, 300.36f, 56.58f, 301.22f, 56.79f, 302.01f, 57.16f, 302.71f, 57.66f, 303.3f, 58.29f, 303.76f, 59.02f, 303.99f, 59.55f, 304.14f, 60.12f, 304.22f, 60.72f, 304.22f, 74.77f, 304.07f, 75.65f, 303.76f, 76.47f, 303.3f, 77.2f, 302.92f, 77.63f, 302.49f, 78.01f, 301.76f, 78.47f, 301.22f, 78.69f, 300.66f, 78.85f, 300.06f, 78.93f, 286.01f, 78.93f, 285.13f, 78.78f, 284.31f, 78.47f, 283.58f, 78.01f, 283.15f, 77.63f, 282.77f, 77.2f, 282.31f, 76.47f, 282.08f, 75.93f, 281.93f, 75.36f, 281.85f, 74.77f, 281.84f, 61.02f, 281.93f, 60.12f, 282.08f, 59.55f, 282.45f, 58.76f, 282.95f, 58.06f, 283.58f, 57.48f, 284.31f, 57.02f, 284.84f, 56.79f, 285.71f, 56.58f };
+static ControllerLayout buildSwitchJoyConLeft()
+{
+	ControllerLayout l;
+	l.width = 400.0f;	l.height = 191.93f;
+	l.bodyPaths.push_back(mk("MLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLZ", kSwitchJoyConLeft_1, 132));
+	l.spots.push_back(spot(0, CTL_SHAPE::PATH, 18.01f, 116.69f, 52.9f, 59.67f, 0.0f, nullptr, mk("MLLLLLLLLLLLLLLLLLLLLLLLLLLLLLZ", kSwitchJoyConLeft_2, 60), 0u));
+	l.spots.push_back(spot(0, CTL_SHAPE::PATH, 4.54f, 128.79f, 52.07f, 58.6f, 0.0f, nullptr, mk("MLLLLLLLLLLLLLLLLLLLLLLLZ", kSwitchJoyConLeft_3, 48), 0u));
+	l.spots.push_back(spot(INPUT_TRIGGER_L, CTL_SHAPE::PATH, 116.98f, 4.48f, 74.65f, 13.42f, 0.0f, "SL", mk("MLLLLLLLLLLLLLLLLLLLZ", kSwitchJoyConLeft_4, 40), 0u));
+	l.spots.push_back(spot(INPUT_TRIGGER_R, CTL_SHAPE::PATH, 233.45f, 4.48f, 74.65f, 13.42f, 0.0f, "SR", mk("MLLLLLLLLLLLLLLLLLLLZ", kSwitchJoyConLeft_5, 40), 0u));
+	l.spots.push_back(spot(INPUT_THUMB_L, CTL_SHAPE::STICK, 83.97f, 66.29f, 64.2f, 64.2f, 40.31f, nullptr, GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_X, CTL_SHAPE::CIRCLE, 204.18f, 62.77f, 26.88f, 26.88f, 0.0f, "X", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_Y, CTL_SHAPE::CIRCLE, 180.11f, 87.59f, 26.88f, 26.88f, 0.0f, "Y", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_A, CTL_SHAPE::CIRCLE, 230.14f, 87.59f, 26.88f, 26.88f, 0.0f, "A", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_B, CTL_SHAPE::CIRCLE, 204.18f, 112.04f, 26.88f, 26.88f, 0.0f, "B", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_MINUS, CTL_SHAPE::CIRCLE, 49.97f, 55.24f, 26.88f, 26.88f, 0.0f, "-", GuiPath(), 0u));
+	l.spots.push_back(spot(CTL_CAPTURE, CTL_SHAPE::PATH, 281.84f, 56.54f, 22.39f, 22.39f, 0.0f, nullptr, mk("MLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLZ", kSwitchJoyConLeft_6, 80), 0u));
+	return l;
+}
+
+static const float kSwitchJoyConRight_1[] = { 370.24f, 90.72f, 370.24f, 44.16f, 369.98f, 41.41f, 369.19f, 38.82f, 367.93f, 36.46f, 366.26f, 34.4f, 364.21f, 32.69f, 361.85f, 31.38f, 357.81f, 30.34f, 347.72f, 30.27f, 347.15f, 27.24f, 346.19f, 25.42f, 344.83f, 23.81f, 343.1f, 22.44f, 341.07f, 21.35f, 337.54f, 20.33f, 334.95f, 20.13f, 30.2f, 20.18f, 27.68f, 20.58f, 25.39f, 21.35f, 23.35f, 22.44f, 21.63f, 23.81f, 20.27f, 25.42f, 19.31f, 27.24f, 18.75f, 30.27f, 14.3f, 30.87f, 11.82f, 31.9f, 9.6f, 33.37f, 7.7f, 35.23f, 6.19f, 37.45f, 5.11f, 39.95f, 4.55f, 42.71f, 4.47f, 90.36f, 4.9f, 98.63f, 6.13f, 106.67f, 8.13f, 114.43f, 10.87f, 121.88f, 14.29f, 128.97f, 18.36f, 135.65f, 23.03f, 141.91f, 28.27f, 147.67f, 34.04f, 152.91f, 40.29f, 157.58f, 46.97f, 161.65f, 54.06f, 165.07f, 61.51f, 167.81f, 69.28f, 169.82f, 77.31f, 171.05f, 85.59f, 171.47f, 289.5f, 171.46f, 297.78f, 171.11f, 305.8f, 169.93f, 313.55f, 167.98f, 320.97f, 165.29f, 328.03f, 161.91f, 334.69f, 157.87f, 340.91f, 153.22f, 346.64f, 148.0f, 351.84f, 142.24f, 356.48f, 136.01f, 360.52f, 129.33f, 363.92f, 122.24f, 366.63f, 114.81f, 368.61f, 107.04f, 369.83f, 99.0f, 370.24f, 90.72f };
+static const float kSwitchJoyConRight_2[] = { 381.83f, 123.15f, 381.83f, 121.1f, 381.2f, 120.08f, 380.23f, 119.4f, 370.88f, 116.4f, 369.48f, 116.57f, 368.31f, 117.37f, 365.94f, 123.18f, 362.45f, 130.45f, 358.3f, 137.32f, 353.52f, 143.72f, 348.27f, 149.52f, 342.38f, 154.89f, 336.0f, 159.68f, 330.57f, 162.99f, 329.78f, 163.9f, 329.39f, 165.33f, 329.61f, 166.51f, 333.94f, 174.69f, 334.66f, 175.57f, 335.93f, 176.2f, 337.61f, 176.08f, 345.02f, 171.54f, 352.5f, 165.84f, 359.29f, 159.55f, 364.5f, 153.8f, 370.27f, 146.19f, 375.23f, 138.14f, 379.4f, 129.59f };
+static const float kSwitchJoyConRight_3[] = { 385.39f, 128.71f, 383.4f, 128.62f, 381.8f, 129.8f, 377.98f, 137.73f, 373.08f, 146.01f, 366.18f, 155.28f, 360.97f, 161.03f, 353.99f, 167.52f, 344.19f, 175.07f, 343.68f, 176.69f, 343.99f, 178.07f, 348.87f, 185.89f, 349.94f, 186.91f, 351.07f, 187.28f, 352.26f, 187.17f, 355.18f, 185.36f, 361.51f, 180.62f, 369.68f, 173.39f, 379.3f, 162.78f, 385.86f, 153.69f, 391.41f, 144.21f, 394.86f, 137.0f, 395.53f, 134.82f, 395.18f, 133.4f, 394.19f, 132.32f };
+static const float kSwitchJoyConRight_4[] = { 162.02f, 4.47f, 95.98f, 4.49f, 94.71f, 4.82f, 93.58f, 5.49f, 92.29f, 7.24f, 91.95f, 8.94f, 91.97f, 13.86f, 92.29f, 15.13f, 93.26f, 16.58f, 94.71f, 17.55f, 95.98f, 17.87f, 162.46f, 17.87f, 163.73f, 17.55f, 164.86f, 16.88f, 166.15f, 15.13f, 166.47f, 13.86f, 166.49f, 8.94f, 166.15f, 7.24f, 165.18f, 5.78f, 163.73f, 4.82f };
+static const float kSwitchJoyConRight_5[] = { 278.3f, 4.47f, 212.27f, 4.49f, 210.99f, 4.82f, 209.87f, 5.49f, 208.58f, 7.24f, 208.23f, 8.94f, 208.26f, 13.86f, 208.76f, 15.53f, 209.54f, 16.58f, 210.6f, 17.37f, 212.27f, 17.87f, 278.74f, 17.87f, 280.01f, 17.55f, 281.14f, 16.88f, 282.43f, 15.13f, 282.75f, 13.86f, 282.77f, 8.94f, 282.43f, 7.24f, 281.46f, 5.78f, 280.01f, 4.82f };
+static ControllerLayout buildSwitchJoyConRight()
+{
+	ControllerLayout l;
+	l.width = 400.0f;	l.height = 191.77f;
+	l.bodyPaths.push_back(mk("MLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLZ", kSwitchJoyConRight_1, 132));
+	l.spots.push_back(spot(0, CTL_SHAPE::PATH, 329.39f, 116.4f, 52.45f, 59.8f, 0.0f, nullptr, mk("MLLLLLLLLLLLLLLLLLLLLLLLLLLLLZ", kSwitchJoyConRight_2, 58), 0u));
+	l.spots.push_back(spot(0, CTL_SHAPE::PATH, 343.68f, 128.62f, 51.85f, 58.66f, 0.0f, nullptr, mk("MLLLLLLLLLLLLLLLLLLLLLLLLZ", kSwitchJoyConRight_3, 50), 0u));
+	l.spots.push_back(spot(INPUT_TRIGGER_L, CTL_SHAPE::PATH, 91.95f, 4.47f, 74.54f, 13.4f, 0.0f, "SL", mk("MLLLLLLLLLLLLLLLLLLLZ", kSwitchJoyConRight_4, 40), 0u));
+	l.spots.push_back(spot(INPUT_TRIGGER_R, CTL_SHAPE::PATH, 208.23f, 4.47f, 74.54f, 13.4f, 0.0f, "SR", mk("MLLLLLLLLLLLLLLLLLLLZ", kSwitchJoyConRight_5, 40), 0u));
+	l.spots.push_back(spot(INPUT_THUMB_L, CTL_SHAPE::STICK, 149.67f, 69.19f, 64.1f, 64.1f, 40.25f, nullptr, GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_X, CTL_SHAPE::CIRCLE, 271.58f, 63.05f, 26.83f, 26.83f, 0.0f, "X", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_Y, CTL_SHAPE::CIRCLE, 246.04f, 87.83f, 26.83f, 26.83f, 0.0f, "Y", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_A, CTL_SHAPE::CIRCLE, 295.61f, 87.83f, 26.83f, 26.83f, 0.0f, "A", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_B, CTL_SHAPE::CIRCLE, 271.58f, 112.24f, 26.83f, 26.83f, 0.0f, "B", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_PLUS, CTL_SHAPE::CIRCLE, 323.4f, 54.03f, 26.83f, 26.83f, 0.0f, "+", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_HOME, CTL_SHAPE::CIRCLE, 95.82f, 54.77f, 23.85f, 23.85f, 0.0f, nullptr, GuiPath(), 0u));
+	return l;
+}
+
+static const float kSwitchPro_1[] = { 388.87f, 169.38f, 385.38f, 147.79f, 382.95f, 136.25f, 379.52f, 122.36f, 376.12f, 110.0f, 374.49f, 105.28f, 371.56f, 98.44f, 369.26f, 94.06f, 365.29f, 87.79f, 362.28f, 83.84f, 355.4f, 76.53f, 348.98f, 67.52f, 342.57f, 60.45f, 338.91f, 57.24f, 335.07f, 54.61f, 327.39f, 50.56f, 321.59f, 48.04f, 312.75f, 45.29f, 301.4f, 43.12f, 288.07f, 41.52f, 276.65f, 41.07f, 270.68f, 41.44f, 267.02f, 42.43f, 263.57f, 43.9f, 257.45f, 47.66f, 251.0f, 53.02f, 144.21f, 53.02f, 137.52f, 47.67f, 131.19f, 43.9f, 125.87f, 41.86f, 120.3f, 41.07f, 109.93f, 41.46f, 93.8f, 43.07f, 85.01f, 44.54f, 77.81f, 46.43f, 69.72f, 49.6f, 60.13f, 54.62f, 56.2f, 57.42f, 52.52f, 61.09f, 49.16f, 65.29f, 46.18f, 69.66f, 39.41f, 81.71f, 34.57f, 88.2f, 31.3f, 93.35f, 26.69f, 102.39f, 23.87f, 110.0f, 17.93f, 132.76f, 14.01f, 152.03f, 10.73f, 175.69f, 7.66f, 204.59f, 5.78f, 231.71f, 4.75f, 260.62f, 4.86f, 267.05f, 5.47f, 273.04f, 6.52f, 278.6f, 7.97f, 283.74f, 9.78f, 288.47f, 11.9f, 292.81f, 14.27f, 296.75f, 19.59f, 303.52f, 25.38f, 308.85f, 31.26f, 312.82f, 34.11f, 314.33f, 39.41f, 316.42f, 45.85f, 317.56f, 52.37f, 317.17f, 57.4f, 315.86f, 59.91f, 314.87f, 64.82f, 312.18f, 69.52f, 308.55f, 73.91f, 303.97f, 77.89f, 298.39f, 81.35f, 291.8f, 89.71f, 270.64f, 97.19f, 253.85f, 99.43f, 251.01f, 102.19f, 248.69f, 104.78f, 247.22f, 108.05f, 246.01f, 114.33f, 245.09f, 243.71f, 245.16f, 287.97f, 245.64f, 291.98f, 246.41f, 296.7f, 248.33f, 299.96f, 250.65f, 302.31f, 253.33f, 309.11f, 268.22f, 318.99f, 292.89f, 323.3f, 300.53f, 328.32f, 306.73f, 333.86f, 311.54f, 336.77f, 313.43f, 342.78f, 316.19f, 345.82f, 317.09f, 351.89f, 317.91f, 354.86f, 317.86f, 360.58f, 316.81f, 365.88f, 314.71f, 371.66f, 311.35f, 377.54f, 306.66f, 380.4f, 303.79f, 385.73f, 296.99f, 388.1f, 293.04f, 390.21f, 288.7f, 392.02f, 283.97f, 393.47f, 278.85f, 394.53f, 273.33f, 395.14f, 267.39f, 395.16f, 254.86f, 394.65f, 237.4f, 392.53f, 204.61f, 388.87f, 169.38f };
+static const float kSwitchPro_2[] = { 60.61f, 32.92f, 59.39f, 33.95f, 58.83f, 35.45f, 58.83f, 47.61f, 59.18f, 48.79f, 59.97f, 49.74f, 61.05f, 50.33f, 62.28f, 50.45f, 74.9f, 44.91f, 81.84f, 42.83f, 87.33f, 41.66f, 96.9f, 40.31f, 111.09f, 39.0f, 120.27f, 38.7f, 125.19f, 39.2f, 126.41f, 38.97f, 127.66f, 38.06f, 128.37f, 36.35f, 128.4f, 25.33f, 127.91f, 23.93f, 126.56f, 22.75f, 121.31f, 22.11f, 110.09f, 22.42f, 94.96f, 23.81f, 84.57f, 25.28f, 75.26f, 27.39f, 66.97f, 30.14f };
+static const float kSwitchPro_3[] = { 273.86f, 22.1f, 272.68f, 22.37f, 271.68f, 23.06f, 270.8f, 24.96f, 270.8f, 35.85f, 271.46f, 37.51f, 272.63f, 38.43f, 273.8f, 38.72f, 282.82f, 38.83f, 289.6f, 39.27f, 307.88f, 41.8f, 315.75f, 43.63f, 322.41f, 45.82f, 328.4f, 48.42f, 336.26f, 52.49f, 337.5f, 52.63f, 338.69f, 52.27f, 340.14f, 50.69f, 340.38f, 49.47f, 340.38f, 37.8f, 340.14f, 36.58f, 338.68f, 35.0f, 331.17f, 31.45f, 319.99f, 27.56f, 307.5f, 24.87f, 289.53f, 22.59f };
+static const float kSwitchPro_4[] = { 68.98f, 11.09f, 67.44f, 12.11f, 66.79f, 13.5f, 66.72f, 23.22f, 66.97f, 24.46f, 67.68f, 25.49f, 69.66f, 26.38f, 80.23f, 23.72f, 87.68f, 22.36f, 105.27f, 20.42f, 116.46f, 19.7f, 118.03f, 18.82f, 118.91f, 16.92f, 118.86f, 7.28f, 117.97f, 5.64f, 115.99f, 4.75f, 105.67f, 5.31f, 88.74f, 7.03f, 77.95f, 8.84f };
+static const float kSwitchPro_5[] = { 283.54f, 4.82f, 281.47f, 5.5f, 280.66f, 6.46f, 280.29f, 7.66f, 280.33f, 17.29f, 280.96f, 18.66f, 282.15f, 19.58f, 294.51f, 20.7f, 308.32f, 22.6f, 318.19f, 24.64f, 328.81f, 27.89f, 330.87f, 27.52f, 332.24f, 25.95f, 332.47f, 24.76f, 332.46f, 15.23f, 331.78f, 13.56f, 330.58f, 12.64f, 321.0f, 9.85f, 310.19f, 7.67f, 294.61f, 5.59f };
+static const float kSwitchPro_6[] = { 164.04f, 172.72f, 145.4f, 172.56f, 145.4f, 155.03f, 145.24f, 153.96f, 144.59f, 152.74f, 143.54f, 151.87f, 142.18f, 151.46f, 128.45f, 151.54f, 126.71f, 152.71f, 125.91f, 154.57f, 125.87f, 172.56f, 108.35f, 172.56f, 107.27f, 172.72f, 106.06f, 173.38f, 105.19f, 174.44f, 104.77f, 175.78f, 104.92f, 189.58f, 106.06f, 191.28f, 107.98f, 192.07f, 125.87f, 192.09f, 125.87f, 209.63f, 126.04f, 210.69f, 126.7f, 211.91f, 127.75f, 212.78f, 129.09f, 213.19f, 142.9f, 213.05f, 144.6f, 211.91f, 145.39f, 209.99f, 145.41f, 192.09f, 163.31f, 192.07f, 164.95f, 191.48f, 166.09f, 190.22f, 166.53f, 188.5f, 166.51f, 175.08f, 165.35f, 173.38f, 164.04f, 172.72f };
+static const float kSwitchPro_7[] = { 145.41f, 172.56f, 145.4f, 155.03f, 145.24f, 153.96f, 144.59f, 152.74f, 143.54f, 151.87f, 142.18f, 151.46f, 128.45f, 151.54f, 126.71f, 152.71f, 125.91f, 154.57f, 125.87f, 172.55f, 135.65f, 182.33f };
+static const float kSwitchPro_8[] = { 135.65f, 182.33f, 125.87f, 192.1f, 125.87f, 209.63f, 126.04f, 210.69f, 126.7f, 211.91f, 127.75f, 212.78f, 129.09f, 213.19f, 142.9f, 213.05f, 144.6f, 211.91f, 145.39f, 209.99f, 145.41f, 192.09f };
+static const float kSwitchPro_9[] = { 125.87f, 172.55f, 108.35f, 172.56f, 107.27f, 172.72f, 106.06f, 173.38f, 105.19f, 174.44f, 104.77f, 175.78f, 104.92f, 189.58f, 106.06f, 191.28f, 107.98f, 192.07f, 125.87f, 192.1f, 135.65f, 182.33f };
+static const float kSwitchPro_10[] = { 164.04f, 172.72f, 145.41f, 172.56f, 135.65f, 182.33f, 145.41f, 192.09f, 163.31f, 192.07f, 164.95f, 191.48f, 166.09f, 190.22f, 166.53f, 188.5f, 166.51f, 175.08f, 165.35f, 173.38f };
+static const float kSwitchPro_11[] = { 163.69f, 116.4f, 176.24f, 116.41f, 176.87f, 116.51f, 177.44f, 116.73f, 177.96f, 117.06f, 178.53f, 117.63f, 178.86f, 118.15f, 179.02f, 118.52f, 179.18f, 119.35f, 179.18f, 132.12f, 179.08f, 132.74f, 178.86f, 133.32f, 178.53f, 133.83f, 177.96f, 134.41f, 177.44f, 134.73f, 177.07f, 134.89f, 176.24f, 135.06f, 163.47f, 135.06f, 162.85f, 134.95f, 162.27f, 134.73f, 161.76f, 134.41f, 161.18f, 133.83f, 160.86f, 133.32f, 160.7f, 132.94f, 160.53f, 132.12f, 160.55f, 119.13f, 160.64f, 118.72f, 160.86f, 118.15f, 161.18f, 117.63f, 161.6f, 117.19f, 162.09f, 116.83f, 162.65f, 116.57f, 163.26f, 116.43f };
+static ControllerLayout buildSwitchPro()
+{
+	ControllerLayout l;
+	l.width = 400.0f;	l.height = 322.66f;
+	l.bodyPaths.push_back(mk("MLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLZ", kSwitchPro_1, 224));
+	l.spots.push_back(spot(INPUT_TRIGGER_L, CTL_SHAPE::PATH, 58.83f, 22.11f, 69.57f, 28.34f, 0.0f, "L", mk("MLLLLLLLLLLLLLLLLLLLLLLLLLLZ", kSwitchPro_2, 54), 0u));
+	l.spots.push_back(spot(INPUT_TRIGGER_R, CTL_SHAPE::PATH, 270.8f, 22.1f, 69.59f, 30.53f, 0.0f, "R", mk("MLLLLLLLLLLLLLLLLLLLLLLLLLZ", kSwitchPro_3, 52), 0u));
+	l.spots.push_back(spot(INPUT_TRIGGER_ZL, CTL_SHAPE::PATH, 66.72f, 4.75f, 52.18f, 21.62f, 0.0f, "ZL", mk("MLLLLLLLLLLLLLLLLLLZ", kSwitchPro_4, 38), 0u));
+	l.spots.push_back(spot(INPUT_TRIGGER_ZR, CTL_SHAPE::PATH, 280.29f, 4.82f, 52.18f, 23.06f, 0.0f, "ZR", mk("MLLLLLLLLLLLLLLLLLLLZ", kSwitchPro_5, 40), 0u));
+	l.spots.push_back(spot(INPUT_THUMB_L, CTL_SHAPE::STICK, 53.36f, 93.27f, 64.54f, 64.54f, 43.82f, nullptr, GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_THUMB_R, CTL_SHAPE::STICK, 221.12f, 149.86f, 64.54f, 64.54f, 43.82f, nullptr, GuiPath(), 0u));
+	l.spots.push_back(spot(0, CTL_SHAPE::PATH, 104.77f, 151.46f, 61.76f, 61.73f, 0.0f, nullptr, mk("MLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLZ", kSwitchPro_6, 72), 0u));
+	l.spots.push_back(spot(INPUT_BTN_UP, CTL_SHAPE::PATH, 125.87f, 151.46f, 19.54f, 30.87f, 0.0f, nullptr, mk("MLLLLLLLLLLZ", kSwitchPro_7, 22), CTL_GHOST));
+	l.spots.push_back(spot(INPUT_BTN_DOWN, CTL_SHAPE::PATH, 125.87f, 182.33f, 19.54f, 30.87f, 0.0f, nullptr, mk("MLLLLLLLLLLZ", kSwitchPro_8, 22), CTL_GHOST));
+	l.spots.push_back(spot(INPUT_BTN_LEFT, CTL_SHAPE::PATH, 104.77f, 172.55f, 30.88f, 19.55f, 0.0f, nullptr, mk("MLLLLLLLLLLZ", kSwitchPro_9, 22), CTL_GHOST));
+	l.spots.push_back(spot(INPUT_BTN_RIGHT, CTL_SHAPE::PATH, 135.65f, 172.56f, 30.88f, 19.53f, 0.0f, nullptr, mk("MLLLLLLLLLZ", kSwitchPro_10, 20), CTL_GHOST));
+	l.spots.push_back(spot(INPUT_BTN_X, CTL_SHAPE::CIRCLE, 294.78f, 83.66f, 27.21f, 27.21f, 0.0f, "X", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_Y, CTL_SHAPE::CIRCLE, 262.1f, 111.15f, 27.21f, 27.21f, 0.0f, "Y", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_A, CTL_SHAPE::CIRCLE, 326.78f, 111.34f, 27.21f, 27.21f, 0.0f, "A", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_B, CTL_SHAPE::CIRCLE, 293.98f, 139.26f, 27.21f, 27.21f, 0.0f, "B", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_MINUS, CTL_SHAPE::CIRCLE, 138.7f, 85.37f, 18.98f, 18.98f, 0.0f, "-", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_PLUS, CTL_SHAPE::CIRCLE, 239.3f, 85.37f, 18.98f, 18.98f, 0.0f, "+", GuiPath(), 0u));
+	l.spots.push_back(spot(CTL_CAPTURE, CTL_SHAPE::PATH, 160.53f, 116.4f, 18.65f, 18.66f, 0.0f, nullptr, mk("MLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLZ", kSwitchPro_11, 66), 0u));
+	l.spots.push_back(spot(INPUT_BTN_HOME, CTL_SHAPE::CIRCLE, 217.79f, 114.58f, 20.56f, 20.56f, 0.0f, nullptr, GuiPath(), 0u));
+	return l;
+}
+
 const ControllerLayout& WiiUProControllerLayout()
 {
 	static const ControllerLayout layout = buildWiiUPro();
@@ -441,5 +560,29 @@ const ControllerLayout& Xbox360ControllerLayout()
 const ControllerLayout& UsbControllerLayout()
 {
 	static const ControllerLayout layout = buildUsb();
+	return layout;
+}
+
+const ControllerLayout& SwitchJoyConsControllerLayout()
+{
+	static const ControllerLayout layout = buildSwitchJoyCons();
+	return layout;
+}
+
+const ControllerLayout& SwitchJoyConLeftControllerLayout()
+{
+	static const ControllerLayout layout = buildSwitchJoyConLeft();
+	return layout;
+}
+
+const ControllerLayout& SwitchJoyConRightControllerLayout()
+{
+	static const ControllerLayout layout = buildSwitchJoyConRight();
+	return layout;
+}
+
+const ControllerLayout& SwitchProControllerLayout()
+{
+	static const ControllerLayout layout = buildSwitchPro();
 	return layout;
 }

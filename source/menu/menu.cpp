@@ -65,6 +65,9 @@
 #include "drivers/ogc/videofilters.h"
 #endif
 
+#ifdef __SWITCH__
+#include "drivers/nx/NxUpscaleFilters.h"
+#endif
 #ifdef __WIIU__
 #include "drivers/wut/WutInputDriver.h"
 #include "drivers/wut/WutUpscaleFilters.h"
@@ -3702,7 +3705,11 @@ static int MenuSettingsGeneralMappings()
 			switch(EmuSettings.turboModeButton)
 			{
 				case 0:
+#ifdef __SWITCH__
+					sprintf (options.value[1], "Default (Right Stick / Joy-Con Stick Click)"); break;
+#else
 					sprintf (options.value[1], "Default (Right Stick)"); break;
+#endif
 				case 1:
 					sprintf (options.value[1], "A"); break;
 				case 2:
@@ -3738,9 +3745,17 @@ static int MenuSettingsGeneralMappings()
 				case GAMEPAD_MENU_TOGGLE_DEFAULT:
 					sprintf (options.value[2], "Default (All Enabled)"); break;
 				case GAMEPAD_MENU_TOGGLE_HOME_RIGHTSTICK:
+#ifdef __SWITCH__
+					sprintf (options.value[2], "Right Stick"); break; // the Switch has no Home to give
+#else
 					sprintf (options.value[2], "Home / Right Stick"); break;
+#endif
 				case GAMEPAD_MENU_TOGGLE_LRSTART_12PLUS:
+#ifdef __SWITCH__
+					sprintf (options.value[2], "L+R+Plus"); break;
+#else
 					sprintf (options.value[2], "L+R+Start / 1+2+Plus"); break;
+#endif
 			}
 
 			sprintf (options.value[3], "%s", EmuSettings.mapAbxyRightStick ? "On" : "Off");
@@ -3775,7 +3790,7 @@ static int MenuSettingsVideo()
 #else
 	options.name[i++][0] = 0; // Hardware Softening is GameCube / Wii only
 #endif
-#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__)
+#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__) || defined(__SWITCH__)
 	sprintf(options.name[i++], "Upscaling");
 #else
 	options.name[i++][0] = 0; // upscaling filters not available on this platform
@@ -3838,7 +3853,7 @@ static int MenuSettingsVideo()
 					EmuSettings.videoHardwareSoften = VIDEO_HW_SOFTEN_OFF;
 				break;
 
-#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__)
+#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__) || defined(__SWITCH__)
 			case 4:
 				EmuSettings.videoUpscalingFilter++;
 				if (EmuSettings.videoUpscalingFilter >= NUM_UPSCALE_FILTERS)
@@ -3891,7 +3906,7 @@ static int MenuSettingsVideo()
 					sprintf (options.value[1], "16:9 (Fixed Pixel Ratio)"); break;
 			}
 
-#ifdef __WIIU__
+#if defined(__WIIU__) || defined(__SWITCH__)
 			if (EmuSettings.videoUpscalingFilter == UPSCALE_SHARP_BILINEAR)
 				sprintf (options.value[2], "N/A"); // Sharp Bilinear does its own filtering
 			else
@@ -3910,7 +3925,7 @@ static int MenuSettingsVideo()
 					sprintf (options.value[3], "Soft"); break;
 			}
 
-#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__)
+#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__) || defined(__SWITCH__)
 			sprintf (options.value[4], "%s", GetUpscaleFilterName(EmuSettings.videoUpscalingFilter));
 #endif
 			sprintf (options.value[5], "%s", EmuSettings.videoScanlines ? "On" : "Off");
@@ -4388,12 +4403,16 @@ static void ResetText()
 static void GetFontFilePath(char *filepath, size_t size, const char *fontName)
 {
 	snprintf(filepath, size, "%s/%s", appPath, fontName);
-#ifdef __WIIU__
+#if defined(__WIIU__) || defined(__SWITCH__)
 	struct stat st;
 	if(appPath[0] != 0 && stat(filepath, &st) == 0)
 		return;
 
+#ifdef __SWITCH__
+	static const char * const folders[] = { APPFOLDER };
+#else
 	static const char * const folders[] = { "wiiu/apps/" APPFOLDER, APPFOLDER };
+#endif
 
 	for(const char * folder : folders)
 	{
@@ -4595,6 +4614,8 @@ static int MenuSettingsMenu()
 			options.name[1][0] = 0; // Wiimote
 			options.name[2][0] = 0; // Music
 			options.name[3][0] = 0; // Sound Effects
+			#elif defined(__SWITCH__)
+			options.name[1][0] = 0; // Wiimote: there are none
 			#endif
 
 			if (EmuSettings.wiimoteOrientation == WIIMOTE_ORIENTATION_HORIZONTAL)

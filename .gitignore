@@ -1,6 +1,7 @@
 build_wii
 build_wiiu
 build_gc
+build_switch
 executables
 .project
 .settings/

@@ -2,6 +2,9 @@
 
 All notable changes to Snes9x GX are recorded here, newest first. For the current features and setup instructions, see [README.md](README.md).
 
+## Unreleased
+* **Nintendo Switch.** A native build for Switch, run from the Homebrew Menu, with the menus, sound, picture, storage (SD, USB, SMB) and touch screen working, plus the **ScaleFX** and **Sharp Bilinear** upscalers and scanlines. Pro Controller, Joy-Con pairs, handheld mode and a single sideways Joy-Con each have their own button mappings. A USB mouse and controller battery levels are not there yet. See [README.md](README.md#switch).
+
 ## 5.0.7 - December 15, 2026
 * **New game list.** A header with mode tabs, a strip on the list that says where you are, the game's image beside it, and a row of button tips under it that shows the buttons of the controller you are using - GameCube, Wiimote, Nunchuk, Classic, Pro, GamePad, DualShock 4, Xbox 360 or another USB pad - and changes when you pick up another one
 * **Game list modes: Browse | Favorites | Recent.** Click a tab, or step through them with the mode buttons: L / R, 1 / - on a Wiimote, C / - with a Nunchuk. **Browse** is your folders and games, and remembers the folder. **Favorites** collects every starred game, from every device, A to Z. **Recent** shows the last 8 games you played, newest first. Each mode remembers its place, and the list reopens in the mode you left it in

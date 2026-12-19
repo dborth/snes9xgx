@@ -181,6 +181,81 @@ void ResetControls(int consoleCtrl, int wiiCtrl)
 	}
 
 		
+	/*** Switch Pro Controller ***/
+	if(consoleCtrl == -1 || (consoleCtrl == CTRL_PAD && wiiCtrl == INPUT_HW_SWITCH_PRO))
+	{
+		i=0;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_A;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_B;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_X;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_Y;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_TRIGGER_L;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_TRIGGER_R;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_PLUS;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_MINUS;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_UP;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_DOWN;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_LEFT;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_RIGHT;
+	}
+
+	/*** Switch Joy-Cons (pair or handheld) ***/
+	if(consoleCtrl == -1 || (consoleCtrl == CTRL_PAD && wiiCtrl == INPUT_HW_SWITCH_JOYCONS))
+	{
+		i=0;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_A;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_B;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_X;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_Y;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_TRIGGER_L;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_TRIGGER_R;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_PLUS;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_MINUS;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_UP;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_DOWN;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_LEFT;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_RIGHT;
+	}
+
+	// A single Joy-Con is held sideways, its buttons named by position. Its stick is its D-pad (the driver also reports it
+	// as direction buttons), and the stick click and SL/SR stand in for the Start or Select the other half would have
+
+	/*** Switch left Joy-Con (sideways) ***/
+	if(consoleCtrl == -1 || (consoleCtrl == CTRL_PAD && wiiCtrl == INPUT_HW_SWITCH_JOYCON_L))
+	{
+		i=0;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_A;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_B;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_X;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_Y;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_TRIGGER_L;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_TRIGGER_R;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_THUMB_L;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_MINUS;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_UP;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_DOWN;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_LEFT;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_RIGHT;
+	}
+
+	/*** Switch right Joy-Con (sideways) ***/
+	if(consoleCtrl == -1 || (consoleCtrl == CTRL_PAD && wiiCtrl == INPUT_HW_SWITCH_JOYCON_R))
+	{
+		i=0;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_A;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_B;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_X;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_Y;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_TRIGGER_L;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_TRIGGER_R;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_PLUS;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_THUMB_L;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_UP;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_DOWN;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_LEFT;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_RIGHT;
+	}
+
 	/*** Nunchuk + Wiimote Padmap ***/
 	if(consoleCtrl == -1 || (consoleCtrl == CTRL_PAD && wiiCtrl == INPUT_HW_NUNCHUK))
 	{
@@ -265,6 +340,34 @@ void ResetControls(int consoleCtrl, int wiiCtrl)
 		btnmap[CTRL_SCOPE][INPUT_HW_USBMOUSE][i++] = INPUT_BTN_NONE;
 		btnmap[CTRL_SCOPE][INPUT_HW_USBMOUSE][i++] = INPUT_BTN_NONE;
 		btnmap[CTRL_SCOPE][INPUT_HW_USBMOUSE][i++] = INPUT_BTN_X;
+		i=0;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_B;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_A;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_MINUS;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_Y;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_X;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_PLUS;
+		i=0;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_B;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_A;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_MINUS;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_Y;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_X;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_PLUS;
+		i=0;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_B;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_A;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_MINUS;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_Y;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_X;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_TRIGGER_L;
+		i=0;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_B;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_A;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_TRIGGER_R;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_Y;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_X;
+		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_PLUS;
 	}
 
 	/*** Mouse & Justifier Mapping (Simplified identically to masks) ***/
@@ -287,6 +390,14 @@ void ResetControls(int consoleCtrl, int wiiCtrl)
         btnmap[CTRL_MOUSE][INPUT_HW_GENERIC_USB][1] = INPUT_BTN_B;
         btnmap[CTRL_MOUSE][INPUT_HW_USBMOUSE][0] = INPUT_BTN_A;
         btnmap[CTRL_MOUSE][INPUT_HW_USBMOUSE][1] = INPUT_BTN_B;
+        btnmap[CTRL_MOUSE][INPUT_HW_SWITCH_PRO][0] = INPUT_BTN_A;
+        btnmap[CTRL_MOUSE][INPUT_HW_SWITCH_PRO][1] = INPUT_BTN_B;
+        btnmap[CTRL_MOUSE][INPUT_HW_SWITCH_JOYCONS][0] = INPUT_BTN_A;
+        btnmap[CTRL_MOUSE][INPUT_HW_SWITCH_JOYCONS][1] = INPUT_BTN_B;
+        btnmap[CTRL_MOUSE][INPUT_HW_SWITCH_JOYCON_L][0] = INPUT_BTN_A;
+        btnmap[CTRL_MOUSE][INPUT_HW_SWITCH_JOYCON_L][1] = INPUT_BTN_B;
+        btnmap[CTRL_MOUSE][INPUT_HW_SWITCH_JOYCON_R][0] = INPUT_BTN_A;
+        btnmap[CTRL_MOUSE][INPUT_HW_SWITCH_JOYCON_R][1] = INPUT_BTN_B;
     }
 
     if (consoleCtrl == -1 || consoleCtrl == CTRL_JUST) {
@@ -317,6 +428,18 @@ void ResetControls(int consoleCtrl, int wiiCtrl)
         btnmap[CTRL_JUST][INPUT_HW_USBMOUSE][0] = INPUT_BTN_A;
         btnmap[CTRL_JUST][INPUT_HW_USBMOUSE][1] = INPUT_BTN_B;
         btnmap[CTRL_JUST][INPUT_HW_USBMOUSE][2] = INPUT_BTN_X;
+        btnmap[CTRL_JUST][INPUT_HW_SWITCH_PRO][0] = INPUT_BTN_B;
+        btnmap[CTRL_JUST][INPUT_HW_SWITCH_PRO][1] = INPUT_BTN_A;
+        btnmap[CTRL_JUST][INPUT_HW_SWITCH_PRO][2] = INPUT_BTN_PLUS;
+        btnmap[CTRL_JUST][INPUT_HW_SWITCH_JOYCONS][0] = INPUT_BTN_B;
+        btnmap[CTRL_JUST][INPUT_HW_SWITCH_JOYCONS][1] = INPUT_BTN_A;
+        btnmap[CTRL_JUST][INPUT_HW_SWITCH_JOYCONS][2] = INPUT_BTN_PLUS;
+        btnmap[CTRL_JUST][INPUT_HW_SWITCH_JOYCON_L][0] = INPUT_BTN_B;
+        btnmap[CTRL_JUST][INPUT_HW_SWITCH_JOYCON_L][1] = INPUT_BTN_A;
+        btnmap[CTRL_JUST][INPUT_HW_SWITCH_JOYCON_L][2] = INPUT_BTN_MINUS;
+        btnmap[CTRL_JUST][INPUT_HW_SWITCH_JOYCON_R][0] = INPUT_BTN_B;
+        btnmap[CTRL_JUST][INPUT_HW_SWITCH_JOYCON_R][1] = INPUT_BTN_A;
+        btnmap[CTRL_JUST][INPUT_HW_SWITCH_JOYCON_R][2] = INPUT_BTN_PLUS;
     }
 }
 
@@ -513,6 +636,12 @@ bool isMenuRequested()
 		bool rightStickLeft = (pad.substickX < -0.55f);
 		bool homePressed = (pad.buttons_h & INPUT_BTN_HOME);
 		bool lPlusRPlusStart = (pad.buttons_h & INPUT_TRIGGER_L) && (pad.buttons_h & INPUT_TRIGGER_R) && (pad.buttons_h & INPUT_BTN_PLUS);
+
+		// A left Joy-Con on its own has Minus where the others have Plus
+		const uint32_t leftJoyConMenu = INPUT_TRIGGER_L | INPUT_TRIGGER_R | INPUT_BTN_MINUS;
+		if (pad.hw_connected[INPUT_HW_SWITCH_JOYCON_L] &&
+			(pad.hw_buttons_h[INPUT_HW_SWITCH_JOYCON_L] & leftJoyConMenu) == leftJoyConMenu)
+			lPlusRPlusStart = true;
 		bool oneTwoPlus = (pad.buttons_h & INPUT_BTN_1) && (pad.buttons_h & INPUT_BTN_2) && (pad.buttons_h & INPUT_BTN_PLUS);
 
 		if (EmuSettings.gamepadMenuToggle == GAMEPAD_MENU_TOGGLE_HOME_RIGHTSTICK)
@@ -539,7 +668,11 @@ bool IsTurboModeInputPressed()
 	switch(EmuSettings.turboModeButton)
 	{
 		case TURBO_BUTTON_RSTICK:
-			return (pad.substickX > 0.55f);
+			if (pad.substickX > 0.55f)
+				return true;
+			// A single Joy-Con has no right stick: its stick click stands in
+			return (pad.hw_connected[INPUT_HW_SWITCH_JOYCON_L] && (pad.hw_buttons_h[INPUT_HW_SWITCH_JOYCON_L] & INPUT_THUMB_L)) ||
+				(pad.hw_connected[INPUT_HW_SWITCH_JOYCON_R] && (pad.hw_buttons_h[INPUT_HW_SWITCH_JOYCON_R] & INPUT_THUMB_L));
 		case TURBO_BUTTON_A:
 			return (pad.buttons_h & INPUT_BTN_A);
 		case TURBO_BUTTON_B:

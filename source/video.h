@@ -11,6 +11,7 @@
  ***************************************************************************/
 
 #ifndef _GCVIDEOH_
+#include <stdint.h>
 #define _GCVIDEOH_
 
 #include <unistd.h>

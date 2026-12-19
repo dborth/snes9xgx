@@ -7,9 +7,21 @@ jobs:
     name: Build (${{ matrix.image }})
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        image: ["Wii", "GameCube", "WiiU"]
-    container: ghcr.io/extremscorner/libogc2:latest
+        include:
+          - image: Wii
+            container: ghcr.io/extremscorner/libogc2:latest
+          - image: GameCube
+            container: ghcr.io/extremscorner/libogc2:latest
+          - image: WiiU
+            container: ghcr.io/extremscorner/libogc2:latest
+          # The libogc2 image only ships the libogc2-devkitpro pacman repo, which
+          # has no switch-dev/switch-portlibs. Use the official devkitA64 image
+          # (official devkitPro repos + keyring preconfigured) for Switch.
+          - image: Switch
+            container: devkitpro/devkita64:latest
+    container: ${{ matrix.container }}
 
     steps:
     - name: Checkout snes9xgx repo
@@ -18,7 +30,46 @@ jobs:
         fetch-depth: 0
 
     - name: Install gettext (msgfmt compiles the language files)
-      run: apt-get update && apt-get install -y gettext
+      run: apt-get update && apt-get install -y gettext git
+
+    - name: Install Switch dependencies
+      if: ${{ matrix.image == 'Switch' }}
+      run: |
+        # The devkitpro/devkita64 image already ships switch-dev and switch-portlibs.
+        # Only touch pacman if something is missing: a sync reinstalls ~80 packages
+        # and pkg.devkitpro.org intermittently answers 403 to GitHub runners.
+        if [ -f "$DEVKITPRO/libnx/switch_rules" ] && \
+           [ -x "$DEVKITPRO/portlibs/switch/bin/aarch64-none-elf-pkg-config" ] && \
+           [ -f "$DEVKITPRO/portlibs/switch/lib/libvorbisidec.a" ] && \
+           [ -f "$DEVKITPRO/portlibs/switch/lib/libpng.a" ] && \
+           [ -f "$DEVKITPRO/portlibs/switch/lib/libfreetype.a" ]; then
+          echo "Switch toolchain and portlibs already present in the image"
+        else
+          for i in 1 2 3 4 5; do
+            dkp-pacman -Sy --noconfirm --needed switch-dev switch-portlibs && break
+            [ "$i" = 5 ] && exit 1
+            echo "dkp-pacman attempt $i failed, retrying in $((i * 30))s"
+            sleep $((i * 30))
+          done
+        fi
+        echo "DEVKITA64=$DEVKITPRO/devkitA64" >> "$GITHUB_ENV"
+        echo "$DEVKITPRO/devkitA64/bin" >> "$GITHUB_PATH"
+        echo "$DEVKITPRO/tools/bin" >> "$GITHUB_PATH"
+
+    # devkitPro has no switch-mxml package (only ppc-mxml), so build it from source
+    - name: Build and install mxml
+      if: ${{ matrix.image == 'Switch' }}
+      run: bash .github/scripts/build-mxml-switch.sh
+
+    - name: Build and install libusbhsfs
+      if: ${{ matrix.image == 'Switch' }}
+      run: |
+        git clone --depth 1 https://github.com/DarkMatterCore/libusbhsfs.git /tmp/libusbhsfs
+        cd /tmp/libusbhsfs
+        # Upstream builds with -Werror, which breaks on newer devkitA64 GCC
+        # (unused-but-set-variable in usbhsfs_drive.c). Warnings are not fatal here.
+        sed -i 's/ -Werror / /' Makefile
+        make BUILD_TYPE=ISC install
 
     - name: Build and install libmocha
       if: ${{ matrix.image == 'WiiU' }}
@@ -42,6 +93,8 @@ jobs:
           make -f Makefile.platform gc_install
         elif [ "${{ matrix.image }}" = "WiiU" ]; then
           make -f Makefile.platform wiiu_install
+        elif [ "${{ matrix.image }}" = "Switch" ]; then
+          make -f Makefile.platform switch_install
         fi
 
     - name: Build Wii
@@ -108,6 +161,26 @@ jobs:
         path: |
           dist/Snes9xGX-WiiU/
 
+    - name: Build Switch
+      if: ${{ matrix.image == 'Switch' }}
+      run: |
+        make -f Makefile.switch -j3
+
+    # sdmc:/switch/snes9xgx/snes9xgx.nro is where the Homebrew Menu looks, and where the app finds its files
+    - name: Copy Switch artifact
+      if: ${{ matrix.image == 'Switch' }}
+      run: |
+        mkdir -p dist/Snes9xGX-Switch/switch/snes9xgx
+        cp executables/fceugx-switch.nro dist/Snes9xGX-Switch/switch/snes9xgx/fceugx.nro
+
+    - name: Upload Switch artifact
+      uses: actions/upload-artifact@v4
+      if: ${{ matrix.image == 'Switch' }}
+      with:
+        name: Snes9xGX-Switch
+        path: |
+          dist/Snes9xGX-Switch/
+
     # The autoboot kit: the template (wiiu-autoboot/) with the app's .rpx, the images and wuhbtool added.
     - name: Make Wii U autoboot kit
       if: ${{ matrix.image == 'WiiU' }}
@@ -173,6 +246,8 @@ jobs:
         zip -r ../Snes9xGX-GameCube.zip *
         cd ../Snes9xGX-WiiU
         zip -r ../Snes9xGX-WiiU.zip *
+        cd ../Snes9xGX-Switch
+        zip -r ../Snes9xGX-Switch.zip *
         cd ../Snes9xGX-WiiU-Autoboot
         zip -r ../Snes9xGX-WiiU-Autoboot-Kit.zip *
 

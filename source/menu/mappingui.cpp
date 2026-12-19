@@ -56,6 +56,14 @@ std::vector<int> HardwareList(int ctrl)
 {
 	(void)ctrl;	// only the pad has more than the GameCube pad and Wiimote (and on GameCube, only the GameCube pad)
 	std::vector<int> v;
+#ifdef __SWITCH__
+	// Only the Switch's own controllers (a mouse needs none)
+	v.push_back(INPUT_HW_SWITCH_PRO);
+	v.push_back(INPUT_HW_SWITCH_JOYCONS);
+	v.push_back(INPUT_HW_SWITCH_JOYCON_L);
+	v.push_back(INPUT_HW_SWITCH_JOYCON_R);
+	return v;
+#endif
 #ifndef __WIIU__
 	v.push_back(INPUT_HW_GAMECUBE);
 #endif
@@ -104,7 +112,11 @@ int HardwareInUse(int channel)
 	if(!controller[channel])
 		return -1;
 	const InputPadData& pad = controller[channel]->getPadData();
+#ifdef __SWITCH__
+	static const int pressing[] = { INPUT_HW_SWITCH_PRO, INPUT_HW_SWITCH_JOYCONS, INPUT_HW_SWITCH_JOYCON_L, INPUT_HW_SWITCH_JOYCON_R };
+#else
 	static const int pressing[] = { INPUT_HW_DS4, INPUT_HW_XBOX360, INPUT_HW_GENERIC_USB, INPUT_HW_DRC, INPUT_HW_WUPC, INPUT_HW_CLASSIC, INPUT_HW_GAMECUBE, INPUT_HW_WIIMOTE };
+#endif
 	for(size_t i = 0; i < sizeof(pressing) / sizeof(pressing[0]); i++)
 	{
 		const int hw = pressing[i];
@@ -337,7 +349,13 @@ MappingView::MappingView(int ctrl, int hw) :
 	// lit while held, so pressing a button on the controller shows which control it is
 	view->setLit([hw](int id){
 		const InputPadData * pad = PadData();
-		return pad && id > 0 && (pad->hw_buttons_h[hw] & (uint32_t)id) != 0;
+		if(!pad || id <= 0)
+			return false;
+		uint32_t mask = (uint32_t)id;
+		// a single Joy-Con's stick lights when pushed, being its D-pad
+		if(id == INPUT_THUMB_L && (hw == INPUT_HW_SWITCH_JOYCON_L || hw == INPUT_HW_SWITCH_JOYCON_R))
+			mask |= INPUT_BTN_UP | INPUT_BTN_DOWN | INPUT_BTN_LEFT | INPUT_BTN_RIGHT;
+		return (pad->hw_buttons_h[hw] & mask) != 0;
 	});
 
 	const auto column = [this](const std::vector<MapGroup>& groups, bool onLeft) -> GuiLayout& {

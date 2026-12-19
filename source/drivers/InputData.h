@@ -11,7 +11,7 @@
 
 /**
  * Universal platform-agnostic button bitmasks
- * Covers Wii, GameCube, and Wii U inputs
+ * Covers Wii, GameCube, Wii U and Switch inputs
  */
 enum InputDataButtons : uint32_t {
 	INPUT_BTN_NONE    = 0,
@@ -25,8 +25,8 @@ enum InputDataButtons : uint32_t {
 	INPUT_BTN_DOWN    = (1 << 7),
 	INPUT_BTN_LEFT    = (1 << 8),
 	INPUT_BTN_RIGHT   = (1 << 9),
-	INPUT_BTN_PLUS    = (1 << 10),  // Plus (Wii/Wii U) / Start (GC)
-	INPUT_BTN_MINUS   = (1 << 11),  // Minus (Wii/Wii U)
+	INPUT_BTN_PLUS    = (1 << 10),  // Plus (Wii/Wii U/Switch) / Start (GC)
+	INPUT_BTN_MINUS   = (1 << 11),  // Minus (Wii/Wii U/Switch)
 	INPUT_BTN_HOME    = (1 << 12),  // Home (Wii/Wii U)
 	INPUT_TRIGGER_L   = (1 << 13),  // L Trigger / Bumper, Nunchuk C
 	INPUT_TRIGGER_R   = (1 << 14),  // R Trigger / Bumper
@@ -47,7 +47,11 @@ enum GuiHardwareProfile : uint32_t {
     INPUT_HW_XBOX360  = 7,
     INPUT_HW_GENERIC_USB = 8,   // Retrode, Hornet, Mayflash (SNES-style USB pads)
     INPUT_HW_USBMOUSE = 9,      // USB mouse (Wii/WiiU): left/right/middle button, pointer comes through the cursor
-    INPUT_HW_MAX      = 10
+    INPUT_HW_SWITCH_PRO      = 10, //!< Switch Pro Controller
+    INPUT_HW_SWITCH_JOYCONS   = 11, //!< Both Joy-Con, detached (a pair) or attached to the console (handheld mode)
+    INPUT_HW_SWITCH_JOYCON_L  = 12, //!< A single left Joy-Con, held sideways
+    INPUT_HW_SWITCH_JOYCON_R  = 13, //!< A single right Joy-Con, held sideways
+    INPUT_HW_MAX      = 14
 };
 
 /**
@@ -78,8 +82,8 @@ struct InputPadData {
 	bool isTouch;       // True if input is direct touch (VPad) vs IR pointer
 
 	bool     hw_connected[INPUT_HW_MAX];
-	uint32_t hw_battery_level[INPUT_HW_MAX]; // 0-100, per profile: only Wiimote (any KPAD/WPAD device) and DRC fill it
-	bool     hw_charging[INPUT_HW_MAX];      // GamePad plugged in / charging
+	uint32_t hw_battery_level[INPUT_HW_MAX]; // 0-100, per profile: Wiimote (any KPAD/WPAD device), DRC and the Switch controllers fill it
+	bool     hw_charging[INPUT_HW_MAX];      // GamePad or Switch controller plugged in / charging
 	uint32_t hw_buttons_d[INPUT_HW_MAX];
 	uint32_t hw_buttons_h[INPUT_HW_MAX];
 	uint32_t hw_buttons_r[INPUT_HW_MAX];

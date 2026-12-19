@@ -9,6 +9,7 @@
  ***************************************************************************/
 
 #ifndef _MEMMANAGER_H_
+#include <stdint.h>
 #define _MEMMANAGER_H_
 
 #if defined(HW_RVL) || defined(HW_DOL)

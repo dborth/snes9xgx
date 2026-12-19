@@ -1,0 +1,52 @@
+/****************************************************************************
+ * Platform Abstraction Layer (Switch driver)
+ * Daryl Borth 2026
+ * NxInputDriver.h
+ ***************************************************************************/
+#pragma once
+#include "NxSwitch.h"
+#include "../InputDriver.h"
+#include "../InputData.h"
+
+//!Switch InputDriver: libnx pad for up to four players, and the touch screen on channel 0.
+//!A pad is reported as one of four hardware profiles, by what is connected to it: INPUT_HW_SWITCH_PRO,
+//!INPUT_HW_SWITCH_JOYCONS (a detached pair, or the console's own controls in handheld mode),
+//!INPUT_HW_SWITCH_JOYCON_L and INPUT_HW_SWITCH_JOYCON_R (a single Joy-Con, held sideways: its buttons
+//!are named by position, see NxInputDriver.cpp). A single Joy-Con's stick is also reported as
+//!INPUT_BTN_UP/DOWN/LEFT/RIGHT, in its profile only (not in the unified buttons). Touch is kept out of the profiles and drives the UI like
+//!a pointer click: touch down, held and up synthesize INPUT_BTN_A. HOME is reserved by the system and
+//!never reaches the app.
+//!\ingroup grp_nx
+class NxInputDriver : public InputDriver {
+	public:
+		NxInputDriver();
+		~NxInputDriver() override;
+		void init() override;
+		void shutdown() override;
+		void update() override;
+		void setRumble(int channel, bool rumble) override;
+		void stopAllRumble() override;
+
+	private:
+		static const int kChannels = 4;
+		static const int kMaxHandles = 2;
+
+		void refreshVibrationDevices(int channel);
+		void sendVibration(int channel, bool on, float amplitude);
+
+		PadState pads[kChannels];
+		HidVibrationDeviceHandle vibHandles[kChannels][kMaxHandles];
+		int vibHandleCount[kChannels];
+		u32 vibStyle[kChannels];     //!< style set the handles were created for, 0 = none yet
+		bool vibHandheld[kChannels];
+		bool vibLastOn[kChannels];
+
+		bool rumbleRequest[kChannels];
+		int menuRumbleFrames[kChannels];      // frames left in the current menu "tick" (0 = idle)
+		int menuRumbleGapFrames[kChannels];   // frames left in the enforced silent gap after a tick
+
+		uint32_t stickDirs[kChannels];        // a single Joy-Con's stick as direction buttons, last update
+
+		bool touchedPrev;
+		bool touchReady;
+};

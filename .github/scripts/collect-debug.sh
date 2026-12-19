@@ -3,28 +3,35 @@
 # the ELF (with DWARF), the link map, symbol/section tables, the shipped binary,
 # SHA-256 sums, and the toolchain / dependency versions that produced it.
 #
-# usage: collect-debug.sh <Wii|GameCube|WiiU> [output-dir]
+# usage: collect-debug.sh <Wii|GameCube|WiiU|Switch> [output-dir]
 # Run from the repo root, after the build. Never fails the job: every step is best effort.
 set -u
 
-PLATFORM="${1:?usage: collect-debug.sh <Wii|GameCube|WiiU> [output-dir]}"
+PLATFORM="${1:?usage: collect-debug.sh <Wii|GameCube|WiiU|Switch> [output-dir]}"
 OUT="${2:-debug}"
 
 case "$PLATFORM" in
   Wii)      SUFFIX=wii;  BUILD=build_wii  ;;
   GameCube) SUFFIX=gc;   BUILD=build_gc   ;;
   WiiU)     SUFFIX=wiiu; BUILD=build_wiiu ;;
+  Switch)   SUFFIX=switch; BUILD=build_switch ;;
   *) echo "unknown platform: $PLATFORM" >&2; exit 1 ;;
 esac
 
 git config --global --add safe.directory '*' 2>/dev/null || true
 mkdir -p "$OUT"
 
-CROSS="${DEVKITPPC:-/opt/devkitpro/devkitPPC}/bin/powerpc-eabi-"
+if [ "$PLATFORM" = Switch ]; then
+  CROSS="${DEVKITA64:-/opt/devkitpro/devkitA64}/bin/aarch64-none-elf-"
+else
+  CROSS="${DEVKITPPC:-/opt/devkitpro/devkitPPC}/bin/powerpc-eabi-"
+fi
 ELF="$(ls executables/*-"$SUFFIX".elf 2>/dev/null | head -1)"
 MAP="$(find "$BUILD" -name '*.elf.map' 2>/dev/null | head -1)"
 if [ "$SUFFIX" = wiiu ]; then
   BINS="$(ls executables/*-wiiu.rpx executables/*-wiiu.wuhb 2>/dev/null)"
+elif [ "$SUFFIX" = switch ]; then
+  BINS="$(ls executables/*-switch.nro 2>/dev/null)"
 else
   BINS="$(ls executables/*-"$SUFFIX".dol 2>/dev/null)"
 fi
@@ -46,14 +53,14 @@ fi
   "${CROSS}ld" --version 2>&1 | head -n 1
   echo
   echo "== environment =="
-  env | grep -E '^(DEVKITPRO|DEVKITPPC|LIBOGC_|PORTLIBS|ImageOS|ImageVersion|RUNNER_)' | sort
+  env | grep -E '^(DEVKITPRO|DEVKITPPC|DEVKITA64|LIBOGC_|PORTLIBS|ImageOS|ImageVersion|RUNNER_)' | sort
   grep -E '^(PRETTY_NAME|VERSION_ID)=' /etc/os-release 2>/dev/null
   echo
   echo "== packages (toolchain, libogc2/wut and portlibs) =="
   (dkp-pacman -Q || pacman -Q) 2>&1 | sort
   echo
   echo "== dependencies built from source (not pinned: HEAD at build time) =="
-  for d in /tmp/libsmb2 /tmp/libmocha /tmp/libdvm; do
+  for d in /tmp/libsmb2 /tmp/libmocha /tmp/libdvm /tmp/libusbhsfs; do
     [ -d "$d/.git" ] || continue
     echo "$(basename "$d") $(git -C "$d" rev-parse HEAD) $(git -C "$d" log -1 --format='%ad %s' --date=short)"
     git -C "$d" submodule status 2>/dev/null | sed 's/^/    submodule /'

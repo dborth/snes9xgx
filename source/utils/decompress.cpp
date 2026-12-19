@@ -63,14 +63,12 @@ LE32 (const unsigned char * p)
 /****************************************************************************
  * IsZipFile
  *
- * Returns TRUE when 0x504b0304 is first four characters of buffer
+ * Returns TRUE when the buffer starts with the local file header signature "PK\3\4"
  ***************************************************************************/
 int
 IsZipFile (char *buffer)
 {
-	unsigned int *check = (unsigned int *) buffer;
-
-	if (check[0] == 0x504b0304)
+	if (LE32((const unsigned char *) buffer) == 0x04034b50)
 		return 1;
 
 	return 0;

@@ -1,10 +1,10 @@
-.PHONY = all wii gc wiiu wii-clean gc-clean wiiu-clean wii-run gc-run wiiu-run
+.PHONY = all wii gc wiiu switch wii-clean gc-clean wiiu-clean switch-clean wii-run gc-run wiiu-run
 
-all: wii gc wiiu
+all: wii gc wiiu switch
 
 run: wii-run
 
-clean: wii-clean gc-clean wiiu-clean
+clean: wii-clean gc-clean wiiu-clean switch-clean
 
 wii:
 	$(MAKE) -f Makefile.wii
@@ -29,6 +29,12 @@ wiiu:
 
 wiiu-clean:
 	$(MAKE) -f Makefile.wiiu clean
+
+switch:
+	$(MAKE) -f Makefile.switch
+
+switch-clean:
+	$(MAKE) -f Makefile.switch clean
 
 wiiu-run: wii
 	$(MAKE) -f Makefile.wiiu run
