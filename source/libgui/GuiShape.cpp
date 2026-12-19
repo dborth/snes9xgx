@@ -65,6 +65,11 @@ void GuiShape::setTransition(float seconds)
 	transition = seconds < 0.0f ? 0.0f : seconds;
 }
 
+void GuiShape::snapToState()
+{
+	started = false; // draw() starts over from the paint of the current state, with no blend
+}
+
 static SHAPE_STATE shapeStateFor(STATE s)
 {
 	switch(s)

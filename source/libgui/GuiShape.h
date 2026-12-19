@@ -38,6 +38,9 @@ class GuiShape : public GuiElement
 		void setArrow(SHAPE dir, PixelColor rest, PixelColor lit);
 		//!Sets how long a change of state takes to blend, in seconds (0 = instant)
 		void setTransition(float seconds);
+		//!Ends any fade in progress: the next draw shows the look of the shape's current state at once.
+		//!For when what the shape sits on has just been replaced, so the old look must not linger over the new content
+		void snapToState();
 		//!Constantly called to draw the shape
 		void draw() override;
 	private:

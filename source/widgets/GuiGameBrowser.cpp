@@ -286,6 +286,9 @@ void GuiGameBrowser::resetState()
 	for(int i=0; i<FILE_PAGESIZE; i++)
 	{
 		fileList[i]->resetState();
+		// The rows are about to show another listing: the old selection's highlight must not fade
+		// out over it (and the new one appears at once, instead of fading in)
+		fileListBg[i]->snapToState();
 	}
 
 	if(covers)
