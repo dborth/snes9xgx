@@ -2,7 +2,7 @@
 
 [github.com/dborth/snes9xgx](https://github.com/dborth/snes9xgx) — GPL licensed
 
-Snes9x GX is a Super Nintendo / Super Famicom emulator for the **Nintendo GameCube**, **Wii**, and **Wii U**, built on [Snes9x](http://www.snes9x.com) and the shared [`libgui`](https://github.com/dborth/libgui) UI/driver framework.
+Snes9x GX is a Super Nintendo / Super Famicom emulator for the **Nintendo GameCube**, **Wii**, **Wii U**, and **Switch**, built on [Snes9x](http://www.snes9x.com) and the shared [`libgui`](https://github.com/dborth/libgui) UI/driver framework.
 
 Snes9x GX is homebrew — it isn't signed by Nintendo, so your console needs to be set up to run unsigned code first. If you haven't done that yet, jump to **[Installation](#installation)** below; it links to a step-by-step guide for whichever console you have.
 
@@ -73,9 +73,10 @@ Every push builds automatically. Grab the latest continuous-integration build:
 ## Features
 
 - Based on Snes9x, with the faster Blargg S-SMP audio module
-- Wiimote, Nunchuk, Wii Classic Controller, Wii U Pro Controller, and GameCube Controller support
+- Wiimote, Nunchuk, Wii Classic Controller, Wii U Pro Controller, and GameCube Controller support, plus the Switch Pro Controller and Joy-Cons (pair, handheld, or a single Joy-Con held sideways)
 - **Wii U GamePad** support — full touch + buttons on the **native Wii U build**; buttons/sticks and display (no touch) on **vWii via Virtual Console-style injection** — see [Wii U](#wii-u)
-- Native Wii U version outputs up to **1080p**, with a **GX2 shader-based ScaleFX** upscaler built specifically for the Wii U's GPU
+- Native Wii U and Switch versions output up to **1080p**, with a **GPU shader-based ScaleFX** upscaler (GX2 on Wii U, deko3d on Switch)
+- **Switch touch screen** support in the menus, and the same game list, saves, cheats and network shares as every other version — see [Switch](#switch)
 - **Wii only:** Retrode, Xbox 360, DualShock 4 (wired), and Hornet USB controller support; Mayflash PC044 / MF105 SNES-to-USB adapter support
 - SNES Superscope, Mouse, and Justifier support, remappable per input device
 - **USB mouse** support on **Wii and Wii U** — it moves the pointer in the menus and aims the Super Scope, Justifier and SNES Mouse (left click is A, right click is B, middle click is X; the Super Scope's middle click pauses)
@@ -101,7 +102,7 @@ Every push builds automatically. Grab the latest continuous-integration build:
 
 ### All Platforms: SD Card & Folder Layout
 
-However you load Snes9x GX, it looks for its files in a `snes9xgx` folder at the root of your storage device. Format your SD card as **FAT32** — it's the most reliable, best-tested option across all three consoles, and the one this guide assumes throughout. USB drives, DVD, and SMB network shares are also supported (see [Storage](#storage) and [Network Shares (SMB)](#network-shares-smb)), but SD is the simplest starting point and works identically on GameCube, Wii, and Wii U.
+However you load Snes9x GX, it looks for its files in a `snes9xgx` folder at the root of your storage device. Format your SD card as **FAT32** — it's the most reliable, best-tested option across all four consoles, and the one this guide assumes throughout. USB drives, DVD, and SMB network shares are also supported (see [Storage](#storage) and [Network Shares (SMB)](#network-shares-smb)), but SD is the simplest starting point and works identically on GameCube, Wii, Wii U, and Switch.
 
 Once you've placed the loader files for your console (below), also create these folders and drop your content in:
 
@@ -241,18 +242,61 @@ Consult the injector's own documentation/thread for anything version-specific �
 
 ### Switch
 
-A native Switch build, run as a homebrew application from the Homebrew Menu (with Atmosphere). It is a **preview**: the menus, sound, storage and the picture work, but it is new and has had little testing on real hardware.
+The Switch version is a native application that runs from the Homebrew Menu on a Switch with custom firmware (Atmosphere). It plays in both handheld and docked mode, and outputs up to **1080p**. It is new and has had less testing on real hardware than the other versions.
 
-1. Download `Snes9xGX-Switch.zip` (above) and copy its `switch/` folder to the root of your SD card. This puts `snes9xgx.nro` in `switch/snes9xgx/`.
-2. Put your games where every other version looks for them: the `snes9xgx/` folder at the root of the SD card (see [All Platforms: SD Card & Folder Layout](#all-platforms-sd-card--folder-layout)).
-3. Start **Snes9x GX** from the Homebrew Menu. Open the Homebrew Menu by holding **R** while starting a game ("title takeover") rather than from the Album, which gives applications far less memory.
+1. Follow the **[Switch Homebrew Guide](https://switch.hacks.guide/)** to set up custom firmware and the Homebrew Menu if you haven't already. One-time setup per console.
+2. Download the Switch build (`Snes9xGX-Switch.zip` above) and copy its `switch/` folder to the root of your SD card. This puts `snes9xgx.nro` in `switch/snes9xgx/`.
+3. Put your games in the `snes9xgx/` folder at the root of the SD card, as on every other version (see [All Platforms: SD Card & Folder Layout](#all-platforms-sd-card--folder-layout)).
+4. Start **Snes9x GX** from the Homebrew Menu. Open the Homebrew Menu by holding **R** while starting a game ("title takeover") rather than from the Album, which gives applications far less memory.
 
-What to know:
+```text
+SD:/
+├── switch/
+│   └── snes9xgx/
+│       └── snes9xgx.nro
+└── snes9xgx/
+    ├── settings.xml      ← created the first time you run it
+    └── roms/
+        └── ...
+```
 
-- **Controllers.** The Pro Controller, a pair of Joy-Con and handheld mode each have their own button mapping, and so does a single Joy-Con held sideways, where its four buttons are named by where they are (right is A, bottom is B, top is X, left is Y), SL and SR are L and R, and the stick moves. A single left Joy-Con opens the menu with SL + SR + Minus. The touch screen works in the menus.
-- **Pressing HOME** saves, then pauses the emulator until you return. The Switch does not hand HOME to the application, so it cannot be used as an in-game button.
-- **Not there yet:** a USB mouse, controller battery levels, and a game packed into its own app.
-- **Storage:** the SD card, up to three USB drives (FAT32 and exFAT) and SMB network shares.
+The app's own files all live in `snes9xgx/` on the SD card: `settings.xml`, `favorites.txt` and `recent.txt`, any [custom font](#language--custom-fonts), and the `roms/`, `saves/`, `cheats/`, `screenshots/`, `covers/` and `artwork/` folders. Nothing is written to `switch/`, so you can update Snes9x GX by replacing `snes9xgx.nro` alone.
+
+#### Controllers
+
+Every controller works in the menus and in games, and each kind has its own [button mapping](#button-mappings), set up so you can start playing without changing anything:
+
+| Controller | How it works |
+|---|---|
+| **Pro Controller** | The full set of buttons: A/B/X/Y, D-pad, L/R, ZL/ZR, +/−, and both sticks. |
+| **Joy-Con pair** (and **handheld mode**) | The same buttons and mapping as the Pro Controller. In handheld mode the console's own controls are Player 1. |
+| **A single Joy-Con** (held sideways) | Its four face buttons are named by where they are: **right is A, bottom is B, top is X, left is Y**. SL and SR are **L** and **R**, and the stick moves the pointer in the menus and acts as the D-pad in games. |
+
+Up to four players can connect at once. The **controller status bar** in the menu footer shows what is connected to each player slot, with each controller's battery level beneath it.
+
+- **The touch screen** works in the menus like a pointer: tap to click, as with a mouse. It is not used in games, so the Super Scope and Justifier are aimed with a controller.
+- **Opening the in-game menu.** The Switch does not hand the HOME button to applications, so the in-game menu opens with **right stick left**, or **L + R + +** held together (**L + R + −** on a single left Joy-Con). You can change this under **Settings → Button Mappings → General Mappings → Menu Toggle** (see [Button Mappings](#button-mappings)).
+- **Turbo Mode** is on the right stick by default; a single Joy-Con, which has no right stick, uses a click of its stick instead. You can choose another button under **Turbo Mode Button**.
+- **Rumble** is a short tick in the menus; see [Menu](#menu).
+- **Not there yet:** a USB mouse, and a game packed into its own app (see [A Game in Its Own App](#a-game-in-its-own-app-wii-u), which is Wii U only).
+
+#### Pressing HOME, sleep and closing the software
+
+Pressing **HOME**, putting the console to sleep, or opening any system overlay **saves your game** (according to your [Save Mode](#save-mode)) and pauses the emulator, with the sound off, until you return. If you then choose **Close Software** from the HOME menu, nothing more is lost: the save has already been written.
+
+Quitting Snes9x GX from its own **Exit** button returns you to the Homebrew Menu.
+
+#### Storage
+
+- **SD card** (FAT32 recommended). The `snes9xgx/` folder at its root is where everything lives.
+- **USB drives**, up to three at once (FAT32 and exFAT), connected to the dock or to the console's USB port. They can be plugged in and removed while the app is running, and each one appears in the device list as it is mounted. See [Storage](#storage).
+- **SMB network shares** over Wi-Fi or a wired adapter. The first connection brings the console's network up, which can take a few seconds. See [Network Shares (SMB)](#network-shares-smb).
+
+#### Video
+
+The picture is drawn at 1080p whether you are docked or handheld; the console scales it to the handheld screen. The **ScaleFX** and **Sharp Bilinear** upscalers and the **Scanline Overlay** are available (see [Video](#video)); the default is **Sharp Bilinear**, with **16:9** aspect ratio correction on.
+
+---
 
 ## Autoboot (Wii)
 
@@ -336,7 +380,7 @@ content/
 
 ## Initial Setup
 
-The first time you run Snes9x GX, it writes a new `settings.xml` next to the app (in `apps/snes9xgx/` on Wii/GameCube, `wiiu/apps/` on Wii U; on Switch it goes in `snes9xgx/` on the SD card root instead) to store your configuration. On launch it auto-detects your storage device and drops you straight into the [game list](#game-list) — highlight a game and press **A** to load it with default settings, or head into **Settings** first to configure things to your liking.
+The first time you run Snes9x GX, it writes a new `settings.xml` next to the app (in `apps/snes9xgx/` on Wii, `wiiu/apps/snes9xgx/` on Wii U, and `snes9xgx/` on the SD card root on GameCube and Switch) to store your configuration. On launch it auto-detects your storage device and drops you straight into the [game list](#game-list) — highlight a game and press **A** to load it with default settings, or head into **Settings** first to configure things to your liking.
 
 ## Configuration
 
@@ -344,15 +388,15 @@ Press **A** on the **Settings** box from the main menu to open the settings scre
 
 ### Button Mappings
 
-Configure the SNES Controller, Super Scope, SNES Mouse, and Justifier independently, each against whichever input devices you have connected (GameCube Controller, Wiimote, Nunchuk+Wiimote, Classic Controller, Wii U Pro Controller, Wii U GamePad). Pick a controller to configure, pick the input device, then click each button in turn — Snes9x GX will prompt you to press the physical button you want assigned to it. Sensible defaults are already set for every supported input device, so you generally only need this screen if you want something different (e.g. swapped face buttons, or a controller that maps its own devices differently).
+Configure the SNES Controller, Super Scope, SNES Mouse, and Justifier independently, each against whichever input devices you have connected (GameCube Controller, Wiimote, Nunchuk+Wiimote, Classic Controller, Wii U Pro Controller, Wii U GamePad; on Switch: Pro Controller, Joy-Cons (pair or handheld), a single left Joy-Con, and a single right Joy-Con). Pick a controller to configure, pick the input device, then click each button in turn — Snes9x GX will prompt you to press the physical button you want assigned to it. Sensible defaults are already set for every supported input device, so you generally only need this screen if you want something different (e.g. swapped face buttons, or a controller that maps its own devices differently).
 
 The **General Mappings** screen (reached from Button Mappings) also lets you configure:
 
 | Option | What it does |
 |---|---|
 | **Turbo Mode** | On/off |
-| **Turbo Mode Button** | Which button/combo triggers Turbo Mode while held (see [Turbo Mode](#turbo-mode)) |
-| **Menu Toggle** | Which button/combo brings up the in-game menu |
+| **Turbo Mode Button** | Which button/combo triggers Turbo Mode while held (see [Turbo Mode](#turbo-mode)); the default is the right stick (a click of the stick on a single Joy-Con) |
+| **Menu Toggle** | Which button/combo brings up the in-game menu. The default accepts all of them: **Home**, **right stick left**, **L + R + Start/+**, and on Wiimotes **1 + 2 + +**. Home does not exist on Switch, where the other combinations are used (a single left Joy-Con uses **L + R + −**) |
 | **Map ABXY to Right Stick** | Lets a right analog stick substitute for the face buttons |
 
 ### Video
@@ -401,17 +445,17 @@ Which saves are written and loaded for you automatically is set by the **Save Mo
 
 | Option | Options |
 |---|---|
-| **Exit Action** | Return to Loader, Return to Wii Menu, Power Off |
-| **Wiimote Orientation** | Vertical, Horizontal — only for a Wiimote with nothing plugged into it; with a Nunchuk, Classic Controller or other extension it is always vertical |
+| **Exit Action** *(GameCube/Wii only)* | Return to Loader, Return to Wii Menu, Power Off. On Wii U and Switch there is nothing to choose: exiting returns to the Wii U Menu or the Homebrew Menu |
+| **Wiimote Orientation** *(Wii and Wii U only)* | Vertical, Horizontal — only for a Wiimote with nothing plugged into it; with a Nunchuk, Classic Controller or other extension it is always vertical |
 | **Music Volume** / **Sound Effects Volume** | |
 | **Language** | See [Language & Custom Fonts](#language--custom-fonts) |
 | **Preview Image** | See [Artwork](#artwork) |
 | **Game List View** | List, Cover Flow, Grid — see [Layouts](#layouts) |
-| **Rumble** | Enabled/Disabled — on Wii U, the GamePad uses a shorter, reduced-amplitude pattern than the Wiimote |
+| **Rumble** | Enabled/Disabled — a short tick as you move through the menus. On Wii U, the GamePad uses a shorter, reduced-amplitude pattern than the Wiimote; on Switch it is a light tick in the controller's HD rumble |
 
 ### Language & Custom Fonts
 
-Set the menu language under **Settings → Menu → Language**. Supported: English, Japanese, German, French, Spanish, Italian, Dutch, Chinese (Simplified), Korean, Portuguese, Brazilian Portuguese, Catalan, Turkish, and Swedish.
+Set the menu language under **Settings → Menu → Language**. Supported: English, Japanese, German, French, Spanish, Italian, Dutch, Chinese (Simplified), Korean, Portuguese, Brazilian Portuguese, Catalan, Turkish, and Swedish. On Wii U and Switch the menu starts in the console's own system language.
 
 The built-in font only covers Latin-script languages. For **Japanese, Korean, or Chinese**, you also need to supply a matching font file yourself — this repository ships them in the [`fonts/`](https://github.com/dborth/snes9xgx/tree/master/fonts) folder:
 
@@ -421,9 +465,9 @@ The built-in font only covers Latin-script languages. For **Japanese, Korean, or
 | Korean | `ko.ttf` |
 | Chinese (Simplified) | `zh.ttf` |
 
-Copy the matching `.ttf` into your app folder — `apps/snes9xgx/` on Wii, or `snes9xgx/` on the SD card root on Wii U (the same folder as `settings.xml`) — then select that language from the menu; it switches fonts automatically once both are in place.
+Copy the matching `.ttf` into your app folder (the same folder as `settings.xml`) — `apps/snes9xgx/` on Wii, `wiiu/apps/snes9xgx/` on Wii U, or `snes9xgx/` on the SD card root on Switch — then select that language from the menu; it switches fonts automatically once both are in place. On Wii U and Switch the app also looks in `snes9xgx/` on the SD card root.
 
-> This is a **Wii and Wii U only** feature — the GameCube build can't load external fonts, so Japanese/Korean/Chinese text won't render correctly there.
+> This works on **Wii, Wii U and Switch**. The GameCube build can't load external fonts, so Japanese/Korean/Chinese text won't render correctly there.
 
 ### Artwork
 
@@ -435,7 +479,7 @@ To load or save over your LAN, enter your SMB share settings under **Settings �
 
 > 🔑 If your SMB share doesn't have a password, **leave the Password field blank** — don't type anything into it. An empty password connects as guest.
 
-Network Shares (SMB) uses `libsmb2` on all three platforms, with the SMB dialect auto-negotiated (SMB2/3) rather than hardcoded — meaning it talks to modern Windows/Samba shares out of the box. One share can be connected at a time.
+Network Shares (SMB) uses `libsmb2` on all platforms, with the SMB dialect auto-negotiated (SMB2/3) rather than hardcoded — meaning it talks to modern Windows/Samba shares out of the box. One share can be connected at a time.
 
 ---
 
@@ -473,22 +517,25 @@ Switch layouts with the view button (see [Controls](#controls)), by clicking one
 |---|---|---|---|---|
 | GameCube controller | **A** | **Start** | **L** / **R** | **Y** |
 | Wii Classic Controller, Wii U Pro Controller, Wii U GamePad | **A** | **+** | **L** / **R** | **Y** |
+| Switch Pro Controller, Joy-Con pair, handheld | **A** | **+** | **L** / **R** | **Y** |
+| A single right Joy-Con (sideways) | its right button (**A**) | **+** | **SL** / **SR** | its left button (**Y**) |
+| A single left Joy-Con (sideways) | its right button (**A**) | its top button (**X**) | **SL** / **SR** | its left button (**Y**) |
 | Wiimote | **A** | **+** | **1** / **-** | **2** |
 | Wiimote with a Nunchuk | **A** | **+** | **C** / **-** | **2** |
 | Wiimote held sideways | **2** | **+** | (none) / **-** | click the icons |
 | DualShock 4 (Wii) | **Circle** | **Options** | **L1** / **R1** | **Square** |
 | Xbox 360 controller (Wii) | **B** | **Start** | **LB** / **RB** | **X** |
 | Retrode, Hornet, Mayflash and other USB pads (Wii) | **A** | **Start** | **L** / **R** | **Y** |
-| USB mouse, pen tablet, GamePad touch | click | — | click a tab | click the icons |
+| USB mouse, pen tablet, Wii U GamePad or Switch touch screen | click or tap | — | click or tap a tab | click or tap the icons |
 
 - **Up / Down** move through the list. In the List layout, **Left / Right** turn the page; in Cover Flow they move along the covers; in Grid they move in all four directions. The left analog stick moves the pointer instead.
 - **-** also steps to the next mode on any controller that has it.
 - A sideways Wiimote's 1 and 2 are its B and A, so they are never used for anything else on that page; with a Wiimote held sideways, change the layout with the pointer, or under Settings.
-- A pointer, mouse, pen or touch can always click a row or cover, a tab, the layout icons, the scroll bar, **Settings** and **Exit**. **Home** exits (on Wii U it opens the Wii U menu overlay).
+- A pointer, mouse, pen or touch can always click a row or cover, a tab, the layout icons, the scroll bar, **Settings** and **Exit**. **Home** exits (on Wii U it opens the Wii U menu overlay); the Switch has no Home for applications, so use **Exit**.
 
 ### Favorites
 
-Press the favorite button (**+**, **Start** on GameCube) on a game in the list to add it to your favorites, and again to remove it. A favorite has a star at the right end of its row. Folders and files inside a 7z archive can't be favorites; the 7z itself can.
+Press the favorite button (**+**, **Start** on GameCube, **X** on a single left Joy-Con, which has no +) on a game in the list to add it to your favorites, and again to remove it. A favorite has a star at the right end of its row. Folders and files inside a 7z archive can't be favorites; the 7z itself can.
 
 In **Favorites** the favorite button removes the highlighted entry. In **Recent** it adds or removes a favorite.
 
@@ -496,7 +543,7 @@ The lists are kept in `favorites.txt` (up to 300 favorites) and `recent.txt` nex
 
 ## Gameplay
 
-Press **Home** while playing to open the in-game menu (Saves, Button Mappings, Reset, Controller, Game Settings). Select **Main Menu** to return to the [game list](#game-list), or **Close** to resume play.
+Press **Home** while playing to open the in-game menu (Saves, Button Mappings, Reset, Controller, Game Settings). Where a controller has no Home button — on the Switch, any controller — push the **right stick left** or hold **L + R + Start/+** instead (see **Menu Toggle** under [Button Mappings](#button-mappings)). Select **Main Menu** to return to the [game list](#game-list), or **Close** to resume play.
 
 - **Saves** manages your Snapshots and the game's Cartridge Save, and sets the Save Mode (see [Saves](#saves)).
 - **Button Mappings** opens the [button mapping](#button-mappings) screen.
@@ -506,7 +553,7 @@ Press **Home** while playing to open the in-game menu (Saves, Button Mappings, R
 
 ## Saves
 
-Snes9x GX has two kinds of saves: the **Cartridge Save**, the game's own in-game save (only applicable to games that have one), and **Snapshots**, which capture exactly where you are and let you resume later. Open **Saves** from the in-game menu (press **Home** while playing) to manage them. See [Importing and Exporting Cartridge Saves](#importing-and-exporting-cartridge-saves) for moving saves to or from other platforms.
+Snes9x GX has two kinds of saves: the **Cartridge Save**, the game's own in-game save (only applicable to games that have one), and **Snapshots**, which capture exactly where you are and let you resume later. Open **Saves** from the in-game menu (see [Gameplay](#gameplay)) to manage them. See [Importing and Exporting Cartridge Saves](#importing-and-exporting-cartridge-saves) for moving saves to or from other platforms.
 
 ### Save Mode
 
@@ -531,7 +578,7 @@ Cheats load from `snes9xgx/cheats` in the Snes9x `.cht` file format, and must be
 
 ## Turbo Mode
 
-Turbo Mode roughly doubles playback speed while active. It's remappable — set which button or combo triggers it under **Settings → Button Mappings → General Mappings → Turbo Mode Button** — and can be disabled entirely from the same screen. Hold the assigned button to run at double speed; release it to return to normal playback.
+Turbo Mode roughly doubles playback speed while active. It's remappable — set which button or combo triggers it under **Settings → Button Mappings → General Mappings → Turbo Mode Button** (the default is the right stick, or a click of the stick on a single Joy-Con) — and can be disabled entirely from the same screen. Hold the assigned button to run at double speed; release it to return to normal playback.
 
 ## Importing and Exporting Cartridge Saves
 
@@ -548,9 +595,9 @@ Snes9x GX supports loading Satellaview (BS-X) games. A BS-X BIOS is optional —
 
 ## Building from Source
 
-Snes9x GX builds for GameCube, Wii and Wii U from this one repository. The toolchain
-and dependencies (devkitPro, `libogc2` or `wut`, and `libsmb2`, `libmocha` and
-`libdvm` built from source) are the same for every project that uses libgui,
+Snes9x GX builds for GameCube, Wii, Wii U and Switch from this one repository. The toolchain
+and dependencies (devkitPro, `libogc2`, `wut` or `libnx`, and `libsmb2`, `libmocha`,
+`libdvm` and `libusbhsfs` built from source) are the same for every project that uses libgui,
 so they are documented once in the
 **[libgui Building guide](https://github.com/dborth/libgui/blob/master/doc/building.md)**.
 Follow it through to the end of the dependency steps, then:
@@ -561,11 +608,16 @@ cd snes9xgx
 make -f Makefile.wii -j3     # Wii      -> executables/snes9xgx-wii.dol
 make -f Makefile.gc -j3      # GameCube -> executables/snes9xgx-gc.dol
 make -f Makefile.wiiu -j3    # Wii U    -> executables/snes9xgx-wiiu.wuhb
+make -f Makefile.switch -j3  # Switch   -> executables/snes9xgx-switch.nro
 ```
 
-Besides the libgui dependencies, Snes9x GX also needs `ppc-mxml`. This
-repository's `.github/workflows/build.yml` is a working reference for the full
-build.
+Besides the libgui dependencies, Snes9x GX also needs `mxml`. On GameCube, Wii
+and Wii U that is the `ppc-mxml` package. devkitPro has no mxml package for the
+Switch, so build it from source with `bash .github/scripts/build-mxml-switch.sh`.
+The Switch build also needs GNU gettext (`msgfmt`) for the language files, and its
+USB support comes from `libusbhsfs`; build with `NX_USB_STORAGE=0` to leave USB out.
+This repository's `.github/workflows/build.yml` is a working reference for the full
+build; for Switch it uses the `devkitpro/devkita64` container.
 
 ## Credits
 
@@ -585,6 +637,7 @@ build.
 - [Snes9x GX Project Page](https://github.com/dborth/snes9xgx)
 - [Wii Homebrew Guide](https://wii.hacks.guide/)
 - [Wii U Homebrew Guide](https://wiiu.hacks.guide/)
+- [Switch Homebrew Guide](https://switch.hacks.guide/)
 - [gc-forever.com — GameCube homebrew/hardware hub](https://www.gc-forever.com/)
 - [Swiss](https://github.com/emukidid/swiss-gc) — the recommended GameCube loader
 - [TeconMoon's WiiVC Injector Mod](https://github.com/Rodrigo-Matsuura/MoonWiiVCInjector/releases)
