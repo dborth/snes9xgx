@@ -107,33 +107,52 @@ static uint32_t ProfileFor(const PadState& pad) {
 	return INPUT_HW_SWITCH_PRO;
 }
 
-// A controller's battery as 0-100 (libnx reports 0-4) and whether it is charging. A pair of Joy-Con, or the
-// console's own controls in handheld mode, are two batteries: the lower one is shown, and the pair is charging
-// only when both are
+// Which Joy-Con of a pair are really there. A pair in dual mode, or attached to the console in handheld mode,
+// can be a Joy-Con short (it ran flat, went out of range or was never attached), and its slot in the power
+// info then holds nothing useful, so only the sides the system says are connected count. If the system flags
+// neither side, both are taken to be there
+static void ConnectedSides(const HidNpadCommonState& state, bool sides[2]) {
+	sides[0] = (state.attributes & HidNpadAttribute_IsLeftConnected) != 0;
+	sides[1] = (state.attributes & HidNpadAttribute_IsRightConnected) != 0;
+	if (!sides[0] && !sides[1])
+		sides[0] = sides[1] = true;
+}
+
+// A controller's battery as 0-100 (libnx reports 0-4) and whether it is charging. It is always the battery of the
+// controller itself, never the console's:
+//  - a Pro Controller or a single Joy-Con: its own battery
+//  - a detached pair of Joy-Con (dual mode): the lower of the two, and charging only when both are
+//  - Joy-Con attached to the console (handheld mode): the same, of the Joy-Con that are attached
+// A pair with only one Joy-Con present reports that Joy-Con's battery
 static void ReadBattery(const PadState& pad, int channel, uint32_t hw, uint32_t& level, bool& charging) {
-	HidPowerInfo first = {}, second = {};
-	bool pair = false;
+	HidPowerInfo info[2] = {};
+	bool use[2] = { true, false };
+	HidNpadCommonState state = {};
 
 	if (padIsHandheld(&pad)) {
-		hidGetNpadPowerInfoSplit(HidNpadIdType_Handheld, &first, &second);
-		pair = true;
+		hidGetNpadStatesHandheld(HidNpadIdType_Handheld, &state, 1);
+		hidGetNpadPowerInfoSplit(HidNpadIdType_Handheld, &info[0], &info[1]);
+		ConnectedSides(state, use);
 	} else {
 		const HidNpadIdType id = (HidNpadIdType)(HidNpadIdType_No1 + channel);
 		if (hw == INPUT_HW_SWITCH_JOYCONS) {
-			hidGetNpadPowerInfoSplit(id, &first, &second);
-			pair = true;
+			hidGetNpadStatesJoyDual(id, &state, 1);
+			hidGetNpadPowerInfoSplit(id, &info[0], &info[1]);
+			ConnectedSides(state, use);
 		} else {
-			hidGetNpadPowerInfoSingle(id, &first);
+			hidGetNpadPowerInfoSingle(id, &info[0]);
 		}
 	}
 
-	u32 battery = first.battery_level;
-	charging = first.is_charging;
-	if (pair) {
-		if (second.battery_level < battery) battery = second.battery_level;
-		charging = first.is_charging && second.is_charging;
+	u32 battery = 4;
+	bool allCharging = true;
+	for (int s = 0; s < 2; s++) {
+		if (!use[s]) continue;
+		if (info[s].battery_level < battery) battery = info[s].battery_level;
+		if (!info[s].is_charging) allCharging = false;
 	}
-	level = (battery > 4 ? 4 : battery) * 25;
+	charging = allCharging;
+	level = battery * 25;
 }
 
 NxInputDriver::NxInputDriver()
@@ -274,6 +293,7 @@ void NxInputDriver::update() {
 
 			padData.hw_connected[hw] = true;
 			ReadBattery(pad, i, hw, padData.hw_battery_level[hw], padData.hw_charging[hw]);
+			padData.battery_level = padData.hw_battery_level[hw];
 			padData.hw_buttons_d[hw] = map(padGetButtonsDown(&pad));
 			padData.hw_buttons_h[hw] = map(padGetButtons(&pad));
 			padData.hw_buttons_r[hw] = map(padGetButtonsUp(&pad));
