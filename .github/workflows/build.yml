@@ -171,7 +171,7 @@ jobs:
       if: ${{ matrix.image == 'Switch' }}
       run: |
         mkdir -p dist/Snes9xGX-Switch/switch/snes9xgx
-        cp executables/fceugx-switch.nro dist/Snes9xGX-Switch/switch/snes9xgx/fceugx.nro
+        cp executables/snes9xgx-switch.nro dist/Snes9xGX-Switch/switch/snes9xgx/snes9xgx.nro
 
     - name: Upload Switch artifact
       uses: actions/upload-artifact@v4

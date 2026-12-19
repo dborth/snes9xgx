@@ -93,9 +93,9 @@ void NxPlatform::init(const PlatformConfig& config)
 	if(mountPath[0] != '\0')
 	{
 		// in the app's own folder, never one that other apps share
-		snprintf(logConfig.filePath, sizeof(logConfig.filePath), "%sfceugx", mountPath);
+		snprintf(logConfig.filePath, sizeof(logConfig.filePath), "%ssnes9xgx", mountPath);
 		mkdir(logConfig.filePath, 0777); // fails harmlessly if it already exists
-		snprintf(logConfig.filePath, sizeof(logConfig.filePath), "%sfceugx/debug.log", mountPath);
+		snprintf(logConfig.filePath, sizeof(logConfig.filePath), "%ssnes9xgx/debug.log", mountPath);
 	}
 
 	this->logger->init(logConfig);
