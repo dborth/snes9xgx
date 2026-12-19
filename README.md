@@ -79,7 +79,7 @@ Every push builds automatically. Grab the latest continuous-integration build:
 - **Switch touch screen** support in the menus, and the same game list, saves, cheats and network shares as every other version — see [Switch](#switch)
 - **Wii only:** Retrode, Xbox 360, DualShock 4 (wired), and Hornet USB controller support; Mayflash PC044 / MF105 SNES-to-USB adapter support
 - SNES Superscope, Mouse, and Justifier support, remappable per input device
-- **USB mouse** support on **Wii and Wii U** — it moves the pointer in the menus and aims the Super Scope, Justifier and SNES Mouse (left click is A, right click is B, middle click is X; the Super Scope's middle click pauses)
+- **USB mouse** support on **Wii, Wii U and Switch** — it moves the pointer in the menus and aims the Super Scope, Justifier and SNES Mouse (left click is A, right click is B, middle click is X; the Super Scope's middle click pauses)
 - **USB pen tablet** support on **Wii** (Wacom, XP-Pen, Huion and other tablets that describe their pen to the system) — the pen points like the mouse: the tip is A, the lower side switch B, the upper one X
 - **Game list** with three modes, **Browse | Favorites | Recent**, and three layouts, **List**, **Cover Flow** and **Grid**. Press **+** (**Start** on GameCube) on a game to mark it with a star: Favorites collects every starred game across SD, USB and SMB, and Recent shows the last 8 games you played. The button tips on the page follow whichever controller you are using. See [Game List](#game-list)
 - Cheat code support (`.cht` files)
@@ -274,11 +274,12 @@ Every controller works in the menus and in games, and each kind has its own [but
 
 Up to four players can connect at once. The **controller status bar** in the menu footer shows what is connected to each player slot, with each controller's battery level beneath it.
 
-- **The touch screen** works in the menus like a pointer: tap to click, as with a mouse. It is not used in games, so the Super Scope and Justifier are aimed with a controller.
+- **The touch screen** works in the menus like a pointer: tap to click, as with a mouse. It is not used in games, so the Super Scope and Justifier are aimed with a controller or a USB mouse.
+- **A USB mouse** plugged into the dock moves the pointer in the menus and aims the Super Scope, Justifier and SNES Mouse in games: left click is **A**, right click is **B**, middle click is **X** (the Super Scope's middle click pauses). The touch screen takes the pointer over while it is touched, and the mouse gets it back when you move it.
 - **Opening the in-game menu.** The Switch does not hand the HOME button to applications, so the in-game menu opens with **right stick left**, or **L + R + +** held together (**L + R + −** on a single left Joy-Con). You can change this under **Settings → Button Mappings → General Mappings → Menu Toggle** (see [Button Mappings](#button-mappings)).
 - **Turbo Mode** is on the right stick by default; a single Joy-Con, which has no right stick, uses a click of its stick instead. You can choose another button under **Turbo Mode Button**.
 - **Rumble** is a short tick in the menus; see [Menu](#menu).
-- **Not there yet:** a USB mouse, and a game packed into its own app (see [A Game in Its Own App](#a-game-in-its-own-app-wii-u), which is Wii U only).
+- **A game packed into its own app** is Wii U only (see [A Game in Its Own App](#a-game-in-its-own-app-wii-u)).
 
 #### Pressing HOME, sleep and closing the software
 

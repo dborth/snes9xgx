@@ -81,6 +81,9 @@ void NxPlatform::init(const PlatformConfig& config)
 	this->fileSystemDriver = new NxFileSystemDriver();
 	this->fileSystemDriver->init();
 
+	this->mouseDriver = new NxMouseDriver();
+	this->mouseDriver->init();
+
 #if LOGGING_ENABLED
 	this->logger = new Logger();
 	this->logger->registerBackend(LOGGER_OSREPORT,	new NxLoggerSvc());
@@ -109,6 +112,13 @@ void NxPlatform::shutdown()
 		logger->shutdown();
 		delete logger;
 		logger = nullptr;
+	}
+
+	if(mouseDriver)
+	{
+		mouseDriver->shutdown();
+		delete mouseDriver;
+		mouseDriver = nullptr;
 	}
 
 	if(fileSystemDriver)

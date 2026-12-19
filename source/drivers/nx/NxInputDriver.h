@@ -7,6 +7,7 @@
 #include "NxSwitch.h"
 #include "../InputDriver.h"
 #include "../InputData.h"
+#include "../MousePointer.h"
 
 //!Switch InputDriver: libnx pad for up to four players, and the touch screen on channel 0.
 //!A pad is reported as one of four hardware profiles, by what is connected to it: INPUT_HW_SWITCH_PRO,
@@ -14,8 +15,9 @@
 //!INPUT_HW_SWITCH_JOYCON_L and INPUT_HW_SWITCH_JOYCON_R (a single Joy-Con, held sideways: its buttons
 //!are named by position, see NxInputDriver.cpp). A single Joy-Con's stick is also reported as
 //!INPUT_BTN_UP/DOWN/LEFT/RIGHT, in its profile only (not in the unified buttons). Touch is kept out of the profiles and drives the UI like
-//!a pointer click: touch down, held and up synthesize INPUT_BTN_A. HOME is reserved by the system and
-//!never reaches the app.
+//!a pointer click: touch down, held and up synthesize INPUT_BTN_A. A USB mouse (Platform::getMouse()) is reported on
+//!channel 0 in INPUT_HW_USBMOUSE, and moves the pointer while it is being used; touch takes the pointer back while the
+//!screen is touched. HOME is reserved by the system and never reaches the app.
 //!\ingroup grp_nx
 class NxInputDriver : public InputDriver {
 	public:
@@ -49,4 +51,6 @@ class NxInputDriver : public InputDriver {
 
 		bool touchedPrev;
 		bool touchReady;
+
+		MousePointer mousePointer;   //!< the USB mouse as a pointer on channel 0 (see Platform::getMouse())
 };

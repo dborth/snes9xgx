@@ -10,6 +10,7 @@
 #include "NxVideoDriver.h"
 #include "NxInputDriver.h"
 #include "NxFileSystemDriver.h"
+#include "NxMouseDriver.h"
 #include "NxThreadDriver.h"
 #include "NxLoggerSvc.h"
 #include "NxLoggerUdp.h"
@@ -31,6 +32,7 @@ class NxPlatform : public Platform
 		VideoDriver* getVideo() override { return videoDriver; }
 		InputDriver* getInput() override { return inputDriver; }
 		FileSystemDriver* getFileSystem() override { return fileSystemDriver; }
+		MouseDriver* getMouse() override { return mouseDriver; }
 		ThreadDriver* getThread() override { return threadDriver; }
 		Logger* getLogger() override { return logger; }
 		const char* getConsoleDetails() override;
@@ -55,6 +57,7 @@ class NxPlatform : public Platform
 		NxVideoDriver* videoDriver = nullptr;
 		NxInputDriver* inputDriver = nullptr;
 		NxFileSystemDriver* fileSystemDriver = nullptr;
+		NxMouseDriver* mouseDriver = nullptr;
 		NxThreadDriver* threadDriver = nullptr;
 		Logger* logger = nullptr;
 };

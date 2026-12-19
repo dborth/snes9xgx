@@ -300,6 +300,11 @@ void NxInputDriver::update() {
 
 		controller[i]->setSideways(false);
 
+		// USB mouse, on channel 0: its own hardware profile for the buttons, and the pointer while it is
+		// being used. Touch, below, takes the pointer over for as long as the screen is touched.
+		if (i == 0)
+			mousePointer.apply(platform->getMouse(), deltaTime, (int)screenWidth, (int)screenHeight, padData);
+
 		// Merge the aggregate state
 		for (uint32_t hw = 0; hw < INPUT_HW_MAX; hw++) {
 			if (!padData.hw_connected[hw]) continue;
