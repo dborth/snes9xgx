@@ -8,7 +8,11 @@
 #include <string.h>
 #include <unistd.h>
 
+#if defined(HW_RVL) || defined(HW_DOL)
 #define OGGPLAYER_THREAD_STACKSIZE (8 * 1024)
+#else
+#define OGGPLAYER_THREAD_STACKSIZE (64 * 1024)
+#endif
 
 GuiSoundOggPlayer::GuiSoundOggPlayer() : vfOpen(false), threadRunning(false), streamPaused(false), sampleRate(0), channels(0) {
 	pcmBuffer[0] = (uint8_t*)memalign(32, BUFFER_SIZE);
