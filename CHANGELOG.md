@@ -3,6 +3,7 @@
 All notable changes to Snes9x GX are recorded here, newest first. For the current features and setup instructions, see [README.md](README.md).
 
 ## Unreleased
+* **Touch screen.** On the Wii U GamePad and the Switch, a tap now clicks when your finger lifts instead of when it lands, so a swipe never clicks anything, and dragging scrolls: the game list, the settings and saves screens, the Grid, and Cover Flow, which spins with your finger and keeps going when you flick it, then settles on a cover. Touch anywhere along a scroll bar to hold its handle. A tap gives a light vibration and dragging gives none. In games, touch aims the Super Scope, Justifier and SNES Mouse wherever your finger is, and a tap fires, pulls the trigger or left-clicks; on the Wii U, touching the GamePad no longer presses a button in games.
 * **Nintendo Switch.** A native build for Switch, run from the Homebrew Menu, with the menus, sound, picture, storage (SD, USB, SMB) and touch screen working, plus the **ScaleFX** and **Sharp Bilinear** upscalers and scanlines. Pro Controller, Joy-Con pairs, handheld mode and a single sideways Joy-Con each have their own button mappings. Controller battery levels show in the menu's controller status bar. A USB mouse moves the pointer in the menus and aims the Super Scope, Justifier and SNES Mouse. See [README.md](README.md#switch).
 
 ## 5.0.7 - December 15, 2026

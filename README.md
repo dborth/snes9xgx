@@ -274,7 +274,7 @@ Every controller works in the menus and in games, and each kind has its own [but
 
 Up to four players can connect at once. The **controller status bar** in the menu footer shows what is connected to each player slot, with each controller's battery level beneath it.
 
-- **The touch screen** works in the menus like a pointer: tap to click, as with a mouse. It is not used in games, so the Super Scope and Justifier are aimed with a controller or a USB mouse.
+- **The touch screen** works in the menus: tap to click, and drag to scroll (see [Controls](#controls)). In games it aims the Super Scope, Justifier and SNES Mouse where your finger is, and a tap fires the Super Scope, pulls the Justifier's trigger or presses the Mouse's left button. Dragging only aims: it never holds a button down.
 - **A USB mouse** plugged into the dock moves the pointer in the menus and aims the Super Scope, Justifier and SNES Mouse in games: left click is **A**, right click is **B**, middle click is **X** (the Super Scope's middle click pauses). The touch screen takes the pointer over while it is touched, and the mouse gets it back when you move it.
 - **Opening the in-game menu.** The Switch does not hand the HOME button to applications, so the in-game menu opens with **right stick left**, or **L + R + +** held together (**L + R + −** on a single left Joy-Con). You can change this under **Settings → Button Mappings → General Mappings → Menu Toggle** (see [Button Mappings](#button-mappings)).
 - **Turbo Mode** is on the right stick by default; a single Joy-Con, which has no right stick, uses a click of its stick instead. You can choose another button under **Turbo Mode Button**.
@@ -452,7 +452,7 @@ Which saves are written and loaded for you automatically is set by the **Save Mo
 | **Language** | See [Language & Custom Fonts](#language--custom-fonts) |
 | **Preview Image** | See [Artwork](#artwork) |
 | **Game List View** | List, Cover Flow, Grid — see [Layouts](#layouts) |
-| **Rumble** | Enabled/Disabled — a short tick as you move through the menus. On Wii U, the GamePad uses a shorter, reduced-amplitude pattern than the Wiimote; on Switch it is a light tick in the controller's HD rumble |
+| **Rumble** | Enabled/Disabled — a short tick as you move through the menus. On Wii U, the GamePad uses a shorter, reduced-amplitude pattern than the Wiimote; on Switch it is a light tick in the controller's HD rumble. A tap on the touch screen gives a lighter pulse than the tick; dragging gives none |
 
 ### Language & Custom Fonts
 
@@ -532,6 +532,7 @@ Switch layouts with the view button (see [Controls](#controls)), by clicking one
 - **Up / Down** move through the list. In the List layout, **Left / Right** turn the page; in Cover Flow they move along the covers; in Grid they move in all four directions. The left analog stick moves the pointer instead.
 - **-** also steps to the next mode on any controller that has it.
 - A sideways Wiimote's 1 and 2 are its B and A, so they are never used for anything else on that page; with a Wiimote held sideways, change the layout with the pointer, or under Settings.
+- **Touch.** A tap clicks when your finger lifts, so a swipe never clicks anything. Drag a list up or down to scroll it (a quick flick keeps it coasting, and putting a finger down stops it without clicking what is under it); in Cover Flow, drag sideways to spin the covers, and a flick sends them flying until they settle on one; in Grid, drag up or down. The settings and saves lists scroll the same way. Touch anywhere along a scroll bar to hold its handle, and drag it. A tap gives a light vibration; dragging gives none.
 - A pointer, mouse, pen or touch can always click a row or cover, a tab, the layout icons, the scroll bar, **Settings** and **Exit**. **Home** exits (on Wii U it opens the Wii U menu overlay); the Switch has no Home for applications, so use **Exit**.
 
 ### Favorites
