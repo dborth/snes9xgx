@@ -175,6 +175,7 @@ class GuiSaveBrowser : public GuiElement
 		int thumbTravel;			// how far the thumb can move, in pixels
 		int dragPos;				// thumb offset while it is being dragged
 		bool dragging;				// the thumb is held and following the pointer
+		GuiScrollTouch scroll;		// scrolling by touch: a drag in the grid, or a finger on the scrollbar
 		bool scrollable;			// more rows than fit: the scrollbar shows
 		void updateThumb();
 

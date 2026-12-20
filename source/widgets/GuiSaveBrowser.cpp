@@ -810,6 +810,43 @@ void GuiSaveBrowser::update(InputController * controller)
 		}
 	}
 
+	// touch: a drag in the grid scrolls it, and a finger on the scrollbar holds the thumb
+	if(scrollable)
+	{
+		const int totalRows = (length + COLS - 1) / COLS;
+		GuiScrollMetrics m;
+		m.rowsTotal = totalRows;
+		m.rowsVisible = rows;
+		m.firstRow = listOffset / COLS;
+		m.rowPitch = SLOT_PITCH_Y;
+		m.areaLeft = this->getLeft();
+		m.areaTop = this->getTop();
+		m.areaRight = this->getLeft() + width - SB_WIDTH - SB_INSET;
+		m.areaBottom = this->getTop() + height;
+		m.trackLeft = this->getLeft() + width - SB_INSET - SB_WIDTH;
+		m.trackRight = this->getLeft() + width;
+		m.trackTop = this->getTop() + SB_TRACK_Y;
+		m.trackHeight = trackHeight;
+		m.thumbHeight = thumbHeight;
+
+		int first;
+		if(scroll.update(controller, m, first))
+		{
+			listOffset = first * COLS;
+
+			// the cursor stays on a card that is there
+			if(!pinnedOn && listOffset + selectedItem >= length)
+				selectedItem = std::max(0, length - listOffset - 1);
+		}
+		if(scroll.thumbHeld())
+		{
+			dragging = true;
+			dragPos = scroll.thumbPos();
+		}
+	}
+	else
+		scroll.reset();
+
 	// where the cursor was, to go back to when a move would put it on a note
 	const int prevOffset = listOffset;
 	const int prevSelected = selectedItem;

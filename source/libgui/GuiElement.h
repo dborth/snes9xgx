@@ -192,6 +192,10 @@ class GuiElement
 		//!Sets whether or not the element is requesting a rumble event
 		//!\param r true if requesting rumble, false if not
 		void setRumble(bool r);
+		//!Gives the haptic pulse of a touch tap, if this element has rumble on and the controller just tapped. A widget that
+		//!handles a tap itself calls it where it acts on it (a GuiButton does it on its own click).
+		//!\param controller the controller whose update() this is called from
+		void pulseTap(InputController * controller);
 		//!Set an effect for the element
 		//!\param e Effect to enable
 		//!\param a Amount of the effect (usage varies on effect)

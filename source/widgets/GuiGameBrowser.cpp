@@ -473,6 +473,36 @@ void GuiGameBrowser::update(InputController * controller)
 		focus = false;
 	}
 
+	// touch: a drag in the list scrolls it, and a finger on the scrollbar holds the thumb
+	{
+		GuiScrollMetrics m;
+		m.rowsTotal = browser.numEntries;
+		m.rowsVisible = FILE_PAGESIZE;
+		m.firstRow = browser.pageIndex;
+		m.rowPitch = ROW_HEIGHT;
+		m.areaLeft = this->getLeft();
+		m.areaTop = this->getTop() + stripH;
+		m.areaRight = this->getLeft() + width - SB_INSET - SB_WIDTH;
+		m.areaBottom = this->getTop() + height - barH;
+		m.trackLeft = this->getLeft() + width - SB_INSET - SB_WIDTH;
+		m.trackRight = this->getLeft() + width;
+		m.trackTop = this->getTop() + trackY;
+		m.trackHeight = scrollTravel + SB_THUMB_HEIGHT;
+		m.thumbHeight = SB_THUMB_HEIGHT;
+
+		int first;
+		if(scroll.update(controller, m, first))
+		{
+			browser.pageIndex = first;
+			listChanged = true;
+		}
+		if(scroll.thumbHeld())
+		{
+			positionWiimote = scroll.thumbPos();	// the thumb goes under the finger
+			listChanged = true;
+		}
+	}
+
     // Evaluate simulated D-Pad actions via on-screen buttons
 	bool simulateDown = arrowDownBtn->getState() == STATE::HELD && arrowDownBtn->getStateChan() == currentChan;
 	bool simulateUp = arrowUpBtn->getState() == STATE::HELD && arrowUpBtn->getStateChan() == currentChan;
@@ -886,6 +916,7 @@ void GuiGameBrowser::updateCoverView(InputController * controller)
 		return;
 	}
 
+	scroll.reset();
 	covers->update(controller);
 
 	if(covers->takeSelectionChanged())

@@ -11,6 +11,8 @@
 #include <cmath>
 #include <algorithm>
 
+#include "../libgui/GuiScroll.h"
+
 namespace CoverFlowLayout
 {
 	//!Moves the row's position toward the selection: a smooth glide, and a jump when the
@@ -137,6 +139,55 @@ namespace CoverFlowLayout
 		return p;
 	}
 
+	// ---- touch ----
+	// A finger on the flow: dragging it moves the row 1:1 under the finger, letting go flings it, and it
+	// settles on a cover. Positions are in list indices, speeds in indices per second.
+
+	static const float FLOW_DRAG_PITCH = 130.0f;	//!< canvas pixels of finger travel that move the row by one cover
+	static const float FLOW_OVERSCROLL = 0.45f;	//!< most the row can be pulled past either end, in covers
+		static const float FLOW_FLING_MAX = 16.0f;		//!< fastest fling, covers per second
+	static const float FLOW_FLING_STOP = 0.8f;		//!< below this a fling is over and the row settles
+
+	//!A position held to [lo, hi] but given a little way past either end, harder and harder to pull
+	static inline float Rubber(float value, float lo, float hi)
+	{
+		if(value < lo)
+			return lo - FLOW_OVERSCROLL * (1.0f - std::exp((value - lo) / FLOW_OVERSCROLL));
+		if(value > hi)
+			return hi + FLOW_OVERSCROLL * (1.0f - std::exp((hi - value) / FLOW_OVERSCROLL));
+		return value;
+	}
+
+	//!Where the row is while a finger drags it: the position when the drag began, less the finger's travel
+	//!since (a finger moving right brings the earlier covers in, so the position goes down)
+	static inline float DragPosition(float anchor, float fingerTravel, int total)
+	{
+		return Rubber(anchor - fingerTravel / FLOW_DRAG_PITCH, 0.0f, total > 0 ? (float)(total - 1) : 0.0f);
+	}
+
+	//!The row's speed in covers per second for a finger that let go at fingerSpeed pixels per second
+	static inline float FlingVelocity(float fingerSpeed)
+	{
+		const float v = -fingerSpeed / FLOW_DRAG_PITCH;
+		return std::min(FLOW_FLING_MAX, std::max(-FLOW_FLING_MAX, v));
+	}
+
+	//!The entry a position is nearest to
+	static inline int NearestIndex(float position, int total)
+	{
+		if(total <= 0)
+			return 0;
+		const int i = (int)std::floor(position + 0.5f);
+		return std::min(total - 1, std::max(0, i));
+	}
+
+	//!One frame of a fling: the row coasts and slows. It stops dead at either end.
+	//!\return true while it is still moving fast enough to carry on
+	static inline bool FlingStep(float & position, float & velocity, float seconds, int total)
+	{
+		return GuiScroll::Coast(position, velocity, seconds, 0.0f, total > 0 ? (float)(total - 1) : 0.0f, FLOW_FLING_STOP);
+	}
+
 	struct Point { float x, y; };
 	struct Quad { Point p[4]; };	//!< top left, top right, bottom right, bottom left
 
@@ -213,5 +264,16 @@ namespace CoverFlowLayout
 		if(index > total - 1) index = total - 1;
 		if(index < 0) index = 0;
 		return index;
+	}
+
+	//!The entry to select after a grid has been scrolled by touch so that its first visible row is first: the
+	//!selection stays where it is if it is still on screen, else it goes to the nearest row that is (same column)
+	static inline int GridKeepVisible(int selected, int columns, int first, int rowsVisible, int total)
+	{
+		if(total <= 0 || columns <= 0)
+			return 0;
+		const int row = selected > 0 ? selected / columns : 0;
+		const int clamped = std::min(first + rowsVisible - 1, std::max(first, row));
+		return clamped == row ? selected : GridIndexForRow(clamped, selected, columns, total);
 	}
 }

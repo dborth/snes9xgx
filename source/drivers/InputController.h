@@ -10,6 +10,7 @@
 #pragma once
 
 #include "InputData.h"
+#include "TouchGesture.h"
 
 class InputController {
 public:
@@ -44,6 +45,17 @@ public:
 	//! State Accessors
 	const InputPadData& getPadData() const { return currentData; }
 
+	//! Touch, as gestures. Only channel 0 ever has any. The pointer and the A button in getPadData() already follow
+	//! it (a tap clicks on release; a drag hides the pointer), so a widget that only wants clicks reads nothing here.
+	const TouchGesture& touch() const { return touchRecognizer.gesture(); }
+	//! A widget that scrolls or spins by dragging asks for the drag in progress; see TouchRecognizer::claimDrag().
+	bool claimDrag(const void* who, bool horizontal, bool vertical) { return touchRecognizer.claimDrag(who, horizontal, vertical); }
+	//! The touch in progress is already spoken for (a widget used it to stop a fling): it will not tap
+	void swallowTap() { touchRecognizer.swallowTap(); }
+	//! Seconds of the most recent frame, as update() was given it
+	float getDeltaTime() const { return lastDeltaTime; }
+	TouchTuning& touchTuning() { return touchRecognizer.tuning; }
+
 	bool isPressed(uint32_t logicalButtonMask) const;
 	bool isHeld(uint32_t logicalButtonMask) const;
 	bool isPrimaryPressed() const;
@@ -59,6 +71,8 @@ private:
 	int channel;
 	bool sideways;
 	InputPadData currentData;
+	TouchRecognizer touchRecognizer;
+	void applyTouch();
 
 	// Analog stick -> digital direction conversion
 	const float STICK_PRESS_THRESHOLD = 0.39f; // 50/128, same engage point as 5.0.2 (PADCAL)

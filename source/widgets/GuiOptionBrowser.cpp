@@ -417,6 +417,46 @@ void GuiOptionBrowser::update(InputController * controller)
 	else if(wasDragging)
 		listChanged = true; // snap the thumb to the list position
 
+	// touch: a drag in the list scrolls it, and a finger on the scrollbar holds the thumb
+	{
+		GuiScrollMetrics m;
+		m.rowsTotal = visibleCount;
+		m.rowsVisible = OPTION_PAGESIZE;
+		m.firstRow = visiblePos;
+		m.rowPitch = OB_ROW_HEIGHT;
+		m.areaLeft = this->getLeft();
+		m.areaTop = this->getTop();
+		m.areaRight = this->getLeft() + OB_PAD + rowWidth + OB_ROW_GAP;
+		m.areaBottom = this->getTop() + height;
+		m.trackLeft = this->getLeft() + width - OB_SB_INSET - OB_SB_WIDTH;
+		m.trackRight = this->getLeft() + width;
+		m.trackTop = this->getTop() + OB_SB_TRACK_Y;
+		m.trackHeight = trackHeight;
+		m.thumbHeight = thumbHeight;
+
+		int first;
+		if(scroll.update(controller, m, first))
+		{
+			// the listed option that leads the page (rows without a name are not listed)
+			int idx = this->findMenuItem(-1, 1);
+			for(int n = 0; n < first && idx >= 0; n++)
+			{
+				int nxt = this->findMenuItem(idx, 1);
+				if(nxt < 0) break;
+				idx = nxt;
+			}
+			if(idx >= 0 && idx != listOffset)
+				listOffset = idx;
+			listChanged = true;
+		}
+		if(scroll.thumbHeld())
+		{
+			dragging = true;
+			dragPos = scroll.thumbPos();
+			listChanged = true;
+		}
+	}
+
 	next = listOffset;
 
 	if(listChanged)

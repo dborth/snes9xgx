@@ -144,9 +144,39 @@ void InputController::updateStickPointer(float deltaTime) {
 	}
 }
 
+//! The legacy view of touch, for everything that only knows a pointer and an A button
+void InputController::applyTouch() {
+	const TouchGesture& g = touchRecognizer.gesture();
+
+	// A tap clicks on release: A goes down on the frame it lifts and up on the next. Never on touch-down, so the start of a
+	// swipe cannot click. A sideways Wiimote's primary button is 2, so that goes too.
+	const uint32_t a = INPUT_BTN_A | (sideways ? (uint32_t)INPUT_BTN_2 : 0u);
+	if (g.tapped) {
+		currentData.buttons_d |= a;
+		currentData.buttons_h |= a;
+	} else if (g.tapReleased) {
+		currentData.buttons_r |= a;
+	}
+
+	if (g.pointerShown) {
+		currentData.validPointer = true;
+		currentData.isTouch = true;
+		currentData.cursor_x = g.pointerX;
+		currentData.cursor_y = g.pointerY;
+		currentData.cursor_angle = 0.0f;
+	} else if (g.active || g.ended) {
+		// A drag is not a pointer: nothing hovers, rumbles or clicks under it
+		currentData.validPointer = false;
+		currentData.isTouch = false;
+	}
+}
+
 void InputController::update(const InputPadData& data, float deltaTime) {
 	currentData = data;
 	lastDeltaTime = deltaTime;
+
+	touchRecognizer.update(data.touchCount > 0 ? &data.touch[0] : nullptr, deltaTime);
+	applyTouch();
 
 	if (stickPointerEnabled)
 		updateStickPointer(deltaTime);

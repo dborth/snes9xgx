@@ -348,8 +348,9 @@ void GuiButton::update(InputController * controller)
 			{
 				this->setState(STATE::SELECTED, currentChan);
 
-				if(this->isRumble())
-					platform->getInput()->setRumble(currentChan, true);
+				// (a touch has no hover: its feedback is the tap's pulse, below)
+				if(this->isRumble() && !pad.isTouch)
+					platform->getInput()->pulse(currentChan, Haptic::Hover);
 
 				if(soundOver)
 					soundOver->play();
@@ -377,6 +378,11 @@ void GuiButton::update(InputController * controller)
 			}
 		}
 	}
+	else if(controller->touch().pointerLost && state == STATE::SELECTED && (stateChan == currentChan || stateChan == -1))
+	{
+		// A touch has no hover: when the finger lifts (after a tap) or starts to drag, what it was on lets go
+		this->resetState();
+	}
 
 	// button triggers
 	if(this->isClickable())
@@ -394,6 +400,7 @@ void GuiButton::update(InputController * controller)
 							this->setState(STATE::CLICKED, currentChan);
 							if(soundClick)
 								soundClick->play();
+							this->pulseTap(controller);
 						}
 					}
 					else if(trigger[i]->getType() == TRIGGER_TYPE::BUTTON_ONLY)

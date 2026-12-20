@@ -111,6 +111,7 @@ class GuiGameBrowser : public GuiElement
 		int scrollTravel;		// how far the scrollbar thumb can move, in pixels
 		int selectedItem;
 		int numEntries;
+		GuiScrollTouch scroll;		// scrolling by touch: a drag in the list, or a finger on the scrollbar
 		bool listChanged;
 
 		// Set by resetState(): the next update() lets a pointer that is over a row pick the selection,

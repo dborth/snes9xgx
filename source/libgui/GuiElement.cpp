@@ -379,6 +379,13 @@ void GuiElement::setRumble(bool r)
 	rumble = r;
 }
 
+void GuiElement::pulseTap(InputController * controller)
+{
+	if(!rumble || !controller || controller->getChannel() < 0 || !controller->touch().tapped)
+		return;
+	platform->getInput()->pulse(controller->getChannel(), Haptic::Tap, controller->getPadData().touchHw);
+}
+
 int GuiElement::getEffect()
 {
 	return effects;

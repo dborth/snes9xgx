@@ -20,6 +20,11 @@ static uint8_t vpadRumblePattern[6] = {
 	0x60, 0x60, 0x60, 0x60, 0x60, 0x60
 };
 
+// A touch tap on the GamePad: fewer motor-on bits, and for less time, than the menu tick above. Needs tuning on hardware.
+static uint8_t vpadTapPattern[1] = {
+	0x20
+};
+
 static inline float clampf(float v, float lo, float hi) {
 	return (v < lo) ? lo : (v > hi) ? hi : v;
 }
@@ -152,11 +157,16 @@ static uint32_t MapKPADNunchukToGeneric(uint32_t wpad_btns) {
 static constexpr float IR_MIN_CUTOFF = 0.8f;
 static constexpr float IR_BETA = 0.015f;
 
-WutInputDriver::WutInputDriver() : drcTouchedPrev(false), drcLastTouchX(0.0f), drcLastTouchY(0.0f), drcLastRawBattery(0xFF) {
+WutInputDriver::WutInputDriver() : drcLastRawBattery(0xFF) {
 	for (int i = 0; i < 4; i++) {
 		rumbleRequest[i] = false;
 		menuRumbleFrames[i] = 0;
 		menuRumbleGapFrames[i] = 0;
+		tapPending[i] = false;
+		tapTargetHw[i] = INPUT_HW_MAX;
+		tapActiveHw[i] = INPUT_HW_MAX;
+		tapFrames[i] = 0;
+		tapGapFrames[i] = 0;
 		irFilterX[i].setParams(IR_MIN_CUTOFF, IR_BETA);
 		irFilterY[i].setParams(IR_MIN_CUTOFF, IR_BETA);
 		irSmoothInit[i] = false;
@@ -186,6 +196,9 @@ void WutInputDriver::stopAllRumble() {
 		rumbleRequest[i] = false;
 		menuRumbleFrames[i] = 0;
 		menuRumbleGapFrames[i] = 0;
+		tapPending[i] = false;
+		tapFrames[i] = 0;
+		tapGapFrames[i] = 0;
 	}
 	VPADStopMotor(VPAD_CHAN_0);
 }
@@ -204,6 +217,18 @@ void WutInputDriver::openHomeButtonOverlay() {
 void WutInputDriver::setRumble(int channel, bool rumble) {
 	if (channel >= 0 && channel < 4) {
 		rumbleRequest[channel] = rumble;
+	}
+}
+
+void WutInputDriver::pulse(int channel, Haptic kind, uint32_t sourceHw) {
+	if (kind == Haptic::Tap) {
+		// Only the device that was touched: a GamePad tap must not buzz the Wiimote
+		if (channel >= 0 && channel < 4) {
+			tapPending[channel] = true;
+			tapTargetHw[channel] = sourceHw;
+		}
+	} else {
+		setRumble(channel, true);
 	}
 }
 
@@ -244,70 +269,52 @@ void WutInputDriver::update() {
 				padData.hw_roll[INPUT_HW_DRC]  = vpadStatus.angle.y * 360.0f;
 				padData.hw_yaw[INPUT_HW_DRC]   = vpadStatus.angle.z * 360.0f;
 
-				// Touch Screen & Pointer Coordinates Mapping
-				bool drcTouched = (vpadStatus.tpNormal.touched != 0);
+				// Touch screen: one contact at most. The InputController turns it into taps and drags
+				TouchSample drcSample = { 0, 0.0f, 0.0f };
+				int drcSamples = 0;
 
-				if (drcTouched) {
+				if (vpadStatus.tpNormal.touched != 0) {
 					VPADTouchData calib;
 					VPADGetTPCalibratedPoint(VPAD_CHAN_0, &calib, &vpadStatus.tpNormal);
 
-					// DRC native touch space is 1280x720 -> scale to virtual video bounds
-					float posX = clampf((float)calib.x * (screenWidth / 1280.0f), 0.0f, screenWidth);
-					float posY = clampf((float)calib.y * (screenHeight / 720.0f), 0.0f, screenHeight);
-
-					padData.isTouch = true;
-					padData.validPointer = true;
-					padData.cursor_x = posX;
-					padData.cursor_y = posY;
-
-					drcLastTouchX = posX;
-					drcLastTouchY = posY;
+					// DRC native touch space is 1280x720
+					TouchMapToCanvas((float)calib.x, (float)calib.y, 1280.0f, 720.0f, screenWidth, screenHeight, drcSample.x, drcSample.y);
+					drcSamples = 1;
 				}
 
-				// Touch lifecycle button synthesis (INPUT_BTN_A)
-				if (drcTouched && !drcTouchedPrev) {
-					// Touch Down
-					padData.hw_buttons_d[INPUT_HW_DRC] |= INPUT_BTN_A;
-					padData.hw_buttons_h[INPUT_HW_DRC] |= INPUT_BTN_A;
-				} else if (drcTouched && drcTouchedPrev) {
-					// Touch Held
-					padData.hw_buttons_h[INPUT_HW_DRC] |= INPUT_BTN_A;
-				} else if (!drcTouched && drcTouchedPrev) {
-					// Touch Released
-					padData.hw_buttons_r[INPUT_HW_DRC] |= INPUT_BTN_A;
-
-					// Preserve pointer position on release frame
-					padData.isTouch = true;
-					padData.validPointer = true;
-					padData.cursor_x = drcLastTouchX;
-					padData.cursor_y = drcLastTouchY;
+				const TouchPoint drcTouch = drcTouchTracker.update(&drcSample, drcSamples);
+				if (drcTouch.phase != TouchPhase::None) {
+					padData.touchCount = 1;
+					padData.touch[0] = drcTouch;
+					padData.touchHw = INPUT_HW_DRC;
 				}
-
-				drcTouchedPrev = drcTouched;
 
 				// Remember this frame's held/analog state so a later tick
 				// with no new packet (still connected) can carry it forward
 				CarryForwardHwProfile(drcCache, padData, INPUT_HW_DRC);
 				drcCache.battery_level = padData.battery_level;
-				drcCache.isTouch       = padData.isTouch;
-				drcCache.validPointer  = padData.validPointer;
-				drcCache.cursor_x      = padData.cursor_x;
-				drcCache.cursor_y      = padData.cursor_y;
+				drcCache.touchCount    = padData.touchCount;
+				drcCache.touch[0]      = padData.touch[0];
+				drcCache.touchHw       = padData.touchHw;
 			} else if (vpadError == VPAD_READ_NO_SAMPLES || vpadError == VPAD_READ_BUSY) {
 				// No new packet arrived this tick, but the GamePad hasn't
 				// been reported disconnected either
 				if (drcCache.hw_connected[INPUT_HW_DRC]) {
 					CarryForwardHwProfile(padData, drcCache, INPUT_HW_DRC);
 					padData.battery_level = drcCache.battery_level;
-					padData.isTouch       = drcCache.isTouch;
-					padData.validPointer  = drcCache.validPointer;
-					padData.cursor_x      = drcCache.cursor_x;
-					padData.cursor_y      = drcCache.cursor_y;
+					// A finger that is down stays where it was; a touch that already ended or began is not repeated
+					if (drcCache.touchCount > 0 && (drcCache.touch[0].phase == TouchPhase::Began ||
+						drcCache.touch[0].phase == TouchPhase::Moved || drcCache.touch[0].phase == TouchPhase::Stationary)) {
+						padData.touchCount = 1;
+						padData.touch[0] = drcCache.touch[0];
+						padData.touch[0].phase = TouchPhase::Stationary;
+						padData.touchHw = INPUT_HW_DRC;
+					}
 				}
 			} else {
 				// A real error - treat as genuinely disconnected and stop carrying stale state forward
 				drcCache = InputPadData();
-				drcTouchedPrev = false;
+				drcTouchTracker.reset();
 			}
 		}
 
@@ -354,7 +361,7 @@ void WutInputDriver::update() {
 				padData.hw_buttons_h[INPUT_HW_WIIMOTE] = MapKPADCoreToGeneric(kpadStatus.hold);
 				padData.hw_buttons_r[INPUT_HW_WIIMOTE] = MapKPADCoreToGeneric(kpadStatus.release);
 
-				// Map IR pointer if active and DRC touch is not currently taking priority
+				// Map IR pointer if active (a touch on the GamePad takes the pointer over in the InputController)
 				if (kpadStatus.posValid && !padData.validPointer) {
 					float rawX = clampf((kpadStatus.pos.x * 0.5f + 0.5f) * screenWidth, 0.0f, screenWidth);
 					float rawY = clampf((kpadStatus.pos.y * 0.5f + 0.5f) * screenHeight, 0.0f, screenHeight);
@@ -443,7 +450,7 @@ void WutInputDriver::update() {
 			if (kpadCache[i].hw_connected[INPUT_HW_WIIMOTE]) {
 				padData.battery_level = kpadCache[i].battery_level;
 
-				// Carry the IR cursor forward too, but only if DRC touch hasn't already claimed pointer priority
+				// Carry the IR cursor forward too
 				if (!padData.validPointer && kpadCache[i].validPointer) {
 					padData.validPointer = true;
 					padData.isTouch = false;
@@ -501,6 +508,26 @@ void WutInputDriver::update() {
 		bool wantRumble = menuRumbleFrames[i] > 0;
 		bool doRumble = wantRumble && isRumbleEnabled();
 
+		// A recognized touch tap: one frame of the lightest pulse, with its own short gap. Only on the device that was touched.
+		static constexpr int kTapOnFrames = 1;
+		static constexpr int kTapGapFrames = 3;
+		if (tapPending[i]) {
+			tapPending[i] = false;
+			if (tapFrames[i] == 0 && tapGapFrames[i] == 0) {
+				tapFrames[i] = kTapOnFrames;
+				tapActiveHw[i] = tapTargetHw[i];
+			}
+		}
+		const bool tapOn = tapFrames[i] > 0 && isRumbleEnabled();
+		if (tapFrames[i] > 0) {
+			tapFrames[i]--;
+			if (tapFrames[i] == 0) tapGapFrames[i] = kTapGapFrames;
+		} else if (tapGapFrames[i] > 0) {
+			tapGapFrames[i]--;
+		}
+		const bool tapOnGamePad = tapOn && (tapActiveHw[i] == INPUT_HW_DRC || tapActiveHw[i] == INPUT_HW_MAX);
+		const bool tapOnWiimote = tapOn && tapActiveHw[i] != INPUT_HW_DRC;
+
 		if (menuRumbleFrames[i] > 0) {
 			menuRumbleFrames[i]--;
 			if (menuRumbleFrames[i] == 0) menuRumbleGapFrames[i] = kMenuRumbleGapFrames;
@@ -509,11 +536,13 @@ void WutInputDriver::update() {
 		}
 
 		if (padData.hw_connected[INPUT_HW_WIIMOTE] || padData.hw_connected[INPUT_HW_WUPC]) {
-			WPADControlMotor((WPADChan)i, doRumble ? TRUE : FALSE);
+			WPADControlMotor((WPADChan)i, (doRumble || tapOnWiimote) ? TRUE : FALSE);
 		}
 		if (i == 0) {
 			if (doRumble && padData.hw_connected[INPUT_HW_DRC]) {
 				VPADControlMotor(VPAD_CHAN_0, vpadRumblePattern, sizeof(vpadRumblePattern));
+			} else if (tapOnGamePad && padData.hw_connected[INPUT_HW_DRC]) {
+				VPADControlMotor(VPAD_CHAN_0, vpadTapPattern, sizeof(vpadTapPattern));
 			} else {
 				VPADStopMotor(VPAD_CHAN_0);
 			}

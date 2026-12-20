@@ -73,5 +73,7 @@ class GuiOptionBrowser : public GuiElement
 		GuiTrigger * trigA;
 		GuiTrigger * trigHeldA;
 
+		GuiScrollTouch scroll;		// scrolling by touch: a drag in the list, or a finger on the scrollbar
+
 		bool listChanged;
 };

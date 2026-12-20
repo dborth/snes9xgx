@@ -456,12 +456,20 @@ static void UpdateCursorPosition(int chan, int &pos_x, int &pos_y)
 
 	EmulatorVideoDriver* emuVideo = platform->getVideo()->getEmulatorVideo();
 
-	if (pad.validPointer)
+	// A finger on the touch screen aims where it is, whether it taps or drags: this reads the touch itself, not the
+	// menu's pointer (which a drag hides). Otherwise an IR pointer or a mouse does.
+	const TouchGesture& touch = controller[chan]->touch();
+	const bool touching = touch.active || touch.ended;
+	const float ptrX = touching ? touch.x : pad.cursor_x;
+	const float ptrY = touching ? touch.y : pad.cursor_y;
+	const bool ptrTouch = touching ? true : pad.isTouch;
+
+	if (touching || pad.validPointer)
 	{
 		int cursorX, cursorY;
 
 		// The video driver maps through the game's real on-screen placement (aspect correction, zoom, shift)
-		if (emuVideo && emuVideo->mapPointerToFrame(pad.cursor_x, pad.cursor_y, pad.isTouch, &cursorX, &cursorY))
+		if (emuVideo && emuVideo->mapPointerToFrame(ptrX, ptrY, ptrTouch, &cursorX, &cursorY))
 		{
 			pos_x = cursorX;
 			pos_y = cursorY;
@@ -469,8 +477,8 @@ static void UpdateCursorPosition(int chan, int &pos_x, int &pos_y)
 		else
 		{
 			// No driver mapping: assume the frame fills the whole canvas
-			pos_x = (int)((pad.cursor_x * SNES_WIDTH) / platform->getVideo()->getScreenWidth());
-			pos_y = (int)((pad.cursor_y * cursorHeight) / platform->getVideo()->getScreenHeight());
+			pos_x = (int)((ptrX * SNES_WIDTH) / platform->getVideo()->getScreenWidth());
+			pos_y = (int)((ptrY * cursorHeight) / platform->getVideo()->getScreenHeight());
 		}
 	}
 	else
@@ -509,6 +517,24 @@ static uint32_t StickToVirtualButtons(float stickX, float stickY, float substick
 }
 
 /****************************************************************************
+ * TouchFiring
+ *
+ * A tap on the touch screen fires the Super Scope and the Justifier (and clicks the Mouse), where it
+ * landed. A tap is over in a frame, so the trigger is held for a few, as a button press would be.
+ * Call once per frame, from controller 0's turn.
+ ***************************************************************************/
+static const int TOUCH_FIRE_FRAMES = 3;
+static int touchFireFrames = 0;
+
+static void UpdateTouchFiring()
+{
+	if (controller[0] && controller[0]->touch().tapped)
+		touchFireFrames = TOUCH_FIRE_FRAMES;
+	else if (touchFireFrames > 0)
+		touchFireFrames--;
+}
+
+/****************************************************************************
  * decodepad
  *
  * Reads the changes (buttons pressed, etc) from a controller and reports
@@ -529,6 +555,10 @@ static void decodepad (int chan, int emuChan)
 		virtual_jp[hw] = pad.hw_connected[hw] ? StickToVirtualButtons(
 			pad.hw_stickX[hw], pad.hw_stickY[hw], pad.hw_substickX[hw], pad.hw_substickY[hw]) : 0;
 	}
+
+	if (chan == 0)
+		UpdateTouchFiring();
+	const bool touchFiring = touchFireFrames > 0 && emuChan == 0;
 
 	offset = ((emuChan + 1) << 4);
 
@@ -567,6 +597,8 @@ static void decodepad (int chan, int emuChan)
 				}
 			}
 
+			if (i == 0 && touchFiring) button_pressed = true; // Fire
+
 			if (button_pressed)
 			{
 				if(i == 3 || i == 4) // turbo
@@ -599,6 +631,7 @@ static void decodepad (int chan, int emuChan)
 					button_pressed = true; break;
 				}
 			}
+			if (i == 0 && touchFiring) button_pressed = true; // Left button
 			S9xReportButton(offset + i, button_pressed);
 		}
 		offset = 0x81;
@@ -618,6 +651,7 @@ static void decodepad (int chan, int emuChan)
 					button_pressed = true; break;
 				}
 			}
+			if (i == 0 && touchFiring) button_pressed = true; // Trigger
 			S9xReportButton(offset + i, button_pressed);
 		}
 		offset = 0x83;
