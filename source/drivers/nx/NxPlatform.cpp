@@ -184,6 +184,7 @@ SystemEvent NxPlatform::getSystemEvent()
 		return SystemEvent::ShutdownRequested;
 
 	// Handles focus, operation mode and exit messages, calling our hook for each
+	bool waited = false;
 	while(true)
 	{
 		if(!appletMainLoop())
@@ -193,8 +194,13 @@ SystemEvent NxPlatform::getSystemEvent()
 		}
 
 		if(status != Status::Paused)
+		{
+			if(waited && videoDriver)
+				videoDriver->setFrameTimer(0);
 			return SystemEvent::None;
+		}
 
+		waited = true;
 		svcSleepThread(16000000LL);
 	}
 }
