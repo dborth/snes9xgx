@@ -282,6 +282,7 @@ void GuiGameBrowser::resetState()
 	state = STATE::DEFAULT;
 	stateChan = -1;
 	selectedItem = 0;
+	selectionReset = true;
 
 	for(int i=0; i<FILE_PAGESIZE; i++)
 	{
@@ -574,6 +575,27 @@ void GuiGameBrowser::update(InputController * controller)
 	}
 
 	endNavigation:
+
+	// A new listing starts at its first row, but a pointer resting on a row is what the person is
+	// looking at: let it pick the selection now, so the first row is not shown selected for a frame.
+	// (update() runs once per controller, channel 0 last: the request stays until all had their say.)
+	if(selectionReset && focus)
+	{
+		if(pad.validPointer)
+		{
+			for(int i=0; i<FILE_PAGESIZE && browser.pageIndex+i < browser.numEntries; ++i)
+			{
+				if(fileList[i]->isInside(pad.cursor_x, pad.cursor_y))
+				{
+					selectedItem = i;
+					browser.selIndex = browser.pageIndex + i;
+					break;
+				}
+			}
+		}
+		if(currentChan == 0)
+			selectionReset = false;
+	}
 
 	for(int i=0; i<FILE_PAGESIZE; ++i)
 	{
