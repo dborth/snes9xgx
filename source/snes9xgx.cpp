@@ -48,13 +48,11 @@ static WiiPlatform platformInstance;
 #elif __WIIU__
 #include "drivers/wut/WutPlatform.h"
 static WutPlatform platformInstance;
+#elif __SWITCH__
+#include "drivers/nx/NxPlatform.h"
+static NxPlatform platformInstance;
 #endif
-#ifdef __SWITCH__
-Platform* NxGetPlatform(); // drivers/nx/NxPlatform.cpp
-Platform* platform = NxGetPlatform();
-#else
 Platform* platform = &platformInstance;
-#endif
 
 AppRequest appRequest = AppRequest::NONE;
 char appPath[1024] = { 0 };

@@ -8,14 +8,6 @@
 #include <sys/stat.h>
 #include "NxPlatform.h"
 
-// The one Platform. A function, so that app code can reach it without including NxPlatform.h and so libnx:
-// its u8..u64 typedefs clash with the emulator core's
-Platform * NxGetPlatform()
-{
-	static NxPlatform instance;
-	return &instance;
-}
-
 // Called by libnx from inside appletMainLoop(), on the main thread, as the OS sends messages
 void NxPlatform::AppletHookCallback(AppletHookType type, void* param)
 {
