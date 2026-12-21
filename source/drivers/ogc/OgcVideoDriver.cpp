@@ -309,7 +309,7 @@ void OgcVideoDriver::startMenuVideo()
 	guMtxTransApply (GXmodelView2D, GXmodelView2D, 0.0F, 0.0F, -50.0F);
 	GX_LoadPosMtxImm(GXmodelView2D,GX_PNMTX0);
 
-	guOrtho(p,0,479,0,639,0,300);
+	guOrtho(p,0,480,0,640,0,300);
 	GX_LoadProjectionMtx(p, GX_ORTHOGRAPHIC);
 
 	GX_SetViewport(0,0,videoMode->fbWidth,videoMode->efbHeight,0,1);
