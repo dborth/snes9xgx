@@ -249,7 +249,7 @@ bool GuiCoverBrowser::start(CoverLayout newLayout, GuiPreviewPathResolver newRes
 	if(radius < 1)
 		radius = 1;
 
-	cache.reset(new GuiImageAsyncCache(plan.cacheCapacity, radius, boxW, boxH));
+	cache.reset(new GuiImageAsyncCache(plan.cacheCapacity, radius, GuiImageData::decodeWidthForBox(boxW), boxH));
 	cache->setTexturePool(plan.pool);
 
 	if(!listeningForRelease)

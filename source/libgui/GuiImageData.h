@@ -102,6 +102,12 @@ class GuiImageData
 		//!\param decoded Result of a prior decodeToRgba() call
 		//!\return true on success
 		bool uploadDecoded(DecodedImage && decoded);
+		//!The maxw to decode with so that an image can fill a box boxWidth design pixels wide.
+		//!A decode limit is in image pixels, and the two differ in width when the platform's
+		//!horizontal and vertical asset scales do. Pass the box height as maxh unchanged.
+		//!\param boxWidth Box width, in design-canvas pixels
+		//!\return Width limit, in image pixels
+		static int decodeWidthForBox(int boxWidth);
 		//!Decodes PNG data and fits it into a box of a given size, then masks it with
 		//!a rounded rectangle: the image is centred in the box (never scaled), anything
 		//!that falls outside the box or the rounded corners is cropped, and the mask edge

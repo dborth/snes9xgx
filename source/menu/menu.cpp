@@ -2183,7 +2183,7 @@ static int SaveListTask(void * arg)
 				{
 					memset(savebuffer, 0, SAVEBUFFERSIZE);
 					if(LoadFile(scrfile, SILENT))
-						data->thumbs[j] = GuiImageData::decodeToRgba(savebuffer, 64, 48);
+						data->thumbs[j] = GuiImageData::decodeToRgba(savebuffer, GuiImageData::decodeWidthForBox(64), 48);
 				}
 			}
 			if (platform->getFileSystem()->getPath(filepath, EmuSettings.saveDevice, EmuSettings.saveFolder, saves.filename[j])

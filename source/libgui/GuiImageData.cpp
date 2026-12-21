@@ -322,9 +322,13 @@ bool GuiImageData::uploadDecoded(DecodedImage && decoded)
 	}
 	else
 	{
-		// Caller fit this decode to an explicit maxw/maxh box (eg. a cover-art thumbnail)
-		width = w;
+		// Caller fit this decode to an explicit maxw/maxh box (eg. a cover-art thumbnail).
+		// A canvas unit is not square in output pixels when the two asset scales differ,
+		// so narrow the design width to keep the image's own proportions on screen
+		const PlatformConfig& config = platform->getConfig();
+		width = static_cast<int>(w * config.assetScaleY / config.assetScaleX + 0.5f);
 		height = h;
+		if(width < 1) width = 1;
 	}
 
 	return true;
@@ -410,6 +414,12 @@ bool GuiImageData::loadClipped(const uint8_t * pngData, int boxW, int boxH, floa
 	}
 
 	return uploadDecoded(std::move(out));
+}
+
+int GuiImageData::decodeWidthForBox(int boxWidth)
+{
+	const PlatformConfig& config = platform->getConfig();
+	return static_cast<int>(boxWidth * config.assetScaleX / config.assetScaleY + 0.5f);
 }
 
 bool GuiImageData::decodeImage(const uint8_t * pngData, int * outWidth, int * outHeight, int maxw, int maxh)
