@@ -13,6 +13,10 @@
 #include "../InputDriver.h"
 #include "../MousePointer.h"
 
+//!GameCube InputDriver, and the base of WiiInputDriver: PAD (GameCube), the
+//!per-frame channel loop, merging the per-hardware state, and menu rumble.
+//!Consoles with more hardware (the Wii) derive from it and use the protected hooks.
+//!\ingroup grp_ogc
 class OgcInputDriver : public InputDriver
 {
 	public:

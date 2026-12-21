@@ -12,6 +12,10 @@
 #include "../OgcInputDriver.h"
 #include "input/WiiUsbPads.h"
 
+//!Wii InputDriver: a GameCube's PAD input (OgcInputDriver) plus WPAD (Wiimote,
+//!Nunchuk, Classic Controller, Wii U Pro Controller) and a libwiidrc channel
+//!that lets a Wii app read a Wii U GamePad.
+//!\ingroup grp_ogc
 class WiiInputDriver : public OgcInputDriver
 {
 	public:

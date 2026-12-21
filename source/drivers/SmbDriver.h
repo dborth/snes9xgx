@@ -15,18 +15,20 @@
 //! Credentials/target for a single SMB share. All fields are plain
 //! null-terminated strings. A share with no credentials (guest access)
 //! leaves user/password empty.
+//!\ingroup grp_storage
 struct SmbShareInfo
 {
 	char host[64];      //!< server IP or hostname
 	char share[64];     //!< share name, eg. "games" (no leading/trailing slashes)
 	char user[32];      //!< "" for guest/anonymous
-	char password[32];
+	char password[32];  //!< "" for guest/anonymous
 };
 
 //! Result of a single connect() attempt. Deliberately mirrors MountResult's
 //! shape (see FileSystemDriver.h) but SMB gets its own enum since the
 //! failure modes are different (network down vs. auth/share rejected) and
 //! callers may want to tell those apart in the UI.
+//!\ingroup grp_storage
 enum class SmbConnectResult
 {
 	Success,
@@ -42,6 +44,8 @@ enum class SmbConnectResult
 //! connecting, so it must be cheap and must only read plain flags.
 typedef bool (*SmbCancelCheck)(void);
 
+//!Network-share driver. One instance is owned by each platform's FileSystemDriver and returned from FileSystemDriver::getSmb().
+//!\ingroup grp_storage
 class SmbDriver
 {
 	public:
@@ -50,6 +54,7 @@ class SmbDriver
 		//! One-time setup. Does not connect - just prepares whatever the
 		//! platform needs before a connect() can succeed.
 		virtual void init() = 0;
+		//! Disconnects if connected and releases whatever init() set up.
 		virtual void shutdown() = 0;
 
 		//! True if the network is already up, i.e. connect() won't first have to
@@ -82,6 +87,7 @@ class SmbDriver
 		//! currently connected.
 		virtual void disconnect() = 0;
 
+		//! \return true while a share is connected and mounted
 		virtual bool isConnected() const = 0;
 
 		//! devoptab-style mount path (eg. "smb:/"), or "" if not currently

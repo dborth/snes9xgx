@@ -12,8 +12,12 @@
 #include "InputData.h"
 #include "TouchGesture.h"
 
+//!Logical controller for one input channel. Translates an InputPadData snapshot (sideways Wiimote mapping, analog stick to
+//!direction conversion, optional stick-driven pointer) and drives the accelerating repeat-delay timing for UI navigation.
+//!\ingroup grp_input
 class InputController {
 public:
+	//!\param channel Controller channel (0-3) this controller reports for
 	InputController(int channel);
 	~InputController() = default;
 
@@ -26,12 +30,15 @@ public:
 
 	//! Configuration
 	void setSideways(bool s) { sideways = s; }
+	//!\return true if the Wiimote is held sideways
 	bool isSideways() const { return sideways; }
+	//!\return the channel this controller reports for (see setChannel())
 	int getChannel() const { return channel; }
 
 	//! In the menu the left analog stick moves the pointer, like a mouse, instead of stepping
 	//! through the elements; the D-pad still does that. Off by default: the game reads the same
 	//! pad state, and must not see a stick-driven cursor. See SetStickPointerEnabled().
+	//!\param enabled true to let the left stick drive the pointer
 	void setStickPointer(bool enabled);
 
 	//! Temporarily overrides the channel this controller reports via getChannel().
@@ -54,17 +61,25 @@ public:
 	void swallowTap() { touchRecognizer.swallowTap(); }
 	//! Seconds of the most recent frame, as update() was given it
 	float getDeltaTime() const { return lastDeltaTime; }
+	//! The tuning values of the touch recognizer (thresholds, fling and tap timing), adjustable at run time
 	TouchTuning& touchTuning() { return touchRecognizer.tuning; }
 
+	//!\return true if any button in the mask was pressed this frame (INPUT_BTN_* / INPUT_TRIGGER_*)
 	bool isPressed(uint32_t logicalButtonMask) const;
+	//!\return true if any button in the mask is held this frame
 	bool isHeld(uint32_t logicalButtonMask) const;
+	//!\return true if the primary ("accept") button was pressed this frame: A, or 2 when sideways
 	bool isPrimaryPressed() const;
+	//!\return true if the secondary ("cancel") button was pressed this frame: B, or 1 when sideways
 	bool isSecondaryPressed() const;
 
 	//! Navigation Helpers (Accounts for orientation and scroll delays)
 	bool up() const;
+	//!\return true when a step down is due (initial press, then auto-repeat while held)
 	bool down() const;
+	//!\return true when a step left is due (initial press, then auto-repeat while held)
 	bool left() const;
+	//!\return true when a step right is due (initial press, then auto-repeat while held)
 	bool right() const;
 
 private:
@@ -130,8 +145,11 @@ private:
 	float holdDuration;
 };
 
+//!The per-channel controllers, indexed by channel (0-3): the objects GuiElement::update() and GuiTrigger are evaluated against.
+//!Filled by InitUserInputControllers() and updated once per frame by the platform's InputDriver.
 extern InputController* controller[4];
 
+//!Creates the four per-channel InputController objects. Safe to call more than once: channels that already have one are left alone.
 void InitUserInputControllers();
 
 //! Turns the left-stick pointer on (menu) or off (game) for every controller

@@ -27,6 +27,8 @@ class WutInputDriver : public InputDriver {
 		void setRumble(int channel, bool rumble) override;
 		void pulse(int channel, Haptic kind, uint32_t sourceHw = INPUT_HW_MAX) override;
 
+		//!Opens the Wii U system HOME-button overlay on demand. HOME itself is reported
+		//!to the app as INPUT_BTN_HOME and is not handled by the OS.
 		void openHomeButtonOverlay();
 
 	protected:

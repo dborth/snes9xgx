@@ -40,8 +40,10 @@ struct WutMesh
 //!One recorded UI draw (image, glyph quad or flat rectangle). The renderers
 //!record these instead of drawing immediately, and WutVideoDriver replays the
 //!whole list once for the TV and once for the GamePad (see flushDrawQueue()).
+//!\ingroup grp_wut
 struct WutDrawCmd
 {
+	//!Which shader a queued draw goes through
 	enum class Kind : uint8_t
 	{
 		Texture,        //!<textured quad through Texture2DShader, shader-side angle/offset/scale
@@ -69,6 +71,7 @@ struct WutDrawCmd
 //!UI always reaches both screens; there's no separate dual-display mode.
 //!UI draws are recorded into a list and replayed per target (one context
 //!switch each) rather than switching targets around every single draw.
+//!\ingroup grp_wut
 class WutVideoDriver : public VideoDriver
 {
 	public:
@@ -195,9 +198,11 @@ class WutVideoDriver : public VideoDriver
 };
 
 //!GX2-backed ImageRenderer for GuiImage/GuiImageData, using Texture2DShader.
+//!\ingroup grp_wut
 class WutImageRenderer : public ImageRenderer
 {
 	public:
+		//!\param driver The video driver draws are queued on
 		WutImageRenderer(WutVideoDriver * driver);
 
 		void * createTexture(int width, int height) override;
@@ -220,9 +225,11 @@ class WutImageRenderer : public ImageRenderer
 
 //!GX2-backed GlyphRenderer for GuiTextRenderer, using Texture2DShader for
 //!glyph quads and ColorShader for solid "feature" rectangles.
+//!\ingroup grp_wut
 class WutGlyphRenderer : public GlyphRenderer
 {
 	public:
+		//!\param driver The video driver draws are queued on
 		WutGlyphRenderer(WutVideoDriver * driver);
 
 		void* createTexture(uint16_t width, uint16_t height) override;

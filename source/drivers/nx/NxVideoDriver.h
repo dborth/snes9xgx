@@ -52,6 +52,15 @@ struct NxVertex
 //!\ingroup grp_nx
 class NxEmulatorVideo;
 
+//!Switch VideoDriver: deko3d. The UI is always rendered at 1920x1080 and the system scales that
+//!to the panel in handheld mode, so docking and undocking need no change here. The design
+//!canvas (640x480) is stretched to fill it, per axis, as on the Wii U.
+//!
+//!Draws are recorded straight into the frame's command buffer, with their vertices written to a
+//!per-frame arena. Two frames are in flight: render() submits one and, at the start of the next,
+//!waits for the frame before it to retire. Anything freed while a frame may still use it
+//!(textures, meshes) is held back until that frame has retired.
+//!\ingroup grp_nx
 class NxVideoDriver : public VideoDriver
 {
 	public:

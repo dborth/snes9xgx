@@ -39,6 +39,11 @@ bool SaneIOS(uint32_t ios);
 
 void NotifyWiiShutdownRequested();
 
+//!Wii Platform, built on the shared GC/Wii driver set (OgcVideoDriver,
+//!OgcAudioDriver, OgcThreadDriver), WiiInputDriver (the GameCube pads plus the
+//!Wiimote and its extensions) and WiiFileSystemDriver
+//!for hot-pluggable SD/USB/DVD.
+//!\ingroup grp_ogc
 class WiiPlatform : public Platform
 {
 	public:

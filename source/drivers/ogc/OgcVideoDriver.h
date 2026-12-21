@@ -11,6 +11,8 @@
 #include "OgcEmulatorVideo.h"
 #include "../VideoDriver.h"
 
+//!GC/Wii VideoDriver: raw GX, double-buffered XFB.
+//!\ingroup grp_ogc
 class OgcVideoDriver : public VideoDriver
 {
 	public:
@@ -53,6 +55,8 @@ class OgcVideoDriver : public VideoDriver
 		OgcEmulatorVideo* emulatorVideo = nullptr;
 };
 
+//!GX-backed ImageRenderer for GuiImage/GuiImageData textures.
+//!\ingroup grp_ogc
 class OgcImageRenderer : public ImageRenderer
 {
 	public:
@@ -82,6 +86,9 @@ class OgcImageRenderer : public ImageRenderer
 //!after GX_DrawDone()).
 void OgcFreeRetiredMeshes();
 
+//!GX-backed GlyphRenderer for GuiTextRenderer. Tracks its own GX vertex
+//!format index (see setVertexFormat()) so it can be reused across draws.
+//!\ingroup grp_ogc
 class OgcGlyphRenderer : public GlyphRenderer {
 	private:
 		uint8_t vertexIndex;
@@ -89,6 +96,7 @@ class OgcGlyphRenderer : public GlyphRenderer {
 		bool textureCacheStale;	//!< glyph texture memory has changed since the texture cache was last invalidated
 
 	public:
+		//!\param vtxFmtIndex GX vertex format slot this renderer's draws use
 		OgcGlyphRenderer(uint8_t vtxFmtIndex = GX_VTXFMT1);
 		~OgcGlyphRenderer() override;
 
@@ -101,5 +109,6 @@ class OgcGlyphRenderer : public GlyphRenderer {
 		void drawQuad(void* texture, int16_t screenX, int16_t screenY, uint16_t width, uint16_t height, const PixelColor& color) override;
 		void drawFeature(int16_t screenX, int16_t screenY, uint16_t width, uint16_t height, const PixelColor& color) override;
 
+		//!Changes which GX vertex format slot subsequent draws use.
 		void setVertexFormat(uint8_t vtxFmtIndex);
 };

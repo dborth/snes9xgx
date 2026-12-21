@@ -241,6 +241,7 @@ void NxVideoDriver::shutdown()
 // Frames elapsed on the system clock at 60000/1001 Hz. The system tick runs at armGetSystemTickFreq() (19.2 MHz)
 int64_t NxVideoDriver::clockFrames() const
 {
+	// Frames elapsed at 60000/1001 Hz. The system tick runs at armGetSystemTickFreq() (19.2 MHz)
 	const uint64_t elapsed = armGetSystemTick() - startTick;
 	return (int64_t)((elapsed * 60000ULL) / ((uint64_t)armGetSystemTickFreq() * 1001ULL));
 }

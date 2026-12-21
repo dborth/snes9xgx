@@ -97,10 +97,11 @@ static void FillStatFromSmb2(struct stat * st, const smb2_stat_64 & src)
  * connection with pread/pwrite (explicit offsets) rather than depending on
  * an internal libsmb2 seek position.
  ***************************************************************************/
+//!Per-open-file state for the smb: devoptab file callbacks.
 struct SmbFileState
 {
-	smb2fh * fh;
-	uint64_t offset;
+	smb2fh * fh;     //!< libsmb2 handle of the open file
+	uint64_t offset; //!< Current read/write position, passed explicitly to smb2_pread/smb2_pwrite
 };
 
 static int smb_open_r(struct _reent *, void * fileStruct, const char * path, int flags, int)
@@ -231,9 +232,10 @@ static int smb_rmdir_r(struct _reent *, const char * path)
 /****************************************************************************
  * Directory iteration
  ***************************************************************************/
+//!Per-open-directory state for the smb: devoptab directory callbacks.
 struct SmbDirState
 {
-	smb2dir * dir;
+	smb2dir * dir; //!< libsmb2 handle of the directory being iterated
 };
 
 static DIR_ITER * smb_diropen_r(struct _reent *, DIR_ITER * dirState, const char * path)
@@ -312,10 +314,11 @@ static devoptab_t BuildSmbDevoptab()
 /****************************************************************************
  * Connect wait loop
  ***************************************************************************/
+//!State shared between a connect attempt and its completion callback.
 struct ConnectWait
 {
-	volatile bool finished;
-	int status;
+	volatile bool finished; //!< set by the callback once the connect has completed (or failed)
+	int status;             //!< libsmb2 status passed to the callback; 0 on success
 };
 
 static void ConnectCallback(struct smb2_context *, int status, void *, void * privateData)
@@ -325,12 +328,13 @@ static void ConnectCallback(struct smb2_context *, int status, void *, void * pr
 	wait->finished = true;
 }
 
+//!How WaitForConnect() ended.
 enum class WaitResult
 {
-	Finished,
-	TimedOut,
-	Cancelled,
-	Failed
+	Finished,  //!< the connect callback ran (check ConnectWait::status)
+	TimedOut,  //!< no answer within the connect deadline
+	Cancelled, //!< the SmbCancelCheck asked to stop
+	Failed     //!< a network or service error, see getLastError()
 };
 
 static WaitResult WaitForConnect(smb2_context * ctx, ConnectWait & wait, SmbCancelCheck cancelCheck)
