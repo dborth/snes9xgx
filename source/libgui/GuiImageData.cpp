@@ -271,6 +271,50 @@ GuiImageData::DecodedImage GuiImageData::decodeToRgba(const uint8_t * pngData, i
 	return out;
 }
 
+//!Gives each fully transparent pixel the average color of its visible neighbours.
+//!Bilinear filtering blends RGB without regard to alpha, so whatever color an image
+//!editor left in those pixels (often white) would show as a fringe around the edges
+//!wherever the image is scaled, rotated or drawn between pixels.
+//!Alpha is unchanged, so the pass can work in place.
+static void BleedTransparentEdges(uint8_t * rgba, int width, int height)
+{
+	for(int y = 0; y < height; ++y)
+	{
+		for(int x = 0; x < width; ++x)
+		{
+			uint8_t * p = rgba + (static_cast<size_t>(y) * width + x) * 4;
+			if(p[3] != 0)
+				continue;
+
+			unsigned int r = 0, g = 0, b = 0, n = 0;
+			for(int ny = y - 1; ny <= y + 1; ++ny)
+			{
+				for(int nx = x - 1; nx <= x + 1; ++nx)
+				{
+					if(nx < 0 || ny < 0 || nx >= width || ny >= height)
+						continue;
+
+					const uint8_t * q = rgba + (static_cast<size_t>(ny) * width + nx) * 4;
+					if(q[3] == 0)
+						continue;
+
+					r += q[0];
+					g += q[1];
+					b += q[2];
+					++n;
+				}
+			}
+
+			if(n > 0)
+			{
+				p[0] = static_cast<uint8_t>(r / n);
+				p[1] = static_cast<uint8_t>(g / n);
+				p[2] = static_cast<uint8_t>(b / n);
+			}
+		}
+	}
+}
+
 bool GuiImageData::uploadDecoded(DecodedImage && decoded)
 {
 	if(!decoded.valid())
@@ -297,6 +341,10 @@ bool GuiImageData::uploadDecoded(DecodedImage && decoded)
 		if(!newTexture)
 			return false;
 	}
+
+	// A pooled (RGB565) texture has no alpha, so there are no transparent edges to fix
+	if(!pooled)
+		BleedTransparentEdges(decoded.rgba.get(), w, h);
 
 	platform->getVideo()->getImageRenderer()->loadTextureData(newTexture, decoded.rgba.get(), w, h);
 
