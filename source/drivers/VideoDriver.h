@@ -16,6 +16,7 @@
 
 #include "Mesh.h"
 #include "TexturePool.h"
+#include "ViewTransform.h"
 
 // PixelColor and MeshVertex live in Mesh.h so host builds can use them without FreeType
 
@@ -33,9 +34,10 @@ class VideoDriver
 	public:
 		virtual ~VideoDriver() = default;
 
-		//!\param width Design canvas width in pixels
-		//!\param height Design canvas height in pixels
-		virtual void init(int width, int height) = 0;
+		//!\param canvasHeight Design canvas height. The width follows the screen's shape
+		//!(see ViewTransform::CanvasWidth() and getScreenWidth())
+		//!\param aspect The shape of the screen, or Auto to ask the system
+		virtual void init(int canvasHeight, DisplayAspect aspect = DisplayAspect::Auto) = 0;
 		//!Releases the video backend. Call after every other user of the renderers has finished.
 		virtual void shutdown() = 0;
 
@@ -47,9 +49,9 @@ class VideoDriver
 		//! Clears the current frame buffer
 		virtual void clearScreen(const PixelColor& color) = 0;
 
-		//!\return the design canvas width in pixels (as passed to init())
+		//!\return the design canvas width: 640 on 4:3, 856 on 16:9. Units are square on screen
 		virtual int getScreenWidth() const = 0;
-		//!\return the design canvas height in pixels (as passed to init())
+		//!\return the design canvas height (as passed to init()): 480
 		virtual int getScreenHeight() const = 0;
 		//!\return the number of frames rendered so far (incremented once per render())
 		virtual uint32_t getFrameTimer() = 0;
@@ -64,16 +66,35 @@ class VideoDriver
 		//!\return the nominal frame period in seconds (1/getRefreshRate()); not a measured time
 		virtual float getDeltaTime() const = 0;
 
-		//! Ratio of physical render-target pixels to design-canvas pixels
-		//! (the width/height passed to init()). Greater than 1.0 wherever
-		//! the driver upscales the design canvas to fill a higher-resolution.
-		virtual float getUIScale() const { return 1.0f; }
+		//!\return where the canvas sits on the main render target
+		const ViewTransform& getView() const { return view; }
+		//!\return target pixels per design unit that text should be rasterized at, horizontally.
+		//!Differs from getTextScaleY() where pixels are not square (Wii/GameCube on 16:9)
+		float getTextScaleX() const { return textScaleX; }
+		//!\return vertical counterpart of getTextScaleX()
+		float getTextScaleY() const { return textScaleY; }
+		//!\return the larger of the two, for sizing things by their finest detail (eg. edge feathering)
+		float getUIScale() const { return textScaleX > textScaleY ? textScaleX : textScaleY; }
 
 		//!\return the renderer GuiImage/GuiImageData draw through
 		virtual ImageRenderer* getImageRenderer() = 0;
 		//!\return the renderer GuiTextRenderer draws glyphs through
 		virtual GlyphRenderer* getGlyphRenderer() = 0;
 		virtual EmulatorVideoDriver* getEmulatorVideo() = 0;
+
+	protected:
+		//!Takes a canvas placement as the main one. Drivers with more than one target
+		//!then raise the text scales to their sharpest
+		void setView(const ViewTransform& transform)
+		{
+			view = transform;
+			textScaleX = transform.scaleX;
+			textScaleY = transform.scaleY;
+		}
+
+		ViewTransform view;
+		float textScaleX = 1.0f;
+		float textScaleY = 1.0f;
 };
 
 //!Platform image/texture backend GuiImageData and GuiImage delegate to.

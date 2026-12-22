@@ -171,12 +171,11 @@ void NxEmulatorVideo::resetVideo()
 
 	placement = { x, y, w, h };
 
-	const float toCanvasX = (float)videoDriver->getScreenWidth() / targetW;
-	const float toCanvasY = (float)videoDriver->getScreenHeight() / targetH;
-	quadX = placement.x * toCanvasX;
-	quadY = placement.y * toCanvasY;
-	quadWidth = placement.w * toCanvasX;
-	quadHeight = placement.h * toCanvasY;
+	const ViewTransform& view = videoDriver->getView();
+	quadX = (placement.x - view.x) / view.scaleX;
+	quadY = (placement.y - view.y) / view.scaleY;
+	quadWidth = placement.w / view.scaleX;
+	quadHeight = placement.h / view.scaleY;
 
 	// Record where/how big the quad is so we can composite gameScreenPng
 	// back at the exact spot and size it was actually drawn at.
@@ -191,8 +190,8 @@ void NxEmulatorVideo::resetVideo()
 /****************************************************************************
  * mapPointerToFrame
  *
- * The pointer is reported in UI-canvas coordinates, which span the whole
- * screen, so they are a fraction of it. That is mapped through the game's
+ * The pointer is reported in UI-canvas coordinates. The canvas's place on the
+ * screen gives a screen position, which is mapped through the game's
  * placement to a position in the SNES coordinate space.
  ***************************************************************************/
 bool NxEmulatorVideo::mapPointerToFrame(float canvasX, float canvasY, bool, int* frameX, int* frameY)
@@ -202,8 +201,9 @@ bool NxEmulatorVideo::mapPointerToFrame(float canvasX, float canvasY, bool, int*
 	if (placement.w <= 0.0f || placement.h <= 0.0f) // resetVideo() hasn't run yet
 		return false;
 
-	const float px = (canvasX / (float)videoDriver->getScreenWidth()) * (float)videoDriver->getTargetWidth();
-	const float py = (canvasY / (float)videoDriver->getScreenHeight()) * (float)videoDriver->getTargetHeight();
+	const ViewTransform& view = videoDriver->getView();
+	const float px = view.x + canvasX * view.scaleX;
+	const float py = view.y + canvasY * view.scaleY;
 
 	float u = (px - placement.x) / placement.w;
 	float v = (py - placement.y) / placement.h;

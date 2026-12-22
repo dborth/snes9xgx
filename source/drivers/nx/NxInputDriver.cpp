@@ -279,8 +279,6 @@ void NxInputDriver::stopAllRumble() {
 }
 
 void NxInputDriver::update() {
-	const float screenWidth = (float)platform->getVideo()->getScreenWidth();
-	const float screenHeight = (float)platform->getVideo()->getScreenHeight();
 	const float deltaTime = platform->getVideo()->getDeltaTime();
 
 	// Touch is read once and belongs to channel 0. Every contact goes to the tracker, which follows the first finger
@@ -293,7 +291,7 @@ void NxInputDriver::update() {
 				TouchSample& s = lastTouches[lastTouchCount++];
 				s.id = (int32_t)touch.touches[k].finger_id;
 				TouchMapToCanvas((float)touch.touches[k].x, (float)touch.touches[k].y, kTouchWidth, kTouchHeight,
-					screenWidth, screenHeight, s.x, s.y);
+					platform->getVideo()->getView(), s.x, s.y);
 			}
 		}
 		// (a frame that brings no state at all repeats the last one, rather than lifting the finger)
@@ -344,7 +342,7 @@ void NxInputDriver::update() {
 		// USB mouse, on channel 0: its own hardware profile for the buttons, and the pointer while it is
 		// being used. A touch takes the pointer over for as long as the screen is touched (see InputController).
 		if (i == 0)
-			mousePointer.apply(platform->getMouse(), deltaTime, (int)screenWidth, (int)screenHeight, padData);
+			mousePointer.apply(platform->getMouse(), deltaTime, platform->getVideo()->getScreenWidth(), platform->getVideo()->getScreenHeight(), padData);
 
 		// Merge the aggregate state
 		for (uint32_t hw = 0; hw < INPUT_HW_MAX; hw++) {

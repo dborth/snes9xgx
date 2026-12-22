@@ -122,7 +122,8 @@ class GuiCoverBrowser : public GuiElement
 		GuiTrigger trigPrimary;
 		GuiText * title;
 		int titleIndex = -1;
-		static const int GRID_LABELS = 10;
+		static const int GRID_LABELS = 16;	//!< most grid cells: 2 rows of 8
+		int gridCols = 5;					//!< grid columns that fit the card
 		GuiText * gridLabel[GRID_LABELS];
 		int gridLabelIndex[GRID_LABELS];
 		bool gridLabelSelected[GRID_LABELS];

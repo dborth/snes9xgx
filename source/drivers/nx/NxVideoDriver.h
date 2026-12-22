@@ -43,7 +43,7 @@ struct NxVertex
 
 //!Switch VideoDriver: deko3d. The UI is always rendered at 1920x1080 and the system scales that
 //!to the panel in handheld mode, so docking and undocking need no change here. The design
-//!canvas (640x480) is stretched to fill it, per axis, as on the Wii U.
+//!canvas is 16:9 (856x480) and placed on it by a viewport.
 //!
 //!Draws are recorded straight into the frame's command buffer, with their vertices written to a
 //!per-frame arena. Two frames are in flight: render() submits one and, at the start of the next,
@@ -66,7 +66,7 @@ class NxVideoDriver : public VideoDriver
 	public:
 		NxVideoDriver();
 		~NxVideoDriver() override;
-		void init(int width, int height) override;
+		void init(int canvasHeight, DisplayAspect aspect) override;
 		void shutdown() override;
 		void startMenuVideo() override;
 		void renderMenu() override;
@@ -79,7 +79,6 @@ class NxVideoDriver : public VideoDriver
 		void consumeFrameTick() override;
 		int getRefreshRate() const override { return 60; }
 		float getDeltaTime() const override { return 1.0f / 60.0f; }
-		float getUIScale() const override { return uiScale; }
 		ImageRenderer* getImageRenderer() override { return imageRenderer; }
 		GlyphRenderer* getGlyphRenderer() override { return glyphRenderer; }
 		EmulatorVideoDriver* getEmulatorVideo() override;
@@ -180,7 +179,6 @@ class NxVideoDriver : public VideoDriver
 
 		int screenWidth = 0;
 		int screenHeight = 0;
-		float uiScale = 1.0f;
 		PixelColor clearColor = { 0, 0, 0, 255 };
 		uint64_t startTick = 0;
 		// getFrameTimer() is the frames the clock has counted less this offset, so the counter can be set,

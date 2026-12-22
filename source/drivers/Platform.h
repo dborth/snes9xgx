@@ -59,14 +59,12 @@ enum class SystemEvent
 //!\ingroup grp_pal
 struct PlatformConfig
 {
-	int canvasWidth;  //!< Design canvas width in pixels (eg. 640)
-	int canvasHeight; //!< Design canvas height in pixels (eg. 480)
-	//!Horizontal ratio of source art pixels to design-canvas pixels.
-	//!GuiImageData divides a decoded PNG's width by this to get its design size.
-	//!1.0 means the art is authored at canvas resolution.
-	float assetScaleX = 1.0f;
-	//!Vertical counterpart of assetScaleX.
-	float assetScaleY = 1.0f;
+	int canvasHeight = 480; //!< Design canvas height. The width follows the screen's shape, see VideoDriver::getScreenWidth()
+	//!The shape of the screen. Auto asks the system; set it for a GameCube on a 16:9 TV
+	DisplayAspect displayAspect = DisplayAspect::Auto;
+	//!Pixels of bundled art per design unit: 1 for the SD set, 2.25 for one drawn for 1080p.
+	//!One number for both axes, as units are square.
+	float assetScale = 1.0f;
 };
 
 //!Composition root for a platform. Owns the five concrete drivers below

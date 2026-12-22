@@ -11,18 +11,17 @@
 
 #include <cmath>
 #include "InputData.h"
+#include "ViewTransform.h"
 
 //!Maps a position on a touch panel (rawW x rawH native units) onto the design canvas, clamped to it.
-//!Every touch driver goes through this, so a change of canvas shape (widescreen) is made in one place.
+//!Every touch driver goes through this, so bars or overhang around the canvas are handled in one place.
+//!\param view Where the canvas sits on the screen the panel covers
 static inline void TouchMapToCanvas(float rawX, float rawY, float panelW, float panelH,
-	float canvasW, float canvasH, float& x, float& y)
+	const ViewTransform& view, float& x, float& y)
 {
-	float u = panelW > 0.0f ? rawX / panelW : 0.0f;
-	float v = panelH > 0.0f ? rawY / panelH : 0.0f;
-	u = u < 0.0f ? 0.0f : (u > 1.0f ? 1.0f : u);
-	v = v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
-	x = u * canvasW;
-	y = v * canvasH;
+	const float u = panelW > 0.0f ? rawX / panelW : 0.0f;
+	const float v = panelH > 0.0f ? rawY / panelH : 0.0f;
+	view.toCanvas(u, v, x, y);
 }
 
 //!One contact a panel reports this frame, already in canvas pixels

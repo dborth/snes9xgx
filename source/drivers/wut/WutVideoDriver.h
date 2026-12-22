@@ -78,7 +78,7 @@ class WutVideoDriver : public VideoDriver
 		WutVideoDriver();
 		~WutVideoDriver() override;
 
-		void init(int width, int height) override;
+		void init(int canvasHeight, DisplayAspect aspect) override;
 		void shutdown() override;
 		void renderMenu() override;
 		void startMenuVideo() override;
@@ -93,14 +93,14 @@ class WutVideoDriver : public VideoDriver
 
 		int getRefreshRate() const override;
 		float getDeltaTime() const override;
-		float getUIScale() const override { return uiScale; }
-
 		//!Physical pixel size of a render target (the TV follows the console's
-		//!output setting, the GamePad is always 854x480). Unrelated to the
-		//!design canvas returned by getScreenWidth()/getScreenHeight(), which
-		//!is stretched onto each target independently per axis.
+		//!output setting, the GamePad is always 854x480). The design canvas is
+		//!placed on each by getTargetView().
 		int getTargetWidth(OutputTarget target) const { return targetWidth[(int)target]; }
 		int getTargetHeight(OutputTarget target) const { return targetHeight[(int)target]; }
+		//!\return where the design canvas sits on that output. The canvas has the TV's shape,
+		//!so the GamePad shows bars at the sides when the TV is 4:3
+		const ViewTransform& getTargetView(OutputTarget target) const { return targetView[(int)target]; }
 
 		ImageRenderer* getImageRenderer() override { return imageRenderer; }
 		GlyphRenderer* getGlyphRenderer() override { return glyphRenderer; }
@@ -181,13 +181,13 @@ class WutVideoDriver : public VideoDriver
 		bool gpuFramesInFlight = false;   // a pipelined frame was submitted and not yet retired/drained
 		OSTime lastSubmitTimeStamp = 0;   // GX2 timestamp of that submit
 
-		// Queries GX2's current TV scan mode/aspect ratio and derives the
-		// physical TV and DRC target dims
-		void computeUIScale();
+		// Sets the bound context's viewport to the canvas's place on `target`, or to all of it
+		void setCanvasViewport(OutputTarget target) const;
+		void setFullViewport(OutputTarget target) const;
 
 		int screenWidth;
 		int screenHeight;
-		float uiScale = 1.0f;
+		ViewTransform targetView[OUTPUT_TARGET_COUNT];
 		int targetWidth[OUTPUT_TARGET_COUNT] = { 0, 0 };
 		int targetHeight[OUTPUT_TARGET_COUNT] = { 0, 0 };
 		PixelColor clearColor;

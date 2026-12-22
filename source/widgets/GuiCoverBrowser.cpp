@@ -29,7 +29,7 @@
 #define FLOW_THUMB_W		40
 #define FLOW_THUMB_H		10
 #define FLOW_PREFETCH		6		// covers kept ready either side of the selection
-#define GRID_COLS			5
+#define GRID_MIN_GAP		9		// columns: as many as fit with at least this between them
 #define GRID_ROWS			2
 #define GRID_CELL_W			104
 #define GRID_CELL_H			76
@@ -41,7 +41,7 @@
 									// clear of the selected cell's highlight
 #define GRID_BAR_W			6
 #define GRID_BAR_RIGHT		16		// the scroll bar's distance from the card's right edge
-#define GRID_PREFETCH		(GRID_COLS * GRID_ROWS)
+#define GRID_PREFETCH		(gridCols * GRID_ROWS)
 #define TOUCH_TRACK_ABOVE	28		// a finger takes hold of the scroll bar from this far above it,
 #define TOUCH_TRACK_BELOW	10		// and this far below it
 #define TRACK_GRAB			14		// how far from a scroll bar a press still takes hold of it
@@ -77,6 +77,8 @@ GuiCoverBrowser::GuiCoverBrowser(int w, int h, int stripHIn, int barHIn, GuiImag
 	: stripH(stripHIn), barH(barHIn), chrome(this, w, h, stripHIn, barHIn, VIEW_SWITCH_INSET), defaultCover(defaultCoverImage), iconStar(starIcon)
 {
 	width = w;
+	gridCols = (w - GRID_MARGIN_L - GRID_MARGIN_R + GRID_MIN_GAP) / (GRID_CELL_W + GRID_MIN_GAP);
+	gridCols = std::max(2, std::min(gridCols, GRID_LABELS / GRID_ROWS)); // one label per cell
 	height = h;
 	selectable = true;
 	focus = 0;
@@ -249,7 +251,7 @@ bool GuiCoverBrowser::start(CoverLayout newLayout, GuiPreviewPathResolver newRes
 	if(radius < 1)
 		radius = 1;
 
-	cache.reset(new GuiImageAsyncCache(plan.cacheCapacity, radius, GuiImageData::decodeWidthForBox(boxW), boxH));
+	cache.reset(new GuiImageAsyncCache(plan.cacheCapacity, radius, boxW, boxH));
 	cache->setTexturePool(plan.pool);
 
 	if(!listeningForRelease)
@@ -369,8 +371,8 @@ void GuiCoverBrowser::requestMissing()
 	}
 	else
 	{
-		lo = topRow * GRID_COLS;
-		hi = lo + GRID_COLS * GRID_ROWS - 1;
+		lo = topRow * gridCols;
+		hi = lo + gridCols * GRID_ROWS - 1;
 	}
 	if(lo < 0) lo = 0;
 	if(hi > n - 1) hi = n - 1;
@@ -530,7 +532,7 @@ void GuiCoverBrowser::updateFlowTouch(InputController * controller)
 void GuiCoverBrowser::updateGridTouch(InputController * controller)
 {
 	const int n = browser.numEntries;
-	const int rowsTotal = (n + GRID_COLS - 1) / GRID_COLS;
+	const int rowsTotal = (n + gridCols - 1) / gridCols;
 
 	if(!trackVisible)
 	{
@@ -558,7 +560,7 @@ void GuiCoverBrowser::updateGridTouch(InputController * controller)
 	if(gridScroll.update(controller, m, first))
 	{
 		topRow = first;
-		const int keep = CoverFlowLayout::GridKeepVisible(browser.selIndex, GRID_COLS, first, GRID_ROWS, n);
+		const int keep = CoverFlowLayout::GridKeepVisible(browser.selIndex, gridCols, first, GRID_ROWS, n);
 		if(keep != browser.selIndex)
 			select(keep);
 	}
@@ -620,7 +622,7 @@ void GuiCoverBrowser::update(InputController * controller)
 		if(dx || dy)
 		{
 			usingPointer[channel] = false;
-			const int target = CoverFlowLayout::NextSelection(grid, GRID_COLS, selected, n, dx, dy);
+			const int target = CoverFlowLayout::NextSelection(grid, gridCols, selected, n, dx, dy);
 			if(target != selected)
 				select(target);
 		}
@@ -640,9 +642,9 @@ void GuiCoverBrowser::update(InputController * controller)
 			{
 				if(grid)
 				{
-					const int rowsTotal = (n + GRID_COLS - 1) / GRID_COLS;
+					const int rowsTotal = (n + gridCols - 1) / gridCols;
 					const int row = CoverFlowLayout::GridRowFromTrack(pad.cursor_y, trackY, trackHeight, rowsTotal);
-					select(CoverFlowLayout::GridIndexForRow(row, browser.selIndex, GRID_COLS, n));
+					select(CoverFlowLayout::GridIndexForRow(row, browser.selIndex, gridCols, n));
 				}
 				else
 					select(CoverFlowLayout::TrackIndex(pad.cursor_x, trackX, trackWidth, n));
@@ -937,14 +939,14 @@ void GuiCoverBrowser::drawFlow(float seconds)
 void GuiCoverBrowser::drawGrid()
 {
 	const int n = browser.numEntries;
-	topRow = CoverFlowLayout::GridTopRow(browser.selIndex, GRID_COLS, GRID_ROWS, n, topRow);
+	topRow = CoverFlowLayout::GridTopRow(browser.selIndex, gridCols, GRID_ROWS, n, topRow);
 
-	const int gapX = (width - GRID_MARGIN_L - GRID_MARGIN_R - GRID_COLS * GRID_CELL_W) / (GRID_COLS - 1);
+	const int gapX = (width - GRID_MARGIN_L - GRID_MARGIN_R - gridCols * GRID_CELL_W) / (gridCols - 1);
 	hitCount = 0;
-	for(int slot = 0; slot < GRID_COLS * GRID_ROWS; slot++)
+	for(int slot = 0; slot < gridCols * GRID_ROWS; slot++)
 	{
-		const int c = slot % GRID_COLS, r = slot / GRID_COLS;
-		const int i = (topRow + r) * GRID_COLS + c;
+		const int c = slot % gridCols, r = slot / gridCols;
+		const int i = (topRow + r) * gridCols + c;
 
 		GuiText * label = gridLabel[slot];
 		if(i >= n)
@@ -970,7 +972,7 @@ void GuiCoverBrowser::drawGrid()
 	}
 
 	// a scroll bar when the entries do not all fit
-	const int rowsTotal = (n + GRID_COLS - 1) / GRID_COLS;
+	const int rowsTotal = (n + gridCols - 1) / gridCols;
 	trackVisible = rowsTotal > GRID_ROWS;
 	if(trackVisible)
 	{

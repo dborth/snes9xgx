@@ -188,13 +188,12 @@ void WutEmulatorVideo::resetVideo()
 
 	// The same placement in UI-canvas pixels (menu screenshot), from the TV's placement
 	const TargetPlacement& tv = placement[static_cast<int>(OutputTarget::TV)];
-	const float toCanvasX = (float) videoDriver->getScreenWidth()  / (float) videoDriver->getTargetWidth(OutputTarget::TV);
-	const float toCanvasY = (float) videoDriver->getScreenHeight() / (float) videoDriver->getTargetHeight(OutputTarget::TV);
+	const ViewTransform& view = videoDriver->getTargetView(OutputTarget::TV);
 
-	quadX      = tv.x * toCanvasX;
-	quadY      = tv.y * toCanvasY;
-	quadWidth  = tv.w * toCanvasX;
-	quadHeight = tv.h * toCanvasY;
+	quadX      = (tv.x - view.x) / view.scaleX;
+	quadY      = (tv.y - view.y) / view.scaleY;
+	quadWidth  = tv.w / view.scaleX;
+	quadHeight = tv.h / view.scaleY;
 
 	// Record where/how big the quad is so we can composite gameScreenPng
 	// back at the exact spot and size it was actually drawn at.
@@ -209,9 +208,9 @@ void WutEmulatorVideo::resetVideo()
 /****************************************************************************
  * mapPointerToFrame
  *
- * The pointer is reported in UI-canvas coordinates, which span the whole
- * screen on every output, so they are a fraction of the target the pointer is
- * on. That is mapped through that target's own placement (the TV and the
+ * The pointer is reported in UI-canvas coordinates. The canvas's place on the
+ * target the pointer is on gives a target position, which is mapped through
+ * that target's own game placement (the TV and the
  * GamePad are fitted independently, so they differ).
  ***************************************************************************/
 bool WutEmulatorVideo::mapPointerToFrame(float canvasX, float canvasY, bool onGamePad, int* frameX, int* frameY)
@@ -224,8 +223,9 @@ bool WutEmulatorVideo::mapPointerToFrame(float canvasX, float canvasY, bool onGa
 	if (p.w <= 0.0f || p.h <= 0.0f) // resetVideo() hasn't run yet
 		return false;
 
-	const float px = (canvasX / (float) videoDriver->getScreenWidth())  * (float) videoDriver->getTargetWidth(target);
-	const float py = (canvasY / (float) videoDriver->getScreenHeight()) * (float) videoDriver->getTargetHeight(target);
+	const ViewTransform& view = videoDriver->getTargetView(target);
+	const float px = view.x + canvasX * view.scaleX;
+	const float py = view.y + canvasY * view.scaleY;
 
 	float u = (px - p.x) / p.w;
 	float v = (py - p.y) / p.h;

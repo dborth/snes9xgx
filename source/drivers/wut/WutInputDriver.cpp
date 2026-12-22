@@ -4,6 +4,7 @@
  * WutInputDriver.cpp
  ***************************************************************************/
 #include "WutInputDriver.h"
+#include "WutVideoDriver.h"
 #include "../Platform.h"
 #include "../InputController.h"
 #include "../InputData.h"
@@ -278,7 +279,8 @@ void WutInputDriver::update() {
 					VPADGetTPCalibratedPoint(VPAD_CHAN_0, &calib, &vpadStatus.tpNormal);
 
 					// DRC native touch space is 1280x720
-					TouchMapToCanvas((float)calib.x, (float)calib.y, 1280.0f, 720.0f, screenWidth, screenHeight, drcSample.x, drcSample.y);
+					TouchMapToCanvas((float)calib.x, (float)calib.y, 1280.0f, 720.0f,
+						static_cast<WutVideoDriver *>(platform->getVideo())->getTargetView(OutputTarget::DRC), drcSample.x, drcSample.y);
 					drcSamples = 1;
 				}
 

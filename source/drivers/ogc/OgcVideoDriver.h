@@ -19,7 +19,7 @@ class OgcVideoDriver : public VideoDriver
 		OgcVideoDriver();
 		~OgcVideoDriver() override;
 
-		void init(int width, int height) override;
+		void init(int canvasHeight, DisplayAspect aspect) override;
 		void shutdown() override;
 		void renderMenu() override;
 		void startMenuVideo() override;
@@ -46,6 +46,7 @@ class OgcVideoDriver : public VideoDriver
 
 	private:
 		int screenWidth = 0;
+		float tvAspect = 4.0f / 3.0f; // shape of the TV, fixed at init()
 		int screenHeight = 0;
 		GXRModeObj *videoMode = nullptr; // Current video mode
 		bool vmode_60hz = true;
@@ -107,6 +108,7 @@ class OgcGlyphRenderer : public GlyphRenderer {
 		void beginText() override;
 		void endText() override;
 		void drawQuad(void* texture, int16_t screenX, int16_t screenY, uint16_t width, uint16_t height, const PixelColor& color) override;
+		void drawQuadF(void* texture, float x, float y, float width, float height, const PixelColor& color) override;
 		void drawFeature(int16_t screenX, int16_t screenY, uint16_t width, uint16_t height, const PixelColor& color) override;
 
 		//!Changes which GX vertex format slot subsequent draws use.

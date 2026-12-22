@@ -144,22 +144,34 @@ WutVideoDriver::~WutVideoDriver()
 	retireLock = nullptr;
 }
 
-void WutVideoDriver::init(int width, int height)
+void WutVideoDriver::init(int canvasHeight, DisplayAspect aspect)
 {
 	WHBGfxInit();
 
-	screenWidth = width;
-	screenHeight = height;
+	screenHeight = canvasHeight;
 
 	// The colour buffers libwhb allocated are the authoritative physical target sizes
 	const GX2ColorBuffer * tvBuffer = WHBGfxGetTVColourBuffer();
 	const GX2ColorBuffer * drcBuffer = WHBGfxGetDRCColourBuffer();
-	targetWidth[(int)OutputTarget::TV] = tvBuffer->surface.width ? (int)tvBuffer->surface.width : width;
-	targetHeight[(int)OutputTarget::TV] = tvBuffer->surface.height ? (int)tvBuffer->surface.height : height;
-	targetWidth[(int)OutputTarget::DRC] = drcBuffer->surface.width ? (int)drcBuffer->surface.width : width;
-	targetHeight[(int)OutputTarget::DRC] = drcBuffer->surface.height ? (int)drcBuffer->surface.height : height;
+	targetWidth[(int)OutputTarget::TV] = tvBuffer->surface.width ? (int)tvBuffer->surface.width : 1280;
+	targetHeight[(int)OutputTarget::TV] = tvBuffer->surface.height ? (int)tvBuffer->surface.height : 720;
+	targetWidth[(int)OutputTarget::DRC] = drcBuffer->surface.width ? (int)drcBuffer->surface.width : 854;
+	targetHeight[(int)OutputTarget::DRC] = drcBuffer->surface.height ? (int)drcBuffer->surface.height : 480;
 
-	computeUIScale();
+	// One canvas, shaped for the TV, placed on both outputs. The GamePad is always 16:9
+	const float tvAspect = ViewTransform::AspectOf(aspect,
+		GX2GetSystemTVAspectRatio() == GX2_ASPECT_RATIO_16_9 ? 16.0f / 9.0f : 4.0f / 3.0f);
+	screenWidth = ViewTransform::CanvasWidth(canvasHeight, tvAspect);
+
+	const int tv = (int)OutputTarget::TV;
+	const int drc = (int)OutputTarget::DRC;
+	targetView[tv] = ViewTransform::Fit(screenWidth, screenHeight, targetWidth[tv], targetHeight[tv], tvAspect);
+	targetView[drc] = ViewTransform::Fit(screenWidth, screenHeight, targetWidth[drc], targetHeight[drc], 16.0f / 9.0f);
+
+	// Text is rasterized for the sharper of the two
+	setView(targetView[tv]);
+	textScaleX = std::max(targetView[tv].scaleX, targetView[drc].scaleX);
+	textScaleY = std::max(targetView[tv].scaleY, targetView[drc].scaleY);
 
 	drawQueue.reserve(1024);
 	retireLock = new Mutex();
@@ -180,47 +192,15 @@ void WutVideoDriver::init(int width, int height)
 	prepareFrame();
 }
 
-void WutVideoDriver::computeUIScale()
+void WutVideoDriver::setCanvasViewport(OutputTarget target) const
 {
-	int tvWidth, tvHeight;
-	switch(GX2GetSystemTVScanMode())
-	{
-		case GX2_TV_SCAN_MODE_480I:
-		case GX2_TV_SCAN_MODE_480P:
-			if(GX2GetSystemTVAspectRatio() == GX2_ASPECT_RATIO_16_9)
-			{
-				tvWidth = 854;
-				tvHeight = 480;
-			}
-			else
-			{
-				tvWidth = 640;
-				tvHeight = 480;
-			}
-			break;
-		case GX2_TV_SCAN_MODE_1080I:
-		case GX2_TV_SCAN_MODE_1080P:
-			tvWidth = 1920;
-			tvHeight = 1080;
-			break;
-		case GX2_TV_SCAN_MODE_720P:
-		default:
-			tvWidth = 1280;
-			tvHeight = 720;
-			break;
-	}
+	const ViewTransform& t = targetView[(int)target];
+	GX2SetViewport(t.x, t.y, t.width, t.height, 0.0f, 1.0f);
+}
 
-	// The GamePad's DRC screen is always this fixed size regardless of TV mode.
-	const int drcWidth = 854;
-	const int drcHeight = 480;
-
-	// PixelRectToNdc stretches the 640x480 canvas to fill each target independently
-	// per axis. uiScale only measures the worst (largest) of those four per-axis
-	// stretch ratios
-	uiScale = std::max({
-		(float)tvWidth / screenWidth, (float)tvHeight / screenHeight,
-		(float)drcWidth / screenWidth, (float)drcHeight / screenHeight
-	});
+void WutVideoDriver::setFullViewport(OutputTarget target) const
+{
+	GX2SetViewport(0.0f, 0.0f, (float)targetWidth[(int)target], (float)targetHeight[(int)target], 0.0f, 1.0f);
 }
 
 void WutVideoDriver::shutdown()
@@ -529,9 +509,13 @@ void WutVideoDriver::flushDrawQueue()
 	}
 
 	WHBGfxBeginRenderTV();
+	setCanvasViewport(OutputTarget::TV);
 	replayDrawQueue();
+	setFullViewport(OutputTarget::TV); // the context keeps it, and direct GX2 drawing expects the whole target
 	WHBGfxBeginRenderDRC();
+	setCanvasViewport(OutputTarget::DRC);
 	replayDrawQueue();
+	setFullViewport(OutputTarget::DRC); // the context keeps it, and direct GX2 drawing expects the whole target
 
 	drawQueue.clear();
 }

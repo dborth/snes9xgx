@@ -1037,6 +1037,15 @@ static bool ResolvePreviewImagePath(void *, int index, char * outPath, size_t ou
 	return platform->getFileSystem()->getPath(outPath, outPathSize, EmuSettings.loadDevice, getImageFolder(), imageFile);
 }
 
+// The game list page is laid out for a 640 wide screen (menustyle.h). A wider one shares what it
+// adds between the list and the cover beside it
+static int GameListExtraWidth() { return platform->getVideo()->getScreenWidth() - 640; }
+static int GameListWidth() { return MENU_GAMELIST_W + GameListExtraWidth() / 2; }
+static int GameDetailX() { return MENU_GAMELIST_DETAIL_X + GameListExtraWidth() / 2; }
+static int GameDetailWidth() { return MENU_GAMELIST_DETAIL_W + GameListExtraWidth() - GameListExtraWidth() / 2; }
+static int GameArtWidth() { return GameDetailWidth() - MENU_GAMELIST_ART_MARGIN; }
+static int GameCoverCardWidth() { return platform->getVideo()->getScreenWidth() - 2 * MENU_GAMELIST_X; }
+
 // Fits the preview image inside its card (with a margin) and sizes the shadow behind it to match
 static void OnPreviewImageChanged(void * context, GuiImage * target, bool isDefault)
 {
@@ -1045,7 +1054,7 @@ static void OnPreviewImageChanged(void * context, GuiImage * target, bool isDefa
 
 	if(target->getWidth() > 0 && target->getHeight() > 0)
 	{
-		const float scale = std::min((float)MENU_GAMELIST_ART_W / target->getWidth(), (float)MENU_GAMELIST_ART_H / target->getHeight());
+		const float scale = std::min((float)GameArtWidth() / target->getWidth(), (float)MENU_GAMELIST_ART_H / target->getHeight());
 		target->setScale(scale);
 		w = (int)(target->getWidth() * scale + 0.5f);
 		h = (int)(target->getHeight() * scale + 0.5f);
@@ -1354,14 +1363,14 @@ static int MenuGameSelection()
 
 	DeviceCheckingScope deviceChecking;
 
-	GuiGameBrowser gameBrowser(MENU_GAMELIST_W, MENU_GAMELIST_H, MENU_GAMELIST_STRIP_H, MENU_GAMELIST_BAR_H);
+	GuiGameBrowser gameBrowser(GameListWidth(), MENU_GAMELIST_H, MENU_GAMELIST_STRIP_H, MENU_GAMELIST_BAR_H);
 	gameBrowser.setPosition(MENU_GAMELIST_X, MENU_GAMELIST_Y);
-	gameBrowser.setCoverCardWidth(MENU_GAMELIST_COVER_W);
+	gameBrowser.setCoverCardWidth(GameCoverCardWidth());
 	ResetBrowser();
 
 	// The game's cover, beside the list, on the page itself: centred in the space beside the list and as large
 	// as it fits. Positions here are from the screen's centre.
-	const int detailCenterX = MENU_GAMELIST_DETAIL_X + MENU_GAMELIST_DETAIL_W / 2 - sw / 2;
+	const int detailCenterX = GameDetailX() + GameDetailWidth() / 2 - sw / 2;
 	const int artCenterY = MENU_GAMELIST_Y + MENU_GAMELIST_H / 2 - sh / 2;
 
 	MenuCoverShadow previewShadow;
@@ -1389,7 +1398,7 @@ static int MenuGameSelection()
 	GuiLabel& labelView = ui.label("Change View").fontSize(15).textColor(listTheme.textMuted).nudgeY(1);
 	GuiLayout& hintView = ui.row().gap(7).align(LAYOUT_ALIGN::CENTRE);
 	hintView.add(glyphView).add(labelView);
-	GuiLayout& hintRow = ui.row().size(MENU_GAMELIST_W, MENU_GAMELIST_BAR_H).gap(22).align(LAYOUT_ALIGN::CENTRE)
+	GuiLayout& hintRow = ui.row().size(GameListWidth(), MENU_GAMELIST_BAR_H).gap(22).align(LAYOUT_ALIGN::CENTRE)
 		.justifyContent(LAYOUT_JUSTIFY::CENTRE);
 	hintRow.add(hintOpen).add(hintFavorite).add(hintView);
 	hintRow.setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
@@ -1399,11 +1408,11 @@ static int MenuGameSelection()
 	GuiLabel& emptyFavTitle = ui.label("No favorites yet").fontSize(20);
 	GuiLabel& emptyFavLine1 = ui.label("Highlight a game in Browse").fontSize(15).muted();
 	GuiLabel& emptyFavLine2 = ui.label("and press + to add it here.").fontSize(15).muted();
-	GuiLayout& emptyFavorites = ui.column().size(MENU_GAMELIST_W, 0).gap(6).align(LAYOUT_ALIGN::CENTRE);
+	GuiLayout& emptyFavorites = ui.column().size(GameListWidth(), 0).gap(6).align(LAYOUT_ALIGN::CENTRE);
 	emptyFavorites.add(emptyFavTitle).add(emptyFavLine1).add(emptyFavLine2);
 	GuiLabel& emptyRecentTitle = ui.label("No recent games yet").fontSize(20);
 	GuiLabel& emptyRecentLine = ui.label("The games you play show up here.").fontSize(15).muted();
-	GuiLayout& emptyRecent = ui.column().size(MENU_GAMELIST_W, 0).gap(6).align(LAYOUT_ALIGN::CENTRE);
+	GuiLayout& emptyRecent = ui.column().size(GameListWidth(), 0).gap(6).align(LAYOUT_ALIGN::CENTRE);
 	emptyRecent.add(emptyRecentTitle).add(emptyRecentLine);
 	for(GuiLayout * empty : { &emptyFavorites, &emptyRecent })
 	{
@@ -1525,7 +1534,7 @@ static int MenuGameSelection()
 		preview.setVisible(!covers);
 		if(covers)
 			previewShadow.setVisible(false); // back in the rows, the preview callback shows it again
-		const int cardW = covers ? MENU_GAMELIST_COVER_W : MENU_GAMELIST_W;
+		const int cardW = covers ? GameCoverCardWidth() : GameListWidth();
 		hintRow.size(cardW, MENU_GAMELIST_BAR_H);
 		emptyFavorites.size(cardW, 0);
 		emptyRecent.size(cardW, 0);
@@ -2183,7 +2192,7 @@ static int SaveListTask(void * arg)
 				{
 					memset(savebuffer, 0, SAVEBUFFERSIZE);
 					if(LoadFile(scrfile, SILENT))
-						data->thumbs[j] = GuiImageData::decodeToRgba(savebuffer, GuiImageData::decodeWidthForBox(64), 48);
+						data->thumbs[j] = GuiImageData::decodeToRgba(savebuffer, 64, 48);
 				}
 			}
 			if (platform->getFileSystem()->getPath(filepath, EmuSettings.saveDevice, EmuSettings.saveFolder, saves.filename[j])
@@ -4455,7 +4464,7 @@ void ChangeLanguage() {
 
 		if(fileSize > 0) {
 			if(fontSystem) delete fontSystem;
-			fontSystem = new GuiTextRenderer(ext_font_ttf, fileSize, platform->getVideo()->getGlyphRenderer(), platform->getVideo()->getUIScale());
+			fontSystem = new GuiTextRenderer(ext_font_ttf, fileSize, platform->getVideo()->getGlyphRenderer(), platform->getVideo()->getTextScaleX(), platform->getVideo()->getTextScaleY());
 		}
 		else {
 			EmuSettings.language = (currentLanguage >= 0) ? currentLanguage : LANG_ENGLISH;
@@ -4471,7 +4480,7 @@ void ChangeLanguage() {
 			if(fontSystem) delete fontSystem;
 			extmem_free(ext_font_ttf);
 			ext_font_ttf = nullptr;
-			fontSystem = new GuiTextRenderer(font_ttf, font_ttf_size, platform->getVideo()->getGlyphRenderer(), platform->getVideo()->getUIScale());
+			fontSystem = new GuiTextRenderer(font_ttf, font_ttf_size, platform->getVideo()->getGlyphRenderer(), platform->getVideo()->getTextScaleX(), platform->getVideo()->getTextScaleY());
 		}
 	}
 #endif

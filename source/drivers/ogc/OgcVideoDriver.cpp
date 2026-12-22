@@ -263,6 +263,10 @@ void OgcVideoDriver::startMenuVideo()
 	u32 xfbHeight;
 	GXRModeObj * rmode = findVideoMode();
 
+	// The emulator narrows the frame buffer of this same mode to suit the game picture
+	// (OgcEmulatorVideo::resetFbWidth), so the menu has to ask for its full width back
+	rmode->fbWidth = 640;
+
 	setupVideoMode(rmode); // reconfigure VI
 
 	// clears the bg to color and clears the z buffer
@@ -309,10 +313,13 @@ void OgcVideoDriver::startMenuVideo()
 	guMtxTransApply (GXmodelView2D, GXmodelView2D, 0.0F, 0.0F, -50.0F);
 	GX_LoadPosMtxImm(GXmodelView2D,GX_PNMTX0);
 
-	guOrtho(p,0,480,0,640,0,300);
+	guOrtho(p,0,screenHeight,0,screenWidth,0,300);
 	GX_LoadProjectionMtx(p, GX_ORTHOGRAPHIC);
 
-	GX_SetViewport(0,0,videoMode->fbWidth,videoMode->efbHeight,0,1);
+	// Refitted each time, as the video mode can be changed in the settings. The canvas may
+	// overhang the frame buffer by a pixel at the sides
+	setView(ViewTransform::Fit(screenWidth, screenHeight, videoMode->fbWidth, videoMode->efbHeight, tvAspect));
+	GX_SetViewport(view.x,view.y,view.width,view.height,0,1);
 	GX_SetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
 	GX_SetAlphaUpdate(GX_TRUE);
 }
@@ -363,10 +370,9 @@ OgcVideoDriver::~OgcVideoDriver()
 	delete glyphRenderer;
 }
 
-void OgcVideoDriver::init(int width, int height)
+void OgcVideoDriver::init(int canvasHeight, DisplayAspect aspect)
 {
-	screenWidth = width;
-	screenHeight = height;
+	screenHeight = canvasHeight;
 	emulatorVideo = new OgcEmulatorVideo();
 	emulatorVideo->init(this);
 
@@ -390,6 +396,16 @@ if (CONF_GetAspectRatio() == CONF_ASPECT_16_9 && (*(u32*)(0xCD8005A0) >> 16) == 
 #endif
 
 	setupVideoMode(rmode);
+
+	// The shape of the TV. The Wii has a setting for it; a GameCube has to be told
+	float detected = 4.0f / 3.0f;
+	#ifdef HW_RVL
+	if (CONF_GetAspectRatio() == CONF_ASPECT_16_9)
+		detected = 16.0f / 9.0f;
+	#endif
+	tvAspect = ViewTransform::AspectOf(aspect, detected);
+	screenWidth = ViewTransform::CanvasWidth(canvasHeight, tvAspect);
+	setView(ViewTransform::Fit(screenWidth, canvasHeight, rmode->fbWidth, rmode->efbHeight, tvAspect));
 
 	// Setup synchronization queues
 	LWP_InitQueue(&render_queue);

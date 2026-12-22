@@ -66,11 +66,8 @@ int main(int, char *[])
 #endif
 {
 	PlatformConfig platformConfig;
-	platformConfig.canvasWidth = 640;
-	platformConfig.canvasHeight = 480;
 #if defined(__WIIU__) || defined(__SWITCH__)
-	platformConfig.assetScaleX = 3.0f;
-	platformConfig.assetScaleY = 2.25f;
+	platformConfig.assetScale = 2.25f; // data/images_hd, drawn for 1080p
 #endif
 	platform->init(platformConfig);
 	platform->setSaveHandler(SaveAppDataBeforeRelease);
@@ -78,7 +75,8 @@ int main(int, char *[])
 	InitFileOpThreads();
 	InitMemManager();
 
-	fontSystem = new GuiTextRenderer(font_ttf, font_ttf_size, platform->getVideo()->getGlyphRenderer(), platform->getVideo()->getUIScale());
+	fontSystem = new GuiTextRenderer(font_ttf, font_ttf_size, platform->getVideo()->getGlyphRenderer(),
+		platform->getVideo()->getTextScaleX(), platform->getVideo()->getTextScaleY());
 
 	DefaultSettings();
 	ApplySettings();

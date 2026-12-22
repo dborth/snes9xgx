@@ -29,7 +29,7 @@ void WutPlatform::init(const PlatformConfig& config)
 	this->threadDriver->init();
 
 	this->videoDriver = new WutVideoDriver();
-	this->videoDriver->init(config.canvasWidth, config.canvasHeight);
+	this->videoDriver->init(config.canvasHeight, config.displayAspect);
 
 	this->audioDriver = new WutAudioDriver();
 	this->audioDriver->init();

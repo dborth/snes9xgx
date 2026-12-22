@@ -56,19 +56,19 @@ struct FontOffset {
 //!\ingroup grp_core
 struct GlyphData {
 	int16_t renderOffsetX = 0; //!< Horizontal offset from the pen position to the bitmap's left edge
-	uint16_t glyphAdvanceX = 0; //!< Horizontal pen advance after this glyph, in 1/64 design pixels (26.6), so fractions survive uiScale
+	uint16_t glyphAdvanceX = 0; //!< Horizontal pen advance after this glyph, in 1/64 design pixels (26.6), so fractions survive scaling
 	uint16_t glyphAdvanceY = 0; //!< Vertical pen advance after this glyph, in 1/64 design pixels
 	bool rendered = false; //!< The bitmap and texture below exist (or failed to): they are made on first draw, not on first measure
 	uint32_t glyphIndex = 0; //!< FreeType glyph index
 
-	//!Pixel dims of the rasterized bitmap/texture, at uiScale - always
-	//!>= drawWidth/drawHeight, and equal to them when uiScale is 1.0.
+	//!Pixel dims of the rasterized bitmap/texture, at the text scale - always
+	//!>= drawWidth/drawHeight, and equal to them when the text scale is 1.0.
 	uint16_t textureWidth = 0;
 	uint16_t textureHeight = 0; //!< Height counterpart of textureWidth
 
 	//!Design-pixel dims to actually draw the quad at (textureWidth/Height
-	//!divided back down by uiScale) - keeps text laid out and sized
-	//!identically to uiScale 1.0 while the texture itself is crisper.
+	//!divided back down by the text scale) - keeps text laid out and sized
+	//!identically to a scale of 1.0 while the texture itself is crisper.
 	//!Fractional: rounding them to whole design pixels stretched the bitmap by up to half a design pixel.
 	float drawWidth = 0;
 	float drawHeight = 0; //!< Height counterpart of drawWidth
@@ -153,20 +153,20 @@ private:
 	// null if the font has none.
 	GlyphData* glyph(wchar_t charCode);
 
-	// Physical-pixels-per-design-pixel glyphs are rasterized at (see
-	// VideoDriver::getUIScale()).
-	float uiScale;
+	// Physical pixels per design unit that glyphs are rasterized at, on each axis (see
+	// VideoDriver::getTextScaleX()). They differ where pixels are not square.
+	float scaleX;
+	float scaleY;
 
 public:
 	//!\param fontBuffer TTF/OTF font data - must remain valid for the
 	//!lifetime of this GuiTextRenderer, FreeType keeps a pointer into it
 	//!\param bufferSize Length of fontBuffer in bytes
 	//!\param glyphRenderer Platform renderer rasterized glyph quads are drawn through
-	//!\param uiScale Physical-pixels-per-design-pixel to rasterize glyphs at
-	//!(pass VideoDriver::getUIScale()). Sizes, metrics and layout stay in
-	//!design pixels; only the glyph textures get sharper. 1.0 rasterizes at
-	//!the design size.
-	GuiTextRenderer(const uint8_t* fontBuffer, FT_Long bufferSize, GlyphRenderer* glyphRenderer, float uiScale = 1.0f);
+	//!\param scaleX Physical pixels per design unit to rasterize glyphs at, horizontally
+	//!(pass VideoDriver::getTextScaleX()). Sizes, metrics and layout stay in design units.
+	//!\param scaleY Vertical counterpart (VideoDriver::getTextScaleY()); 0 means the same as scaleX
+	GuiTextRenderer(const uint8_t* fontBuffer, FT_Long bufferSize, GlyphRenderer* glyphRenderer, float scaleX = 1.0f, float scaleY = 0.0f);
 	~GuiTextRenderer();
 
 	//!Selects the pixel size subsequent drawText()/getWidth()/getOffset()

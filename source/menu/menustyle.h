@@ -119,15 +119,15 @@
 // hint row under the list; the mode tabs sit in the header)
 #define MENU_GAMELIST_X			20
 #define MENU_GAMELIST_Y			94
+// The widths and MENU_GAMELIST_DETAIL_X are for a 640 wide screen; menu.cpp widens them for a wider one
 #define MENU_GAMELIST_W			330
-#define MENU_GAMELIST_COVER_W	600		// the card of the cover views: the whole width between the margins, the detail card is not shown
 #define MENU_GAMELIST_H			282		// context strip + 8 rows (6 pixels above and below them) + hint bar
 #define MENU_GAMELIST_STRIP_H	26
 #define MENU_GAMELIST_BAR_H		28		// the hint bar at the bottom of the list card
 #define MENU_GAMELIST_DETAIL_X	364
 #define MENU_GAMELIST_DETAIL_W	256
 #define MENU_GAMELIST_ART_H		(MENU_GAMELIST_H - 30)	// the cover's box: the whole height of the list card less a margin, centred beside it
-#define MENU_GAMELIST_ART_W		(MENU_GAMELIST_DETAIL_W - 36)
+#define MENU_GAMELIST_ART_MARGIN	36	// detail width the cover box leaves free
 // the settings pages (Settings and the pages in it) share the bars and buttons of the game list page; their content
 // card takes the game list card's place (same top edge, same height) and the logo ends where it does
 #define MENU_SETTINGS_TITLE_X		50
