@@ -308,7 +308,7 @@ class ControllerStatus
 
 		// Layout, in design-canvas pixels. Distances are from the bottom of the screen.
 		static const int LEFT_MARGIN = 26;		// left edge of the first column
-		static const int PITCH = 34;			// column width
+		static const int PITCH = 42;			// column width: the widest icons are 40
 		static const int GAP = 6;				// extra space either side of the divider
 		static const int ICON_BOX_H = 30;		// icons are centered in a box this tall...
 		static const int ICON_BOX_BOTTOM = 58;	// ...whose bottom edge is this high
@@ -423,12 +423,14 @@ class ControllerStatus
 		void layout(bool left)
 		{
 			leftColumn = left;
+			// On a 640 wide canvas the extra column would push P4 into the Main Menu button, so tighten up
+			const int pitch = (left && screenW < 700) ? 38 : PITCH;
 			int x = LEFT_MARGIN;
-			badge[0]->setCenter(x + PITCH / 2);
+			badge[0]->setCenter(x + pitch / 2);
 			if(left)
-				x += PITCH + GAP;
+				x += pitch + GAP;
 			for(int i = 0; i < SLOTS; i++)
-				badge[1 + i]->setCenter(x + PITCH / 2 + i * PITCH);
+				badge[1 + i]->setCenter(x + pitch / 2 + i * pitch);
 			divider->setVisible(left);
 			divider->setPosition(x - GAP / 2 - screenW / 2, -DIVIDER_BOTTOM);
 			for(int i = 0; i < numBadges; i++)	// everything moved: have apply() redo it all
