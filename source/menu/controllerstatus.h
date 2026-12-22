@@ -33,6 +33,89 @@
 #include <stdio.h>
 #include "controllerorder.h"
 
+//!A battery: a 1px casing and nub with up to four bars, drawn as one element so every edge can be put on a
+//!whole framebuffer pixel. On a 16:9 Wii a design unit is 0.75 pixels wide, so parts laid out in units
+//!would land between pixels and smear. Everywhere else the layout is in units, unchanged.
+class BatteryGlyph : public GuiElement
+{
+	public:
+		static const int BODY_W = 23, BODY_H = 9;
+		static const int NUB_W = 2;
+
+		BatteryGlyph() : bars(0), tint{255, 255, 255, 255}
+		{
+			width = BODY_W + NUB_W;
+			height = BODY_H;
+		}
+
+		//!\param lit Number of bars to show, 0 to 4
+		void set(int lit, PixelColor color)
+		{
+			bars = lit;
+			tint = color;
+		}
+
+		void draw() override
+		{
+			if(!isVisible())
+				return;
+
+			ViewTransform view; // identity: one pixel per unit
+#ifdef HW_RVL
+			view = platform->getVideo()->getView();
+#endif
+			const int border = atLeastOne(view.scaleX); // also the gap between casing and bars
+			const int borderY = atLeastOne(view.scaleY);
+			const int segW = atLeastOne(4 * view.scaleX);
+			const int segGap = atLeastOne(view.scaleX);
+			const int segH = atLeastOne(5 * view.scaleY);
+			const int nubW = atLeastOne(NUB_W * view.scaleX);
+			const int bodyW = 4 * border + 4 * segW + 3 * segGap;
+			const int bodyH = 4 * borderY + segH;
+			int nubH = atLeastOne(3 * view.scaleY);
+			if((bodyH - nubH) % 2)
+				nubH++; // same parity as the casing, so it centers
+
+			const int left = (int)floorf(view.x + (getLeft() + width * 0.5f) * view.scaleX - (bodyW + nubW) * 0.5f + 0.5f);
+			const int top = (int)floorf(view.y + getTop() * view.scaleY + 0.5f);
+
+			PixelColor c = tint;
+			c.a = (uint8_t)(c.a * getAlpha() / 255);
+
+			rect(view, left, top, bodyW, borderY, c);
+			rect(view, left, top + bodyH - borderY, bodyW, borderY, c);
+			rect(view, left, top + borderY, border, bodyH - 2 * borderY, c);
+			rect(view, left + bodyW - border, top + borderY, border, bodyH - 2 * borderY, c);
+			rect(view, left + bodyW, top + (bodyH - nubH) / 2, nubW, nubH, c);
+			for(int i = 0; i < bars; i++)
+				rect(view, left + 2 * border + i * (segW + segGap), top + 2 * borderY, segW, segH, c);
+
+			updateEffects();
+		}
+
+	private:
+		static int atLeastOne(float pixels)
+		{
+			const int p = (int)(pixels + 0.5f);
+			return p < 1 ? 1 : p;
+		}
+
+		//!Draws a rectangle given in framebuffer pixels
+		static void rect(const ViewTransform& view, int x, int y, int w, int h, PixelColor c)
+		{
+			const float x0 = (x - view.x) / view.scaleX, x1 = (x + w - view.x) / view.scaleX;
+			const float y0 = (y - view.y) / view.scaleY, y1 = (y + h - view.y) / view.scaleY;
+			const MeshVertex v[6] = {
+				{x0, y0, c}, {x1, y0, c}, {x1, y1, c},
+				{x0, y0, c}, {x1, y1, c}, {x0, y1, c}
+			};
+			platform->getVideo()->getImageRenderer()->drawMesh(v, 6);
+		}
+
+		int bars;
+		PixelColor tint;
+};
+
 class ControllerStatus
 {
 	public:
@@ -234,15 +317,8 @@ class ControllerStatus
 		static const int DIVIDER_H = 64;
 		static const int DIVIDER_BOTTOM = 22;
 
-		// Battery, drawn on whole pixels so nothing is anti-aliased into mush at this size. The casing is a 1px
-		// outline, with a 1px gap before the bars, so the bars sit exactly 2px in from the casing's outer edge:
-		//   width  = 1 + 1 + (4 bars * 4px + 3 gaps * 1px) + 1 + 1 = 23
-		//   height = 1 + 1 + 5px bar + 1 + 1 = 9
-		static const int BODY_W = 23, BODY_H = 9;
-		static const int BORDER = 1;
-		static const int NUB_W = 2, NUB_H = 3;	// the terminal: odd height, so it centers on the odd-height body
-		static const int SEG_W = 4, SEG_H = 5, SEG_STEP = 5;
-		static const int SEG_INSET = BORDER + 1;	// casing outer edge to the first bar, on both axes
+		// Battery (see BatteryGlyph)
+		static const int BODY_W = BatteryGlyph::BODY_W, BODY_H = BatteryGlyph::BODY_H;
 		static const int BATT_LEFT = -12;		// casing's left edge, from the column center (23 + nub 2 = 25 wide)
 		static const int BATT_BOTTOM = BATTERY_CY - BODY_H / 2;
 
@@ -273,17 +349,14 @@ class ControllerStatus
 			GuiImage bolt;
 			GuiImage replug;		// red x on a controller that needs replugging
 			GuiShape ring;			// placeholder for an empty slot
-			GuiShape body, nub;
-			GuiShape * seg[4];
+			BatteryGlyph battery;
 			GuiText * label;
 
 			Badge(int ch, const char * text, int sw, GuiTrigger * trig) :
 				cx(0), channel(ch), key(-1), hasLabel(text != nullptr), screenW(sw),
-				hit(PITCH, 58), ring(9, 12), body(BODY_W, BODY_H), nub(NUB_W, NUB_H),
+				hit(PITCH, 58), ring(12, 12),
 				label(nullptr)
 			{
-				for(int i = 0; i < 4; i++)
-					seg[i] = new GuiShape(SEG_W, SEG_H);
 				hit.setSelectable(false);
 				hit.setTrigger(trig);
 				ring.setShape(SHAPE::ELLIPSE);
@@ -294,7 +367,6 @@ class ControllerStatus
 			}
 			~Badge()
 			{
-				for(int i = 0; i < 4; i++) delete seg[i];
 				delete label;
 			}
 
@@ -319,11 +391,7 @@ class ControllerStatus
 				place(&hit, cx, 18);
 				place(&ring, cx, ICON_BOX_BOTTOM + ICON_BOX_H / 2 - 6);
 
-				const int left = cx + BATT_LEFT;
-				placeAt(&body, left, BATT_BOTTOM);
-				placeAt(&nub, left + BODY_W, BATT_BOTTOM + (BODY_H - NUB_H) / 2);
-				for(int i = 0; i < 4; i++)
-					placeAt(seg[i], left + SEG_INSET + i * SEG_STEP, BATT_BOTTOM + SEG_INSET);
+				placeAt(&battery, cx + BATT_LEFT, BATT_BOTTOM);
 				if(label)
 					place(label, cx, LABEL_BOTTOM);
 			}
@@ -333,9 +401,7 @@ class ControllerStatus
 				w.append(&hit);
 				w.append(&ring);
 				w.append(&icon);
-				w.append(&body);
-				w.append(&nub);
-				for(int i = 0; i < 4; i++) w.append(seg[i]);
+				w.append(&battery);
 				w.append(&bolt);
 				w.append(&replug);
 				if(label) w.append(label);
@@ -346,9 +412,7 @@ class ControllerStatus
 				hit.setEffect(effect, amount);
 				ring.setEffect(effect, amount);
 				icon.setEffect(effect, amount);
-				body.setEffect(effect, amount);
-				nub.setEffect(effect, amount);
-				for(int i = 0; i < 4; i++) seg[i]->setEffect(effect, amount);
+				battery.setEffect(effect, amount);
 				bolt.setEffect(effect, amount);
 				replug.setEffect(effect, amount);
 				if(label) label->setEffect(effect, amount);
@@ -381,9 +445,7 @@ class ControllerStatus
 			b.hit.setVisible(false);
 			b.ring.setVisible(false);
 			b.icon.setVisible(false);
-			b.body.setVisible(false);
-			b.nub.setVisible(false);
-			for(int i = 0; i < 4; i++) b.seg[i]->setVisible(false);
+			b.battery.setVisible(false);
 			b.bolt.setVisible(false);
 			b.replug.setVisible(false);
 			if(b.label) b.label->setVisible(false);
@@ -449,19 +511,9 @@ class ControllerStatus
 			const bool showBattery = present && !replug && (segs >= 0 || charging);
 			const int lit = charging ? 4 : segs;
 			const PixelColor tint = (!charging && segs <= 1) ? Amber() : White(); // low or empty
-			b.body.setVisible(showBattery);
-			b.nub.setVisible(showBattery);
+			b.battery.setVisible(showBattery);
 			if(showBattery)
-			{
-				b.body.setPaint(GuiPaint().stroke((float)BORDER, tint));
-				b.nub.setPaint(GuiPaint().color(tint));
-			}
-			for(int i = 0; i < 4; i++)
-			{
-				b.seg[i]->setVisible(showBattery && i < lit);
-				if(showBattery && i < lit)
-					b.seg[i]->setPaint(GuiPaint().color(tint));
-			}
+				b.battery.set(lit, tint);
 			b.bolt.setVisible(showBattery && charging);
 			if(showBattery && charging)
 			{
