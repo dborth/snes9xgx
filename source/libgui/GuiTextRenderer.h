@@ -157,6 +157,7 @@ private:
 	// VideoDriver::getTextScaleX()). They differ where pixels are not square.
 	float scaleX;
 	float scaleY;
+	bool squeezed; //!< Rasterized wider than it is drawn (see the constructor)
 
 public:
 	//!\param fontBuffer TTF/OTF font data - must remain valid for the
