@@ -36,6 +36,8 @@ void GuiWindow::append(GuiElement* e)
 	remove(e);
 	_elements.push_back(e);
 	e->setParent(this);
+	// A child destroyed before its window takes itself out, so the window never holds a dead pointer
+	e->setRemoveOnDestroy(true);
 }
 
 void GuiWindow::appendWithAutoRemove(GuiElement* e)
@@ -53,6 +55,7 @@ void GuiWindow::insert(GuiElement* e, uint32_t index)
 	remove(e);
 	_elements.insert(_elements.begin()+index, e);
 	e->setParent(this);
+	e->setRemoveOnDestroy(true);
 }
 
 void GuiWindow::remove(GuiElement* e)
