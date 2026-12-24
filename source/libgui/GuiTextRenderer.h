@@ -54,32 +54,29 @@ struct FontOffset {
 
 //!Cached per-glyph metrics and rasterized texture, kept per (pixel size, char code) by GuiTextRenderer.
 //!\ingroup grp_core
+//! Horizontal sub-pixel positions a glyph can be rasterized at
+static const int GLYPH_PHASES = 3;
+
+//! A glyph rasterized at one sub-pixel position
+struct GlyphBitmap {
+	void* texture = nullptr; //!< Abstracted texture pointer
+	float drawWidth = 0; //!< Design-pixel width of the quad (fractional: the bitmap is drawn 1:1)
+	float drawHeight = 0; //!< Height counterpart of drawWidth
+	float drawOffsetY = 0; //!< Fractional design-pixel height of the quad's top edge above the baseline
+	int16_t left = 0; //!< Physical pixels from the pen's whole pixel to the bitmap's left edge
+	bool rendered = false; //!< Made (or failed to be): on first draw, not on first measure
+};
+
 struct GlyphData {
-	int16_t renderOffsetX = 0; //!< Horizontal offset from the pen position to the bitmap's left edge
 	uint16_t glyphAdvanceX = 0; //!< Horizontal pen advance after this glyph, in 1/64 design pixels (26.6), so fractions survive scaling
 	uint16_t glyphAdvanceY = 0; //!< Vertical pen advance after this glyph, in 1/64 design pixels
-	bool rendered = false; //!< The bitmap and texture below exist (or failed to): they are made on first draw, not on first measure
 	uint32_t glyphIndex = 0; //!< FreeType glyph index
-
-	//!Pixel dims of the rasterized bitmap/texture, at the text scale - always
-	//!>= drawWidth/drawHeight, and equal to them when the text scale is 1.0.
-	uint16_t textureWidth = 0;
-	uint16_t textureHeight = 0; //!< Height counterpart of textureWidth
-
-	//!Design-pixel dims to actually draw the quad at (textureWidth/Height
-	//!divided back down by the text scale) - keeps text laid out and sized
-	//!identically to a scale of 1.0 while the texture itself is crisper.
-	//!Fractional: rounding them to whole design pixels stretched the bitmap by up to half a design pixel.
-	float drawWidth = 0;
-	float drawHeight = 0; //!< Height counterpart of drawWidth
-	float drawOffsetX = 0; //!< Fractional design-pixel offset from the pen position to the quad's left edge
-	float drawOffsetY = 0; //!< Fractional design-pixel height of the quad's top edge above the baseline
 
 	int16_t renderOffsetY = 0; //!< Height of the bitmap's top edge above the baseline
 	int16_t renderOffsetMax = 0; //!< Height of the glyph bitmap above the baseline (feeds FontOffset::max)
 	int16_t renderOffsetMin = 0; //!< Depth of the glyph bitmap below the baseline (feeds FontOffset::min)
 
-	void* texture = nullptr; //!< Abstracted texture pointer
+	GlyphBitmap phase[GLYPH_PHASES];
 };
 
 //!FreeType2-based glyph shaping/caching. Shapes and caches glyphs per
@@ -148,7 +145,9 @@ private:
 	GlyphData* cacheGlyphData(wchar_t charCode);
 	// Rasterizes a glyph and makes its texture, once, at the current size. Needed to draw it and to know how
 	// far it reaches above and below the baseline. A glyph that cannot be rendered keeps its advance and draws nothing.
-	void renderGlyph(GlyphData* glyph);
+	void renderGlyph(GlyphData* glyph, int phase);
+	// Leaves the hinted glyph, shifted by the phase, in the face's glyph slot as an 8-bit bitmap
+	bool rasterize(uint32_t glyphIndex, int phase);
 	// The glyph for a character at the current size: the fast table first, cacheGlyphData() on a miss.
 	// null if the font has none.
 	GlyphData* glyph(wchar_t charCode);
@@ -157,7 +156,6 @@ private:
 	// VideoDriver::getTextScaleX()). They differ where pixels are not square.
 	float scaleX;
 	float scaleY;
-	bool squeezed; //!< Rasterized wider than it is drawn (see the constructor)
 
 public:
 	//!\param fontBuffer TTF/OTF font data - must remain valid for the

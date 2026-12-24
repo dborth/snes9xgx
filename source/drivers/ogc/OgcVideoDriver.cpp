@@ -279,7 +279,8 @@ void OgcVideoDriver::startMenuVideo()
 	yscale = GX_GetYScaleFactor(videoMode->efbHeight,videoMode->xfbHeight);
 	xfbHeight = GX_SetDispCopyYScale(yscale);
 	GX_SetDispCopyDst(videoMode->fbWidth,xfbHeight);
-	GX_SetCopyFilter(videoMode->aa,videoMode->sample_pattern,GX_TRUE,videoMode->vfilter);
+	static u8 lightFilter[7] = { 0, 8, 11, 26, 11, 8, 0 };
+	GX_SetCopyFilter(videoMode->aa, videoMode->sample_pattern, GX_TRUE, videoMode->xfbMode == VI_XFBMODE_DF ? lightFilter : videoMode->vfilter);
 	GX_SetFieldMode(videoMode->field_rendering,((videoMode->viHeight/videoMode->efbHeight==2)?GX_ENABLE:GX_DISABLE));
 
 	if (videoMode->aa)
