@@ -31,8 +31,10 @@ static inline int MenuExtraWidth()
 static inline int MenuSpreadX(int x) { return x * (640 + MenuExtraWidth()) / 640; }
 //!The width of a page's text button that is baseW wide at 640 (dialog buttons keep their size)
 static inline int MenuPageBtnW(int baseW) { return baseW + MenuExtraWidth() / 8; }
-static inline int MenuLargeBtnW() { return MENU_BTN_LARGE_W + MenuExtraWidth() / 4; }
-static inline int MenuTileBtnW() { return MENU_BTN_TILE_W + MenuExtraWidth() / 4; }
+static inline int MenuLargeBtnW() { return MENU_BTN_LARGE_W + MenuExtraWidth() / 6; }
+//!From the middle of one large tile to the middle of the next in its row. Three across sit at -step, 0
+//!and step; two across at -step / 2 and step / 2
+static inline int MenuTileStep() { return MenuLargeBtnW() + MENU_TILE_GAP + MenuExtraWidth() / 10; }
 static inline int MenuOptionsW() { return MENU_OPTIONS_W + MenuExtraWidth(); }
 //!The value column of an option browser, moved over in proportion to the browser's width
 static inline int MenuOptionsCol2(int x) { return x * MenuOptionsW() / MENU_OPTIONS_W; }
@@ -227,17 +229,17 @@ static inline void MenuPlaceTileIcon(GuiElement & icon)
 }
 
 //!A large tile button: art above its label (which wraps to a second line if it must), centred at the top of
-//!its window, placed by x and y. width: MenuLargeBtnW() for three across, MenuTileBtnW() for two.
+//!its window, placed by x (see MenuTileStep()) and y.
 //!
-//!   MenuLargeButton videoBtn("Video", &iconVideo, 100, 120, MenuTileBtnW());
+//!   MenuLargeButton videoBtn("Video", &iconVideo, MenuTileStep() / 2, 108);
 class MenuLargeButton : public GuiButton
 {
 	public:
-		MenuLargeButton(const char * text, GuiImageData * iconData, int x, int y, int width = MenuLargeBtnW()) :
-			GuiButton(width, MENU_BTN_LARGE_H),
-			labelTxt(text, 20, (PixelColor){0, 0, 0, 255}), face(MenuButtonShape::LARGE, width), iconImg(iconData)
+		MenuLargeButton(const char * text, GuiImageData * iconData, int x, int y) :
+			GuiButton(MenuLargeBtnW(), MENU_BTN_LARGE_H),
+			labelTxt(text, 18, (PixelColor){43, 52, 64, 255}), face(MenuButtonShape::LARGE, MenuLargeBtnW()), iconImg(iconData)
 		{
-			labelTxt.setWrap(true, width - 2 * MENU_BTN_LARGE_LABEL_INSET);
+			labelTxt.setWrap(true, MenuLargeBtnW() - 2 * MENU_BTN_LARGE_LABEL_INSET);
 			labelTxt.setLineSpacing(-2);
 			labelTxt.setAlignment(ALIGN_H::CENTRE, ALIGN_V::MIDDLE);
 			labelTxt.setPosition(0, MENU_TILE_LABEL_Y);

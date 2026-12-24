@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#2B3440" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- SD Card body -->
+  <path d="M18 10h26l6 6v36a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V12a2 2 0 0 1 2-2z" fill="#D9E2EC"/>
+  <!-- Contact pins -->
+  <path d="M23 15v5M28 15v5M33 15v5M38 15v5" stroke="#E8C15A" stroke-width="2.5"/>
+  <!-- Label area -->
+  <rect x="20" y="26" width="24" height="22" rx="2" fill="#F4F6F8"/>
+  <!-- Downward arrow -->
+  <path d="M32 30v12M26.5 37L32 42.5 37.5 37" stroke="#8FA876" stroke-width="3"/>
+</svg>

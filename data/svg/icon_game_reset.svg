@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#2B3440" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Outer badge -->
+  <circle cx="32" cy="32" r="21" fill="#D9E2EC"/>
+  <!-- Circular arrows -->
+  <path d="M44 27a13 13 0 0 0-22.5-4.5L19 25" stroke="#6B7A8C" stroke-width="3"/>
+  <path d="M19 18v7h7" stroke="#6B7A8C" stroke-width="3"/>
+  <path d="M20 37a13 13 0 0 0 22.5 4.5L45 39" stroke="#C43C3C" stroke-width="3"/>
+  <path d="M45 46v-7h-7" stroke="#C43C3C" stroke-width="3"/>
+</svg>

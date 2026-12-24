@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#2B3440" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Gear (top right) -->
+  <circle cx="43" cy="21" r="9" fill="#9AA5B1" stroke="#2B3440"/>
+  <path d="M43 9v3M43 30v3M31 21h3M52 21h3M34.5 12.5l2.1 2.1M49.4 27.4l2.1 2.1M51.5 12.5l-2.1 2.1M36.6 27.4l-2.1 2.1"/>
+  <circle cx="43" cy="21" r="3.5" fill="#F4F6F8"/>
+  <!-- CPU Chip -->
+  <rect x="14" y="18" width="24" height="24" rx="3" fill="#D9E2EC"/>
+  <rect x="20" y="24" width="12" height="12" rx="1.5" fill="#C43C3C"/>
+  <!-- Chip pins -->
+  <path d="M19 18v-4M26 18v-4M33 18v-4M19 42v4M26 42v4M33 42v4M14 23h-4M14 30h-4M14 37h-4"/>
+  <!-- Mini Gamepad (bottom right) -->
+  <rect x="30" y="37" width="24" height="14" rx="6" fill="#F4F6F8"/>
+  <path d="M37 41.5v5M34.5 44h5" stroke-width="2"/>
+  <circle cx="46.5" cy="45.5" r="1.4" fill="#C43C3C" stroke="none"/>
+  <circle cx="49.5" cy="42.5" r="1.4" fill="#C43C3C" stroke="none"/>
+</svg>

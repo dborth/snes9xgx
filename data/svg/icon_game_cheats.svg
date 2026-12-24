@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#2B3440" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Retro Code / Game Genie Cartridge with Sparkle Badge -->
+  <!-- Cartridge body -->
+  <rect x="14" y="16" width="32" height="36" rx="3" fill="#D9E2EC"/>
+  <!-- Grip ribs along top edge -->
+  <path d="M20 16v5M25 16v5M30 16v5M35 16v5M40 16v5" stroke="#6B7A8C" stroke-width="1.8"/>
+  <!-- Label area (crimson banner + code lines) -->
+  <rect x="19" y="25" width="22" height="18" rx="1.5" fill="#F4F6F8"/>
+  <rect x="19" y="25" width="22" height="6" rx="1" fill="#C43C3C" stroke="none"/>
+  <!-- Hex / cheat code bars -->
+  <path d="M22.5 35h7M32.5 35h5M22.5 39h5M30.5 39h7" stroke="#2B3440" stroke-width="2"/>
+  <!-- Bottom gold connector pins -->
+  <path d="M20 52v-3M25 52v-3M30 52v-3M35 52v-3M40 52v-3" stroke="#E8C15A" stroke-width="2.2"/>
+  <!-- Sparkle / Magic Star Badge (top right) -->
+  <path d="M48 6l2.6 6.4L57 15l-6.4 2.6L48 24l-2.6-6.4L39 15l6.4-2.6L48 6z" fill="#E8C15A"/>
+  <!-- Small secondary sparkle -->
+  <circle cx="11" cy="14" r="2.2" fill="#E8C15A" stroke="#2B3440" stroke-width="1.6"/>
+</svg>

@@ -1897,21 +1897,21 @@ static int MenuGame()
 	trigHome.setButtonOnlyTrigger(-1, INPUT_BTN_HOME);
 	trigB.setSecondaryTrigger();
 	
-	MenuLargeButton mappingBtn("Button Mappings", &iconMappings, MenuSpreadX(-200), 138);
+	MenuLargeButton mappingBtn("Button Mappings", &iconMappings, -MenuTileStep(), 138);
 
 	MenuLargeButton saveBtn("Saves", &iconSave, 0, 138);
 
-	MenuLargeButton resetBtn("Reset", &iconReset, MenuSpreadX(200), 138);
+	MenuLargeButton resetBtn("Reset", &iconReset, MenuTileStep(), 138);
 
 	// Second row: the controller chip (a popover) and Game Settings, centred as a pair
 	UiScope ui;
 	bool controllerRequest = false;
-	GuiCard& controllerChip = MenuPopover_Chip(ui, MenuPageBtnW(MENU_BTN_NORMAL_W), "CONTROLLER", [](UiText& t){ t.set(ControllerChipValue()); });
+	GuiCard& controllerChip = MenuPopover_Chip(ui, MenuLargeBtnW(), "CONTROLLER", [](UiText& t){ t.set(ControllerChipValue()); });
 	controllerChip.onClick([&controllerRequest]{ controllerRequest = true; });
 	controllerChip.setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
-	controllerChip.setPosition(MenuSpreadX(-120), 286);
+	controllerChip.setPosition(-MenuTileStep() / 2, 280);
 
-	MenuButton gameSettingsBtn(MenuButtonShape::NORMAL, "Game Settings", ALIGN_H::CENTRE, ALIGN_V::TOP, MenuSpreadX(120), 280, nullptr, 22, MenuPageBtnW(MENU_BTN_NORMAL_W));
+	MenuButton gameSettingsBtn(MenuButtonShape::NORMAL, "Game Settings", ALIGN_H::CENTRE, ALIGN_V::TOP, MenuTileStep() / 2, 274, nullptr, 22, MenuLargeBtnW());
 
 	MenuButton mainmenuBtn(MenuButtonShape::NORMAL, EmuSettings.autoloadGame ? "Exit" : "Main Menu", ALIGN_H::CENTRE, ALIGN_V::BOTTOM, 0, -35, nullptr, 22, MenuPageBtnW(MENU_BTN_NORMAL_W));
 
@@ -3305,15 +3305,15 @@ static int MenuGameSettings()
 	trigHome.setButtonOnlyTrigger(-1, INPUT_BTN_HOME);
 	trigB.setSecondaryTrigger();
 
-	MenuLargeButton emulationBtn("Emulation", &iconEmulation, MenuSpreadX(-108), 110, MenuTileBtnW());
+	MenuLargeButton emulationBtn("Emulation", &iconEmulation, -MenuTileStep() / 2, 108);
 	
-	MenuLargeButton videoBtn("Video", &iconVideo, MenuSpreadX(108), 110, MenuTileBtnW());
+	MenuLargeButton videoBtn("Video", &iconVideo, MenuTileStep() / 2, 108);
 
-	MenuLargeButton screenshotBtn("Screenshot", &iconScreenshot, MenuSpreadX(-108), 242, MenuTileBtnW());
+	MenuLargeButton screenshotBtn("Screenshot", &iconScreenshot, -MenuTileStep() / 2, 244);
 	
 	// With no cheats loaded the button says so (it can still be clicked, and explains)
 	const bool haveCheats = Cheat.g.size() > 0;
-	MenuLargeButton cheatsBtn(haveCheats ? "Cheats" : "Cheats (none)", &iconCheats, MenuSpreadX(108), 242, MenuTileBtnW());
+	MenuLargeButton cheatsBtn(haveCheats ? "Cheats" : "Cheats (none)", &iconCheats, MenuTileStep() / 2, 244);
 	if(!haveCheats)
 	{
 		cheatsBtn.labelTxt.setColor((PixelColor){110, 110, 110, 255});
@@ -4157,13 +4157,13 @@ static int MenuSettings()
 	GuiTrigger trigB;
 	trigB.setSecondaryTrigger();
 
-	MenuLargeButton storageBtn("Storage", &iconFile, MenuSpreadX(-108), 116, MenuTileBtnW());
+	MenuLargeButton storageBtn("Storage", &iconFile, -MenuTileStep() / 2, 108);
 
-	MenuLargeButton menuBtn("Menu", &iconMenu, MenuSpreadX(108), 116, MenuTileBtnW());
+	MenuLargeButton menuBtn("Menu", &iconMenu, MenuTileStep() / 2, 108);
 
-	MenuLargeButton networkBtn("Network Share", &iconNetwork, MenuSpreadX(-108), 250, MenuTileBtnW());
+	MenuLargeButton networkBtn("Network Share", &iconNetwork, -MenuTileStep() / 2, 244);
 
-	MenuLargeButton creditsBtn("Credits", &iconCredits, MenuSpreadX(108), 250, MenuTileBtnW());
+	MenuLargeButton creditsBtn("Credits", &iconCredits, MenuTileStep() / 2, 244);
 
 	GuiImageData iconBack(icon_back_png);
 	GuiImageData iconReset(icon_reset_png);

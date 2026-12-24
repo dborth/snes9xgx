@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#2B3440" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Shoulder buttons L & R -->
+  <path d="M12 20c0-3 3-4.5 7-4.5h5v4.5H12zM52 20c0-3-3-4.5-7-4.5h-5v4.5h12z" fill="#9AA5B1"/>
+  <!-- Main rounded dog-bone body -->
+  <path d="M20 20h24a12 12 0 1 1 0 24H42c-2.2 0-4-1.8-6-1.8h-8c-2 0-3.8 1.8-6 1.8h-2a12 12 0 1 1 0-24z" fill="#D9E2EC"/>
+  <!-- Inner grey pill around ABXY -->
+  <circle cx="44" cy="32" r="8.5" fill="#9AA5B1" stroke="none"/>
+  <!-- D-Pad -->
+  <path d="M18.5 26.5h3v4h4v3h-4v4h-3v-4h-4v-3h4v-4z" fill="#2B3440" stroke="none"/>
+  <!-- Select & Start (angled ovals) -->
+  <line x1="27.5" y1="35" x2="31.5" y2="31" stroke="#6B7A8C" stroke-width="2.8"/>
+  <line x1="33.5" y1="35" x2="37.5" y2="31" stroke="#6B7A8C" stroke-width="2.8"/>
+  <!-- 4 Face buttons (classic SNES North American / purple-lavender accents) -->
+  <circle cx="44" cy="27.2" r="2.2" fill="#8D82C4" stroke="#2B3440" stroke-width="1.2"/>
+  <circle cx="39.2" cy="32" r="2.2" fill="#8D82C4" stroke="#2B3440" stroke-width="1.2"/>
+  <circle cx="48.8" cy="32" r="2.2" fill="#5D4E9E" stroke="#2B3440" stroke-width="1.2"/>
+  <circle cx="44" cy="36.8" r="2.2" fill="#5D4E9E" stroke="#2B3440" stroke-width="1.2"/>
+</svg>

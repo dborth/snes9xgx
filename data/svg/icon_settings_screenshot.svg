@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#2B3440" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Photo frame -->
+  <rect x="10" y="12" width="38" height="32" rx="3" fill="#D9E2EC"/>
+  <path d="M12 36l9-9 8 8 6-6 11 11v2a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2v-6z" fill="#8FA876"/>
+  <circle cx="21" cy="21" r="3" fill="#E8C15A"/>
+  <!-- Corner viewfinder marks -->
+  <path d="M6 17v-8h8M44 9h8v8M6 39v8h8" stroke="#6B7A8C" stroke-width="2"/>
+  <!-- Camera overlay (bottom right) -->
+  <path d="M35 37h4l2-3h8l2 3h4a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H35a3 3 0 0 1-3-3V40a3 3 0 0 1 3-3z" fill="#F4F6F8"/>
+  <circle cx="45" cy="45.5" r="5" fill="#6B7A8C"/>
+  <circle cx="45" cy="45.5" r="2.2" fill="#D9E2EC"/>
+  <circle cx="52.5" cy="40.5" r="1.2" fill="#C43C3C" stroke="none"/>
+</svg>

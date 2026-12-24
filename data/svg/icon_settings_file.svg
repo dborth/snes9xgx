@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#2B3440" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- SD Card -->
+  <path d="M13 10h22l6 6v32a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2V12a2 2 0 0 1 2-2z" fill="#6B7A8C"/>
+  <!-- Gold pins -->
+  <path d="M17 15v5M22 15v5M27 15v5M32 15v5" stroke="#E8C15A" stroke-width="2.2"/>
+  <!-- Label band -->
+  <rect x="15" y="25" width="22" height="10" rx="1" fill="#C43C3C"/>
+  <!-- Secondary Drive (bottom right) -->
+  <path d="M34 36h18l3 9v7a2 2 0 0 1-2 2H33a2 2 0 0 1-2-2v-7l3-9z" fill="#D9E2EC"/>
+  <line x1="31" y1="45" x2="55" y2="45" stroke-width="2"/>
+  <circle cx="50" cy="49.5" r="1.4" fill="#8FA876" stroke="none"/>
+</svg>

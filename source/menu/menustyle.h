@@ -19,14 +19,15 @@
 // design-canvas sizes
 #define MENU_BTN_LONG_W		216
 #define MENU_BTN_LONG_H		52
-#define MENU_BTN_LARGE_W	164		// large tile, three across
-#define MENU_BTN_TILE_W		188		// large tile, two across
+// the large tiles: one size and spacing on every page that has them
+#define MENU_BTN_LARGE_W	164
 #define MENU_BTN_LARGE_H	116
-// the art on a large tile (the size of the icon_*.png it shows), and where it and the label sit
-#define MENU_TILE_ICON_W	100
-#define MENU_TILE_ICON_H	56
+#define MENU_TILE_GAP		24		// between tiles side by side
+// the art on a large tile (the size of its icon_*.png, rendered from data/svg), and where it and the label sit
+#define MENU_TILE_ICON_W	72
+#define MENU_TILE_ICON_H	60
 #define MENU_TILE_ICON_Y	10		// from the top of the tile
-#define MENU_TILE_LABEL_Y	32		// the label's centre, below the tile's; leaves room for two lines
+#define MENU_TILE_LABEL_Y	34		// the label's centre, below the tile's; leaves room for two lines
 #define MENU_BAR_TOP_H		96
 #define MENU_BAR_BOTTOM_H	112
 
@@ -57,7 +58,7 @@
 #define MENU_BAR_BLEED		6
 
 #define MENU_BTN_LONG_RADIUS	26.0f	// capsule
-#define MENU_BTN_LARGE_RADIUS	18.0f	// rounded tile
+#define MENU_BTN_LARGE_RADIUS	16.0f	// rounded tile
 
 #define MENU_BTN_NORMAL_RADIUS	26.0f
 #define MENU_BTN_SHORT_RADIUS	26.0f
