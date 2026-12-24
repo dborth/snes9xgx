@@ -1888,7 +1888,7 @@ static int MenuGame()
 	titleTxt.setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
 	titleTxt.setPosition(50,40);
 
-	MenuIconData iconMappings(icon_settings_mappings_png, -4.0f);
+	MenuIconData iconMappings(icon_settings_mappings_png);
 	MenuIconData iconSave(icon_game_save_png);
 	MenuIconData iconReset(icon_game_reset_png);
 
