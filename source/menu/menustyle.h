@@ -19,8 +19,14 @@
 // design-canvas sizes
 #define MENU_BTN_LONG_W		216
 #define MENU_BTN_LONG_H		52
-#define MENU_BTN_LARGE_W	164
-#define MENU_BTN_LARGE_H	92
+#define MENU_BTN_LARGE_W	164		// large tile, three across
+#define MENU_BTN_TILE_W		188		// large tile, two across
+#define MENU_BTN_LARGE_H	116
+// the art on a large tile (the size of the icon_*.png it shows), and where it and the label sit
+#define MENU_TILE_ICON_W	100
+#define MENU_TILE_ICON_H	56
+#define MENU_TILE_ICON_Y	10		// from the top of the tile
+#define MENU_TILE_LABEL_Y	32		// the label's centre, below the tile's; leaves room for two lines
 #define MENU_BAR_TOP_H		96
 #define MENU_BAR_BOTTOM_H	112
 
@@ -51,8 +57,7 @@
 #define MENU_BAR_BLEED		6
 
 #define MENU_BTN_LONG_RADIUS	26.0f	// capsule
-#define MENU_BTN_LARGE_RADIUS	46.0f	// capsule (half the button height)
-#define MENU_BTN_ICON_INSET		3.0f	// icons stay clear of the button's outline (up to its highlighted width)
+#define MENU_BTN_LARGE_RADIUS	18.0f	// rounded tile
 
 #define MENU_BTN_NORMAL_RADIUS	26.0f
 #define MENU_BTN_SHORT_RADIUS	26.0f
@@ -61,7 +66,7 @@
 // how far in from each end of a button its label stays clear (a stretching button's label gets the rest, see
 // GuiButton::setAutoFit())
 #define MENU_BTN_LONG_LABEL_INSET	20
-#define MENU_BTN_LARGE_LABEL_INSET	15
+#define MENU_BTN_LARGE_LABEL_INSET	7
 #define MENU_BTN_NORMAL_LABEL_INSET	20
 #define MENU_BTN_SHORT_LABEL_INSET	20
 #define MENU_BTN_SMALL_LABEL_INSET	16

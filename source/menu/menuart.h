@@ -32,6 +32,7 @@ static inline int MenuSpreadX(int x) { return x * (640 + MenuExtraWidth()) / 640
 //!The width of a page's text button that is baseW wide at 640 (dialog buttons keep their size)
 static inline int MenuPageBtnW(int baseW) { return baseW + MenuExtraWidth() / 8; }
 static inline int MenuLargeBtnW() { return MENU_BTN_LARGE_W + MenuExtraWidth() / 4; }
+static inline int MenuTileBtnW() { return MENU_BTN_TILE_W + MenuExtraWidth() / 4; }
 static inline int MenuOptionsW() { return MENU_OPTIONS_W + MenuExtraWidth(); }
 //!The value column of an option browser, moved over in proportion to the browser's width
 static inline int MenuOptionsCol2(int x) { return x * MenuOptionsW() / MENU_OPTIONS_W; }
@@ -218,18 +219,29 @@ class MenuCompactButton : public GuiButton
 		GuiImage iconImg;
 };
 
-//!A large tile button: icon above a wrapped label, centered at the top of its window, placed by x and y.
-//!wrapPad is how much narrower than the button the label wraps.
+//!Places the art of a large tile: centred, near its top
+static inline void MenuPlaceTileIcon(GuiElement & icon)
+{
+	icon.setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
+	icon.setPosition(0, MENU_TILE_ICON_Y);
+}
+
+//!A large tile button: art above its label (which wraps to a second line if it must), centred at the top of
+//!its window, placed by x and y. width: MenuLargeBtnW() for three across, MenuTileBtnW() for two.
 //!
-//!   MenuLargeButton videoBtn("Video", &iconVideo, 100, 120);
+//!   MenuLargeButton videoBtn("Video", &iconVideo, 100, 120, MenuTileBtnW());
 class MenuLargeButton : public GuiButton
 {
 	public:
-		MenuLargeButton(const char * text, GuiImageData * iconData, int x, int y, int wrapPad = 20) :
-			GuiButton(MenuLargeBtnW(), MENU_BTN_LARGE_H),
-			labelTxt(text, 22, (PixelColor){0, 0, 0, 255}), face(MenuButtonShape::LARGE, MenuLargeBtnW()), iconImg(iconData)
+		MenuLargeButton(const char * text, GuiImageData * iconData, int x, int y, int width = MenuLargeBtnW()) :
+			GuiButton(width, MENU_BTN_LARGE_H),
+			labelTxt(text, 20, (PixelColor){0, 0, 0, 255}), face(MenuButtonShape::LARGE, width), iconImg(iconData)
 		{
-			labelTxt.setWrap(true, MenuLargeBtnW() - wrapPad);
+			labelTxt.setWrap(true, width - 2 * MENU_BTN_LARGE_LABEL_INSET);
+			labelTxt.setLineSpacing(-2);
+			labelTxt.setAlignment(ALIGN_H::CENTRE, ALIGN_V::MIDDLE);
+			labelTxt.setPosition(0, MENU_TILE_LABEL_Y);
+			MenuPlaceTileIcon(iconImg);
 			setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
 			setPosition(x, y);
 			setLabel(&labelTxt);
@@ -292,15 +304,6 @@ class MenuArrowButton : public GuiButton
 
 		MenuArrowImage face;
 		GuiTrigger key;
-};
-
-class MenuIconData : public GuiImageData
-{
-	public:
-		MenuIconData(const uint8_t * png, float offsetX = 0.0f, float offsetY = 0.0f)
-		{
-			loadClipped(png, MenuLargeBtnW(), MENU_BTN_LARGE_H, MENU_BTN_LARGE_RADIUS, MENU_BTN_ICON_INSET, offsetX, offsetY);
-		}
 };
 
 //!The header (top) or footer (bottom) bar
