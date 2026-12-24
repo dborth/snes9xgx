@@ -237,7 +237,7 @@ class MenuLargeButton : public GuiButton
 	public:
 		MenuLargeButton(const char * text, GuiImageData * iconData, int x, int y) :
 			GuiButton(MenuLargeBtnW(), MENU_BTN_LARGE_H),
-			labelTxt(text, 18, (PixelColor){43, 52, 64, 255}), face(MenuButtonShape::LARGE, MenuLargeBtnW()), iconImg(iconData)
+			labelTxt(text, 18, (PixelColor){0, 0, 0, 255}), face(MenuButtonShape::LARGE, MenuLargeBtnW()), iconImg(iconData)
 		{
 			labelTxt.setWrap(true, MenuLargeBtnW() - 2 * MENU_BTN_LARGE_LABEL_INSET);
 			labelTxt.setLineSpacing(-2);
