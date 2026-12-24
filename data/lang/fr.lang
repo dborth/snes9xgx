@@ -97,6 +97,9 @@ msgstr "Le nom du répertoire est trop long !"
 msgid "Disabled"
 msgstr "Désactivé"
 
+msgid "SAVE MODE"
+msgstr "MODE DE SAUVEGARDE"
+
 msgid "under the terms of the GNU General Public License (GPL) Version 2."
 msgstr "sous les termes de la licence publique générale GNU (GPL) version 2."
 

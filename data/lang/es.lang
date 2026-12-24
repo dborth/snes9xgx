@@ -337,6 +337,9 @@ msgstr "DERECHA"
 msgid "Rumble"
 msgstr "Vibración"
 
+msgid "SAVE MODE"
+msgstr "MODO DE GUARDADO"
+
 msgid "Save a new Preview Screenshot? Current Screenshot image will be overwritten."
 msgstr "¿Guardar una nueva captura de pantalla? Se sobreescribirá la imagen actual."
 

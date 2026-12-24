@@ -21,7 +21,7 @@
 #define MENU_BTN_LONG_H		52
 // the large tiles: one size and spacing on every page that has them
 #define MENU_BTN_LARGE_W	164
-#define MENU_BTN_LARGE_H	116
+#define MENU_BTN_LARGE_H	108
 #define MENU_TILE_GAP		24		// between tiles side by side
 // the art on a large tile (the size of its icon_*.png, rendered from data/svg), and where it and the label sit
 #define MENU_TILE_ICON_W	72

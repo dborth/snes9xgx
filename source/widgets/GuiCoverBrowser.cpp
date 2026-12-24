@@ -33,7 +33,8 @@
 #define GRID_ROWS			2
 #define GRID_CELL_W			104
 #define GRID_CELL_H			76
-#define GRID_LABEL_H		20
+#define GRID_LABEL_GAP		8		// picture box to its name: the selection frame (HIGHLIGHT_PAD) and a little air
+#define GRID_LABEL_H		24
 #define GRID_ROW_GAP		8
 #define GRID_TOP			10		// strip to the first row
 #define GRID_MARGIN_L		12		// card's left edge to the first column
@@ -960,7 +961,7 @@ void GuiCoverBrowser::drawGrid()
 		drawEntry(i, left + GRID_CELL_W / 2.0f, top + GRID_CELL_H / 2.0f, GRID_CELL_W, GRID_CELL_H, i == browser.selIndex);
 
 		setTitle(label, gridLabelIndex[slot], i);
-		label->setPosition((int)(left + GRID_CELL_W / 2.0f - width / 2.0f), (int)(top + GRID_CELL_H + 4));
+		label->setPosition((int)(left + GRID_CELL_W / 2.0f - width / 2.0f), (int)(top + GRID_CELL_H + GRID_LABEL_GAP));
 		const bool isSelected = i == browser.selIndex;
 		if(gridLabelSelected[slot] != isSelected)
 		{

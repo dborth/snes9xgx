@@ -2,8 +2,8 @@
   <!-- Outer badge -->
   <circle cx="32" cy="32" r="21" fill="#D9E2EC"/>
   <!-- Circular arrows -->
-  <path d="M44 27a13 13 0 0 0-22.5-4.5L19 25" stroke="#6B7A8C" stroke-width="3"/>
-  <path d="M19 18v7h7" stroke="#6B7A8C" stroke-width="3"/>
-  <path d="M20 37a13 13 0 0 0 22.5 4.5L45 39" stroke="#C43C3C" stroke-width="3"/>
-  <path d="M45 46v-7h-7" stroke="#C43C3C" stroke-width="3"/>
+  <path d="M42.2 27.8a11 11 0 0 0-19-3.8L21 26" stroke="#6B7A8C" stroke-width="3"/>
+  <path d="M21 20v6h6" stroke="#6B7A8C" stroke-width="3"/>
+  <path d="M21.8 36.2a11 11 0 0 0 19 3.8L43 38" stroke="#C43C3C" stroke-width="3"/>
+  <path d="M43 44v-6h-6" stroke="#C43C3C" stroke-width="3"/>
 </svg>
