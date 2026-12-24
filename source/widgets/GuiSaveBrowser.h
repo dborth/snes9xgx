@@ -168,7 +168,10 @@ class GuiSaveBrowser : public GuiElement
 		int pinnedTextRoom;			// the width the pinned card's own words get: -1 not yet
 		int pinnedInfoShown;		// the pinned card is drawn as: -1 not yet, 0 a card, 1 a note
 		bool pinnedOn;				// the cursor is on the pinned card (the grid keeps its column in selectedItem)
-		bool pinnedLastOver;
+		// Pointer state is kept per controller, as each one updates the browser in turn
+		enum { CHANNELS = 4 };
+		bool pinnedLastOver[CHANNELS];		// the pointer was on the card when last seen
+		bool pinnedPointerOn[CHANNELS];		// the pointer is on the card now
 
 		int trackHeight;
 		int thumbHeight;			// current thumb size, in pixels
@@ -178,11 +181,13 @@ class GuiSaveBrowser : public GuiElement
 		GuiScrollTouch scroll;		// scrolling by touch: a drag in the grid, or a finger on the scrollbar
 		bool scrollable;			// more rows than fit: the scrollbar shows
 		void updateThumb();
+		void resetPointers();
 
 		GuiTrigger * trigA;
 		GuiTrigger * trigHeldA;
 
-		bool saveBtnLastOver[SAVELISTSIZE];
+		bool saveBtnLastOver[SAVELISTSIZE][CHANNELS];
+		bool saveBtnPointerOn[SAVELISTSIZE][CHANNELS];
 };
 
 #endif

@@ -369,7 +369,8 @@ void GuiButton::update(InputController * controller)
 			if(state == STATE::SELECTED && (stateChan == currentChan || stateChan == -1))
 				this->resetState();
 
-			if(effectTarget == effectTargetOver && effectAmount == effectAmountOver)
+			// only once nothing has it: another controller's pointer may still be on it
+			if(state != STATE::SELECTED && effectTarget == effectTargetOver && effectAmount == effectAmountOver)
 			{
 				// initiate effects (in reverse)
 				effects = effectsOver;

@@ -3,6 +3,7 @@
 All notable changes to Snes9x GX are recorded here, newest first. For the current features and setup instructions, see [README.md](README.md).
 
 ## Unreleased
+* **Clearer menu text.** A new font that is easier to read at small sizes, drawn with its hinting and placed to a third of a pixel
 * Fixed light fringes around the edges of the pointer and other images when they are scaled or rotated, most visible on the Wii in widescreen
 * **True widescreen menus.** On a 16:9 screen the menus use the full width instead of being stretched from 4:3, and text, shapes and artwork keep their proportions. GameCube menus are laid out for 4:3
 * Wii U: cover art, screenshots, artwork and save thumbnails are no longer stretched horizontally

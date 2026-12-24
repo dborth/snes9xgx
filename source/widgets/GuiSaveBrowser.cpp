@@ -279,7 +279,6 @@ GuiSaveBrowser::GuiSaveBrowser(int w, int r)
 	listOffset = 0;
 	selectedItem = 0;
 	pinnedOn = false;
-	pinnedLastOver = false;
 	scrollable = false;
 	thumbHeight = 0;
 	thumbTravel = 0;
@@ -394,7 +393,6 @@ GuiSaveBrowser::GuiSaveBrowser(int w, int r)
 		saveBtn[i]->setState(STATE::DISABLED);
 		saveBtn[i]->setEffectGrow(GRID_GROW);
 		saveBtn[i]->setVisible(false);
-		saveBtnLastOver[i] = false;
 
 		// the tag sits half over the card's top edge, near its right end
 		tagShape[i] = new GuiShape(TAG_PLAYING_WIDTH, TAG_HEIGHT);
@@ -496,6 +494,7 @@ GuiSaveBrowser::GuiSaveBrowser(int w, int r)
 	chipW = CHIP_ON_WIDTH;
 	pinnedTextRoom = -1;
 	pinnedInfoShown = -1;
+	resetPointers();
 }
 
 /**
@@ -599,7 +598,6 @@ void GuiSaveBrowser::setEntries(const std::vector<SaveEntry>& list, int select)
 		saveBtn[i]->setVisible(false);
 		saveBtn[i]->setState(STATE::DISABLED);
 		savePreviewImg[i]->setImage(nullptr);
-		saveBtnLastOver[i] = false;
 		tagShown[i] = -1;
 		badgeShown[i] = -99;
 	}
@@ -607,7 +605,17 @@ void GuiSaveBrowser::setEntries(const std::vector<SaveEntry>& list, int select)
 	pinnedBtn->resetState();
 	pinnedBtn->setVisible(false);
 	pinnedBtn->setState(STATE::DISABLED);
-	pinnedLastOver = false;
+	resetPointers();
+}
+
+void GuiSaveBrowser::resetPointers()
+{
+	for(int chan=0; chan<CHANNELS; chan++)
+	{
+		for(int i=0; i<SAVELISTSIZE; i++)
+			saveBtnLastOver[i][chan] = saveBtnPointerOn[i][chan] = false;
+		pinnedLastOver[chan] = pinnedPointerOn[chan] = false;
+	}
 }
 
 int GuiSaveBrowser::getSelectedPosition() const
@@ -776,6 +784,7 @@ void GuiSaveBrowser::update(InputController * controller)
 	const InputPadData & livePad = controller->getPadData();
 	const int currentChan = controller->getChannel();
 	const bool channelActive = livePad.validPointer || livePad.buttons_d != 0 || livePad.buttons_h != 0;
+	const int chan = (currentChan >= 0 && currentChan < CHANNELS) ? currentChan : 0;
 
 	if(scrollable)
 	{
@@ -1071,27 +1080,34 @@ void GuiSaveBrowser::update(InputController * controller)
 			saveBtn[i]->setState(STATE::DISABLED);
 		}
 
-		// one card has the cursor: not one in the grid while it is on the pinned card
-		if((pinnedOn || i != selectedItem) && saveBtn[i]->getState() == STATE::SELECTED)
+		const bool inside = livePad.validPointer && saveBtn[i]->isInside(livePad.cursor_x, livePad.cursor_y);
+		saveBtnPointerOn[i][chan] = inside;
+
+		// one card has the D-pad cursor: not one in the grid while it is on the pinned card. A card that another
+		// controller is pointing at keeps its highlight
+		const int owner = saveBtn[i]->getStateChan();
+		const bool pointedAt = owner >= 0 && owner < CHANNELS && saveBtnPointerOn[i][owner];
+
+		if((pinnedOn || i != selectedItem) && saveBtn[i]->getState() == STATE::SELECTED && !pointedAt)
 			saveBtn[i]->resetState();
 		else if(focus && !pinnedOn && i == selectedItem && saveBtn[i]->getState() == STATE::DEFAULT)
 			saveBtn[selectedItem]->setState(STATE::SELECTED, channelActive ? currentChan : -1);	// -1: shows now, and any controller may click it
-		else if(focus && channelActive && !pinnedOn && i == selectedItem && saveBtn[i]->getState() == STATE::SELECTED &&
-			saveBtn[i]->getStateChan() != -1 && saveBtn[i]->getStateChan() != currentChan)
-			saveBtn[i]->resetState();	// claimed by a channel that is not in use: let this one claim it on the next card pass
+		else if(livePad.buttons_d != 0 && (inside || (focus && !livePad.validPointer && !pinnedOn && i == selectedItem)) &&
+			saveBtn[i]->getState() == STATE::SELECTED && owner != -1 && owner != currentChan)
+			saveBtn[i]->setState(STATE::SELECTED, currentChan);	// claimed by another controller: the one pressing takes it, so it can click
 
-		auto pad = controller->getPadData();
-
-		if(pad.validPointer)
+		if(livePad.validPointer)
 		{
-			if(!saveBtnLastOver[i] && saveBtn[i]->isInside(pad.cursor_x, pad.cursor_y))
+			if(!saveBtnLastOver[i][chan] && inside)
 				saveBtn[i]->resetState();
-			saveBtnLastOver[i] = saveBtn[i]->isInside(pad.cursor_x, pad.cursor_y);
+			saveBtnLastOver[i][chan] = inside;
 		}
 
 		saveBtn[i]->update(controller);
 
-		if(saveBtn[i]->getState() == STATE::SELECTED)
+		// the cursor follows this controller, not a card another one is pointing at
+		if(saveBtn[i]->getState() == STATE::SELECTED &&
+			(saveBtn[i]->getStateChan() == -1 || saveBtn[i]->getStateChan() == currentChan))
 		{
 			selectedItem = i;
 			pinnedOn = false;
@@ -1182,27 +1198,32 @@ void GuiSaveBrowser::update(InputController * controller)
 			FitCardText(pinnedSubtitle, SLOT_SUBTITLE_SIZE, textRoom);
 		}
 
-		if(!pinnedOn && pinnedBtn->getState() == STATE::SELECTED)
+		const bool inside = livePad.validPointer && pinnedBtn->isInside(livePad.cursor_x, livePad.cursor_y);
+		pinnedPointerOn[chan] = inside;
+
+		const int owner = pinnedBtn->getStateChan();
+		const bool pointedAt = owner >= 0 && owner < CHANNELS && pinnedPointerOn[owner];
+
+		if(!pinnedOn && pinnedBtn->getState() == STATE::SELECTED && !pointedAt)
 			pinnedBtn->resetState();
 		else if(focus && pinnedOn && pinnedBtn->getState() == STATE::DEFAULT)
 			pinnedBtn->setState(STATE::SELECTED, channelActive ? currentChan : -1);
-		else if(focus && channelActive && pinnedOn && pinnedBtn->getState() == STATE::SELECTED &&
-			pinnedBtn->getStateChan() != -1 && pinnedBtn->getStateChan() != currentChan)
-			pinnedBtn->resetState();
+		else if(livePad.buttons_d != 0 && (inside || (focus && !livePad.validPointer && pinnedOn)) &&
+			pinnedBtn->getState() == STATE::SELECTED && owner != -1 && owner != currentChan)
+			pinnedBtn->setState(STATE::SELECTED, currentChan);
 
-		auto pad = controller->getPadData();
-
-		if(pad.validPointer)
+		if(livePad.validPointer)
 		{
-			if(!pinnedLastOver && pinnedBtn->isInside(pad.cursor_x, pad.cursor_y))
+			if(!pinnedLastOver[chan] && inside)
 				pinnedBtn->resetState();
-			pinnedLastOver = pinnedBtn->isInside(pad.cursor_x, pad.cursor_y);
+			pinnedLastOver[chan] = inside;
 		}
 
 		pinnedBtn->update(controller);
 
 		// the pointer moved onto it
-		if(pinnedBtn->getState() == STATE::SELECTED)
+		if(pinnedBtn->getState() == STATE::SELECTED &&
+			(pinnedBtn->getStateChan() == -1 || pinnedBtn->getStateChan() == currentChan))
 			pinnedOn = true;
 	}
 
