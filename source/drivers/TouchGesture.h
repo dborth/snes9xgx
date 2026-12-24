@@ -11,8 +11,9 @@
  * It also decides what the legacy pointer does, so existing widgets keep working
  * without knowing about touch:
  *  - while the finger is down and undecided, the pointer is shown (hover/pressed look)
- *  - a tap shows the pointer at the lift position for two frames and presses A on
- *    the first of them (the click happens on release, never on touch-down)
+ *  - a tap shows the pointer at the lift position and presses A for that one frame
+ *    (the click happens on release, never on touch-down); the next frame only
+ *    releases A, so a screen the click opened never sees the finger
  *  - once the finger drags, the pointer is hidden from everything; the element that
  *    claimed the drag reads the gesture directly
  ***************************************************************************/
@@ -48,7 +49,7 @@ struct TouchGesture {
 	bool ended;           //!< the touch finished this frame, as a tap or a drag
 
 	bool pointerShown;    //!< the legacy pointer should be reported, at pointerX/Y
-	bool pointerLost;     //!< it was shown last frame and is not now (a touch hover must be cleared)
+	bool pointerLost;     //!< it was shown last frame and is not now, other than after a tap (a touch hover must be cleared)
 	float pointerX, pointerY;
 
 	const void* owner;    //!< who claimed the drag (see TouchRecognizer::claimDrag), or null

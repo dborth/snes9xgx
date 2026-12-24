@@ -167,10 +167,6 @@ void TouchRecognizer::update(const TouchPoint* point, float deltaTime)
 		g.pointerX = g.x;
 		g.pointerY = g.y;
 	}
-	else if(g.tapReleased)
-	{
-		show = true; // stays where the tap was
-	}
 	else if(g.active && !g.dragging)
 	{
 		show = true;
@@ -178,5 +174,7 @@ void TouchRecognizer::update(const TouchPoint* point, float deltaTime)
 		g.pointerY = g.y;
 	}
 	g.pointerShown = show;
-	g.pointerLost = wasShown && !show;
+	// A tap is over on the frame it clicks: whatever is on screen next (the click may have changed it) sees
+	// neither a pointer nor a pointer going away, which would drop its preselected element
+	g.pointerLost = wasShown && !show && !tappedLast;
 }
