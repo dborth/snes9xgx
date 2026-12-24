@@ -2,7 +2,7 @@
  * \file Gui.h
  * \brief Umbrella header for the platform-agnostic libgui core.
  *
- * libgui - a GUI library for GameCube, Wii, and Wii U homebrew.
+ * libgui - a GUI library for GameCube, Wii, Wii U, Switch, and Linux.
  * https://github.com/dborth/libgui
  *
  * Include this one header to get every core UI class (GuiElement, GuiWindow,

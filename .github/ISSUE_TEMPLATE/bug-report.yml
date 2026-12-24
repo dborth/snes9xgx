@@ -8,7 +8,7 @@ body:
       value: |
         ## Before you start
 
-        This project covers **three different consoles and several ways of launching on each**, so the details below matter a lot. A report that doesn't say *which console and which build* usually can't be diagnosed.
+        This project covers **four different consoles and Linux, with several ways of launching on each**, so the details below matter a lot. A report that doesn't say *which system and which build* usually can't be diagnosed.
 
         - **Feature requests, questions and support requests will be closed.** This form is for bugs only.
         - Only reports against the **latest Pre-release build** are triaged. Download it from the *Nightly Builds* table and retest before reporting.
@@ -48,6 +48,10 @@ body:
         - Dolphin (emulating GameCube)
         - Dolphin (emulating Wii)
         - Cemu (native Wii U build)
+        - Real Switch (.nro)
+        - Switch emulator
+        - Steam Deck or other SteamOS device (Linux build)
+        - Desktop Linux (Linux build)
         - Other emulator or unusual setup (explain below)
       multiple: false
     validations:
@@ -83,7 +87,7 @@ body:
       label: Build SHA-256
       description: |
         Lets us match your report to the exact build. The Pre-release is replaced in place, and a crash address only means something against the build that produced it.
-        On the **Pre-release** page, the SHA-256 of each zip is shown next to it under *Assets* (`sha256:` followed by 64 characters). Copy the one for the zip you downloaded.
+        On the **Pre-release** page, the SHA-256 of each download is shown next to it under *Assets* (`sha256:` followed by 64 characters). Copy the one for the `.zip` (or, for Linux, the `.tar.gz`) you downloaded.
         **It must be for the file you actually ran.** If you downloaded it a while ago, the page may now show a newer build: download the latest, retest, and copy the hash then.
         Built it yourself? Give the commit hash instead.
       placeholder: "sha256:0123abcd... (or: built from source, commit 69ea40c)"
@@ -105,7 +109,7 @@ body:
     attributes:
       label: Credits screen info
       description: |
-        Open **Credits** from the main menu. The bottom of the screen shows your console type, CPU speed, free memory and detected USB controllers.
+        Open **Credits** from the main menu. The bottom of the screen shows your system type, CPU speed, free memory and detected USB controllers.
         Paste that text here, or attach a photo/screenshot of the screen. This is the single most useful thing you can give us.
       placeholder: "Example: vWii (729 MHz), IOS: 58"
     validations:
@@ -114,17 +118,19 @@ body:
   - type: textarea
     id: console-details
     attributes:
-      label: Console and environment details
+      label: System and environment details
       description: |
-        Fill in the lines that apply to your console and delete the rest.
-        On **Dolphin or Cemu**, give the emulator version and your graphics backend / relevant settings.
+        Fill in the lines that apply to your system and delete the rest.
+        On **an emulator**, give the emulator version and your graphics backend / relevant settings.
       value: |
         Console region (NTSC-U, NTSC-J, PAL):
         System menu / firmware version:
         Wii / vWii - IOS version and cIOS or patches installed:
         Wii U native - Aroma version, and Aroma plugins/modules installed (Bloopair, etc.):
         GameCube - loader used (Swiss version, etc.) and how the app is started:
-        Emulator name, version and backend (Dolphin / Cemu only):
+        Switch - system firmware and Atmosphere versions, and whether it is docked or handheld:
+        Linux - distribution and version (or SteamOS version), device, GPU and driver, Desktop or Game Mode:
+        Emulator name, version and backend (emulators only):
     validations:
       required: true
 
@@ -137,7 +143,11 @@ body:
         - Forwarder channel (Wii / vWii)
         - Aroma - icon on the Wii U Menu
         - Swiss or other GameCube loader
-        - Dolphin / Cemu directly
+        - Homebrew Menu - title takeover (Switch)
+        - Homebrew Menu - from the Album (Switch)
+        - Steam, as a non-Steam game (Linux)
+        - Terminal or file manager (Linux)
+        - Emulator directly
         - Other
     validations:
       required: true
@@ -147,7 +157,7 @@ body:
     attributes:
       label: Display setup
       description: |
-        Needed for any video or graphics bug. How is the console connected (composite, component, HDMI adapter, Wii U HDMI), what TV/monitor,
+        Needed for any video or graphics bug. How is it connected (composite, component, HDMI adapter, Wii U HDMI, Switch dock, a handheld's own screen), what TV/monitor,
         which video mode and in-app Output/Video settings (NTSC/PAL/PAL60, 240p, widescreen, filter, scanlines, etc.), and on Wii U whether the problem is on the TV, the GamePad, or both.
     validations:
       required: false
@@ -166,6 +176,9 @@ body:
         - GC Loader
         - USB drive (Wii)
         - USB drive (native Wii U, via Mocha)
+        - USB drive (Switch)
+        - Home folder (Linux)
+        - Removable drive or SD card (Linux)
         - DVD
         - SMB network share
         - Not storage related
@@ -195,6 +208,12 @@ body:
         - Wii Classic Controller / Classic Controller Pro
         - Wii U Pro Controller
         - Wii U GamePad
+        - Switch Pro Controller
+        - Joy-Con pair or handheld mode
+        - Single Joy-Con
+        - Gamepad on Linux (including a handheld's built-in controls)
+        - Keyboard (Linux)
+        - Touch screen
         - Third-party Bluetooth controller (e.g. via Bloopair)
         - USB controller or adapter (Hornet, Mayflash, Retrode, Xbox 360, etc.)
         - Light gun / Zapper / Super Scope / mouse
@@ -208,7 +227,7 @@ body:
       label: Controller details
       description: |
         Required for any input problem. Exact controller and adapter models, whether it's official or third-party, wired or wireless, the order you connected them,
-        whether it works in the Wii/Wii U menu or other homebrew, and what the **Credits screen** lists under detected controllers.
+        whether it works in the system menu (or Steam) and other homebrew, and what the **Credits screen** lists under detected controllers.
     validations:
       required: false
 
@@ -356,7 +375,7 @@ body:
     attributes:
       label: Have you tried with default settings?
       description: |
-        Close the app, rename `settings.xml` (it sits next to the app: `apps/<appname>/` on Wii and GameCube, `wiiu/apps/` on native Wii U), relaunch so a fresh one is created, and retry.
+        Close the app, rename `settings.xml` (on Wii and GameCube it is in `apps/<appname>/` or `<appname>/`, on native Wii U in `wiiu/apps/<appname>/`, on Switch in `<appname>/` on the SD card, and on Linux in `~/.config/<appname>/`), relaunch so a fresh one is created, and retry.
       options:
         - Yes, and the bug still happens
         - Yes, and the bug went away (I'll list the setting I think caused it below)
@@ -381,7 +400,9 @@ body:
       description: |
         Paste anything useful. This will be formatted as code, so no backticks needed.
         - **Crash screens:** the text or a photo of the **whole** exception/crash screen, not just the top. We need the registers, `LR`/`SRR0`/`DAR`, the **STACK DUMP** and the **CODE DUMP**. Without the matching build (see Build SHA-256) the addresses are meaningless, so if you downloaded it a while ago, update to the latest Pre-release and reproduce the crash again.
-        - **Dolphin / Cemu:** the emulator's log, including any warnings or panic alerts.
+        - **Switch:** the newest file in `atmosphere/crash_reports/` on the SD card.
+        - **Linux:** what the app printed when run from a terminal.
+        - **Emulators:** the emulator's log, including any warnings or panic alerts.
         - **debug.log:** official Pre-release builds do **not** write one. Only attach it if you built from source with `-DLOGGING_ENABLED=1`; it is written to `debug.log` on the first mounted storage device.
       render: shell
     validations:

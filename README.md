@@ -76,9 +76,9 @@ Every push builds automatically. Grab the latest continuous-integration build:
 ## Features
 
 - Based on Snes9x, with the faster Blargg S-SMP audio module
-- Wiimote, Nunchuk, Wii Classic Controller, Wii U Pro Controller, and GameCube Controller support, plus the Switch Pro Controller and Joy-Cons (pair, handheld, or a single Joy-Con held sideways)
+- Wiimote, Nunchuk, Wii Classic Controller, Wii U Pro Controller, and GameCube Controller support, plus the Switch Pro Controller and Joy-Cons (pair, handheld, or a single Joy-Con held sideways), and on Linux any gamepad SDL knows, plus keyboard and mouse
 - **Wii U GamePad** support — full touch + buttons on the **native Wii U build**; buttons/sticks and display (no touch) on **vWii via Virtual Console-style injection** — see [Wii U](#wii-u)
-- Native Wii U and Switch versions output up to **1080p**, with a **GPU shader-based ScaleFX** upscaler (GX2 on Wii U, deko3d on Switch)
+- Native Wii U, Switch and Linux versions have a **GPU shader-based ScaleFX** upscaler (GX2 on Wii U, deko3d on Switch, Vulkan on Linux). Wii U and Switch output up to **1080p**; Linux draws at the display's resolution
 - **Switch touch screen** support in the menus, and the same game list, saves, cheats and network shares as every other version — see [Switch](#switch)
 - **Wii only:** Retrode, Xbox 360, DualShock 4 (wired), and Hornet USB controller support; Mayflash PC044 / MF105 SNES-to-USB adapter support
 - SNES Superscope, Mouse, and Justifier support, remappable per input device
@@ -96,7 +96,7 @@ Every push builds automatically. Grab the latest continuous-integration build:
 - Upscaling filters (hq2x, Scale2x, 2xBR, DDT on GameCube/Wii; ScaleFX and Sharp Bilinear on Wii U and Switch) plus scanlines
 - Configurable and remappable Turbo Mode
 - Adjustable screen zoom and screen position
-- **Autoboot** straight into a game: with launch arguments on the [Wii](#autoboot-wii), or as [its own app](#a-game-in-its-own-app-wii-u) on the Wii U
+- **Autoboot** straight into a game: with launch arguments on the [Wii](#autoboot-wii), or as [its own app](#a-game-in-its-own-app-wii-u) on the Wii U; on [Linux](#linux-steamos), pass the game's path to `snes9xgx-linux`
 - Open source
 
 ---
@@ -105,7 +105,7 @@ Every push builds automatically. Grab the latest continuous-integration build:
 
 ### All Platforms: SD Card & Folder Layout
 
-However you load Snes9x GX, it looks for its files in a `snes9xgx` folder at the root of your storage device. Format your SD card as **FAT32** — it's the most reliable, best-tested option across all four consoles, and the one this guide assumes throughout. USB drives, DVD, and SMB network shares are also supported (see [Storage](#storage) and [Network Shares (SMB)](#network-shares-smb)), but SD is the simplest starting point and works identically on GameCube, Wii, Wii U, and Switch.
+However you load Snes9x GX, it looks for its files in a `snes9xgx` folder at the root of your storage device. Format your SD card as **FAT32** — it's the most reliable, best-tested option across all four consoles, and the one this guide assumes throughout. USB drives, DVD, and SMB network shares are also supported (see [Storage](#storage) and [Network Shares (SMB)](#network-shares-smb)), but SD is the simplest starting point and works identically on GameCube, Wii, Wii U, and Switch. (The Linux build keeps its files in your home folder instead: see [Linux (SteamOS)](#linux-steamos).)
 
 Once you've placed the loader files for your console (below), also create these folders and drop your content in:
 
@@ -317,17 +317,8 @@ The Linux build runs on SteamOS and on any Linux desktop with Vulkan. It starts 
 - **Video.** The **ScaleFX** and **Sharp Bilinear** upscalers and the scanlines run on the GPU through Vulkan, as on the Wii U and Switch.
 - **Network shares** are not built in: mount the share with your desktop or `/etc/fstab` and open it from your home folder.
 
-<a name="building-linux"></a>
-#### Building (Linux)
+To build it yourself, see [Building from Source](#building-linux).
 
-You need a C/C++ compiler, `make`, `pkg-config`, `glslangValidator`, `msgfmt`, and the development files of **SDL3 (3.2 or newer)**, FreeType, libpng, zlib, mxml (3.x) and Tremor (`libvorbisidec`) with libogg. On Ubuntu and Debian:
-
-```sh
-sudo apt install build-essential pkg-config glslang-tools gettext libfreetype-dev libpng-dev zlib1g-dev \
-                 libmxml-dev libvorbisidec-dev libogg-dev
-```
-
-If your distribution has no SDL3 package, build it from source (`git clone --branch release-3.4.22 https://github.com/libsdl-org/SDL.git`, then `cmake`, `cmake --build` and `cmake --install`). SDL needs development packages of its own, such as those for X11 and Wayland: see [SDL's Linux notes](https://github.com/libsdl-org/SDL/blob/main/docs/README-linux.md). Then run `make -f Makefile.linux`, which makes `snes9xgx-linux` in the project folder.
 
 ---
 
@@ -413,7 +404,7 @@ content/
 
 ## Initial Setup
 
-The first time you run Snes9x GX, it writes a new `settings.xml` next to the app (in `apps/snes9xgx/` on Wii, `wiiu/apps/snes9xgx/` on Wii U, and `snes9xgx/` on the SD card root on GameCube and Switch) to store your configuration. On launch it auto-detects your storage device and drops you straight into the [game list](#game-list) — highlight a game and press **A** to load it with default settings, or head into **Settings** first to configure things to your liking.
+The first time you run Snes9x GX, it writes a new `settings.xml` next to the app (in `apps/snes9xgx/` on Wii, `wiiu/apps/snes9xgx/` on Wii U, and `snes9xgx/` on the SD card root on GameCube and Switch; in `~/.config/snes9xgx/` on Linux) to store your configuration. On launch it auto-detects your storage device and drops you straight into the [game list](#game-list) — highlight a game and press **A** to load it with default settings, or head into **Settings** first to configure things to your liking.
 
 ## Configuration
 
@@ -421,7 +412,7 @@ Press **A** on the **Settings** box from the main menu to open the settings scre
 
 ### Button Mappings
 
-Configure the SNES Controller, Super Scope, SNES Mouse, and Justifier independently, each against whichever input devices you have connected (GameCube Controller, Wiimote, Nunchuk+Wiimote, Classic Controller, Wii U Pro Controller, Wii U GamePad; on Switch: Pro Controller, Joy-Cons (pair or handheld), a single left Joy-Con, and a single right Joy-Con). Pick a controller to configure, pick the input device, then click each button in turn — Snes9x GX will prompt you to press the physical button you want assigned to it. Sensible defaults are already set for every supported input device, so you generally only need this screen if you want something different (e.g. swapped face buttons, or a controller that maps its own devices differently).
+Configure the SNES Controller, Super Scope, SNES Mouse, and Justifier independently, each against whichever input devices you have connected (GameCube Controller, Wiimote, Nunchuk+Wiimote, Classic Controller, Wii U Pro Controller, Wii U GamePad; on Switch: Pro Controller, Joy-Cons (pair or handheld), a single left Joy-Con, and a single right Joy-Con; on Linux: Gamepad). Pick a controller to configure, pick the input device, then click each button in turn — Snes9x GX will prompt you to press the physical button you want assigned to it. Sensible defaults are already set for every supported input device, so you generally only need this screen if you want something different (e.g. swapped face buttons, or a controller that maps its own devices differently).
 
 The **General Mappings** screen (reached from Button Mappings) also lets you configure:
 
@@ -438,9 +429,9 @@ The **General Mappings** screen (reached from Button Mappings) also lets you con
 |---|---|
 | **Output Mode** *(GameCube/Wii only)* | Automatic (recommended), NTSC (480i), Progressive (480p), PAL (50Hz), PAL (60Hz), Progressive (576p), Original (240p) |
 | **Aspect Ratio Correction** | None, 16:9, 16:9 (Fixed Pixel Ratio) |
-| **Bilinear Filtering** | On/Off — has no effect when Sharp Bilinear is selected as the Wii U or Switch upscaling filter, since that filter does its own filtering |
+| **Bilinear Filtering** | On/Off — has no effect when Sharp Bilinear is selected as the Wii U, Switch or Linux upscaling filter, since that filter does its own filtering |
 | **Hardware Softening** *(GameCube/Wii only)* | Off, Auto, Sharp, Soft |
-| **Upscaling** | GameCube/Wii: None, hq2x, hq2x Soft, hq2x Bold, Scale2x, 2xBR, 2xBR-lv1, DDT · Wii U and Switch: None, ScaleFX, Sharp Bilinear |
+| **Upscaling** | GameCube/Wii: None, hq2x, hq2x Soft, hq2x Bold, Scale2x, 2xBR, 2xBR-lv1, DDT · Wii U, Switch and Linux: None, ScaleFX, Sharp Bilinear |
 | **Scanline Overlay** | On/Off |
 | **Screen Zoom** | Adjust horizontal/vertical zoom with the left/right arrows; 100% is default |
 | **Screen Position** | Nudge the output with the on-screen arrows if it isn't centered on your display |
@@ -472,23 +463,25 @@ The **General Mappings** screen (reached from Button Mappings) also lets you con
 | **Covers Folder** | Opens an on-screen keyboard to set a custom covers folder |
 | **Artwork Folder** | Opens an on-screen keyboard to set a custom artwork folder |
 
+On Linux the devices are **Home Folder**, **USB** (removable drives the system has mounted) and **Auto**; there is no DVD or Network choice.
+
 Which saves are written and loaded for you automatically is set by the **Save Mode**, on the Saves screen — see [Saves](#saves).
 
 ### Menu
 
 | Option | Options |
 |---|---|
-| **Exit Action** *(GameCube/Wii only)* | Return to Loader, Return to Wii Menu, Power Off. On Wii U and Switch there is nothing to choose: exiting returns to the Wii U Menu or the Homebrew Menu |
+| **Exit Action** *(GameCube/Wii only)* | Return to Loader, Return to Wii Menu, Power Off. On Wii U, Switch and Linux there is nothing to choose: exiting returns to the Wii U Menu or the Homebrew Menu, or closes the app on Linux |
 | **Wiimote Orientation** *(Wii and Wii U only)* | Vertical, Horizontal — only for a Wiimote with nothing plugged into it; with a Nunchuk, Classic Controller or other extension it is always vertical |
 | **Music Volume** / **Sound Effects Volume** | |
 | **Language** | See [Language & Custom Fonts](#language--custom-fonts) |
 | **Preview Image** | See [Artwork](#artwork) |
 | **Game List View** | List, Cover Flow, Grid — see [Layouts](#layouts) |
-| **Rumble** | Enabled/Disabled — a short tick as you move through the menus. On Wii U, the GamePad uses a shorter, reduced-amplitude pattern than the Wiimote; on Switch it is a light tick in the controller's HD rumble. A tap on the touch screen gives a lighter pulse than the tick; dragging gives none |
+| **Rumble** | Enabled/Disabled — a short tick as you move through the menus. On Wii U, the GamePad uses a shorter, reduced-amplitude pattern than the Wiimote; on Switch it is a light tick in the controller's HD rumble; on Linux it uses the gamepad's rumble, where it has one. A tap on the touch screen gives a lighter pulse than the tick; dragging gives none |
 
 ### Language & Custom Fonts
 
-Set the menu language under **Settings → Menu → Language**. Supported: English, Japanese, German, French, Spanish, Italian, Dutch, Chinese (Simplified), Korean, Portuguese, Brazilian Portuguese, Catalan, Turkish, and Swedish. On Wii U and Switch the menu starts in the console's own system language.
+Set the menu language under **Settings → Menu → Language**. Supported: English, Japanese, German, French, Spanish, Italian, Dutch, Chinese (Simplified), Korean, Portuguese, Brazilian Portuguese, Catalan, Turkish, and Swedish. On Wii U and Switch the menu starts in the console's own system language; on Linux it starts in English.
 
 The built-in font only covers Latin-script languages. For **Japanese, Korean, or Chinese**, you also need to supply a matching font file yourself — this repository ships them in the [`fonts/`](https://github.com/dborth/snes9xgx/tree/master/fonts) folder:
 
@@ -498,9 +491,9 @@ The built-in font only covers Latin-script languages. For **Japanese, Korean, or
 | Korean | `ko.ttf` |
 | Chinese (Simplified) | `zh.ttf` |
 
-Copy the matching `.ttf` into your app folder (the same folder as `settings.xml`) — `apps/snes9xgx/` on Wii, `wiiu/apps/snes9xgx/` on Wii U, or `snes9xgx/` on the SD card root on Switch — then select that language from the menu; it switches fonts automatically once both are in place. On Wii U and Switch the app also looks in `snes9xgx/` on the SD card root.
+Copy the matching `.ttf` into your app folder (the same folder as `settings.xml`) — `apps/snes9xgx/` on Wii, `wiiu/apps/snes9xgx/` on Wii U, `snes9xgx/` on the SD card root on Switch, or `~/.local/share/snes9xgx/` on Linux — then select that language from the menu; it switches fonts automatically once both are in place. On Wii U and Switch the app also looks in `snes9xgx/` on the SD card root.
 
-> This works on **Wii, Wii U and Switch**. The GameCube build can't load external fonts, so Japanese/Korean/Chinese text won't render correctly there.
+> This works on **Wii, Wii U, Switch and Linux**. The GameCube build can't load external fonts, so Japanese/Korean/Chinese text won't render correctly there.
 
 ### Artwork
 
@@ -512,7 +505,7 @@ To load or save over your LAN, enter your SMB share settings under **Settings �
 
 > 🔑 If your SMB share doesn't have a password, **leave the Password field blank** — don't type anything into it. An empty password connects as guest.
 
-Network Shares (SMB) uses `libsmb2` on all platforms, with the SMB dialect auto-negotiated (SMB2/3) rather than hardcoded — meaning it talks to modern Windows/Samba shares out of the box. One share can be connected at a time.
+Network Shares (SMB) uses `libsmb2` on all four consoles, with the SMB dialect auto-negotiated (SMB2/3) rather than hardcoded — meaning it talks to modern Windows/Samba shares out of the box. One share can be connected at a time. The Linux build has no share support of its own: mount the share with your desktop or `/etc/fstab` and open it from your home folder.
 
 ---
 
@@ -559,13 +552,15 @@ Switch layouts with the view button (see [Controls](#controls)), by clicking one
 | DualShock 4 (Wii) | **Circle** | **Options** | **L1** / **R1** | **Square** |
 | Xbox 360 controller (Wii) | **B** | **Start** | **LB** / **RB** | **X** |
 | Retrode, Hornet, Mayflash and other USB pads (Wii) | **A** | **Start** | **L** / **R** | **Y** |
-| USB mouse, pen tablet, Wii U GamePad or Switch touch screen | click or tap | — | click or tap a tab | click or tap the icons |
+| SDL gamepad (Linux) | **A** (bottom button) | **Start** | **L** / **R** | top button |
+| Keyboard (Linux) | **Enter** | **Tab** | **Q** / **E** | **Y** |
+| USB or Linux mouse, pen tablet, Wii U GamePad, Switch or Linux touch screen | click or tap | — | click or tap a tab | click or tap the icons |
 
 - **Up / Down** move through the list. In the List layout, **Left / Right** turn the page; in Cover Flow they move along the covers; in Grid they move in all four directions. The left analog stick moves the pointer instead.
 - **-** also steps to the next mode on any controller that has it.
 - A sideways Wiimote's 1 and 2 are its B and A, so they are never used for anything else on that page; with a Wiimote held sideways, change the layout with the pointer, or under Settings.
 - **Touch.** A tap clicks when your finger lifts, so a swipe never clicks anything. Drag a list up or down to scroll it (a quick flick keeps it coasting, and putting a finger down stops it without clicking what is under it); in Cover Flow, drag sideways to spin the covers, and a flick sends them flying until they settle on one; in Grid, drag up or down. The settings and saves lists scroll the same way. Touch anywhere along a scroll bar to hold its handle, and drag it. A tap gives a light vibration; dragging gives none.
-- A pointer, mouse, pen or touch can always click a row or cover, a tab, the layout icons, the scroll bar, **Settings** and **Exit**. **Home** exits (on Wii U it opens the Wii U menu overlay); the Switch has no Home for applications, so use **Exit**.
+- A pointer, mouse, pen or touch can always click a row or cover, a tab, the layout icons, the scroll bar, **Settings** and **Exit**. **Home** exits (on Wii U it opens the Wii U menu overlay); the Switch has no Home for applications, so use **Exit**. On Linux, Home is **F1**, or the **Guide** button where the system lets the app have it.
 
 ### Favorites
 
@@ -623,13 +618,17 @@ Snes9x GX can load Cartridge Saves saved by Snes9x on other platforms (Mac/PC/Li
 
 ### Satellaview (BS-X)
 
-Snes9x GX supports loading Satellaview (BS-X) games. A BS-X BIOS is optional — most BS games run without it — but if you want one, download the English, no-DRM BS-X ROM from [project.satellaview.org](https://project.satellaview.org/downloads.htm) and place it in your `snes9xgx` folder, renamed to `BS-X.bin`.
+Snes9x GX supports loading Satellaview (BS-X) games. A BS-X BIOS is optional — most BS games run without it — but if you want one, download the English, no-DRM BS-X ROM from [project.satellaview.org](https://project.satellaview.org/downloads.htm) and place it in your `snes9xgx` folder (`~/.local/share/snes9xgx/` on Linux), renamed to `BS-X.bin`.
 
 ---
 
 ## Building from Source
 
-Snes9x GX builds for GameCube, Wii, Wii U and Switch from this one repository. The toolchain
+Snes9x GX builds for GameCube, Wii, Wii U, Switch and Linux from this one repository.
+
+### Consoles
+
+The toolchain
 and dependencies (devkitPro, `libogc2`, `wut` or `libnx`, and `libsmb2`, `libmocha`,
 `libdvm` and `libusbhsfs` built from source) are the same for every project that uses libgui,
 so they are documented once in the
@@ -652,6 +651,27 @@ The Switch build also needs GNU gettext (`msgfmt`) for the language files, and i
 USB support comes from `libusbhsfs`; build with `NX_USB_STORAGE=0` to leave USB out.
 This repository's `.github/workflows/build.yml` is a working reference for the full
 build; for Switch it uses the `devkitpro/devkita64` container.
+
+<a name="building-linux"></a>
+### Linux (SteamOS and desktop)
+
+The Linux build needs neither devkitPro nor the console libraries above. You need a C/C++ compiler, `make`, `pkg-config`, `glslangValidator`, `msgfmt`, and the development files of **SDL3 (3.2 or newer)**, FreeType, libpng, zlib, mxml (3.x) and Tremor (`libvorbisidec`) with libogg. On Ubuntu and Debian:
+
+```sh
+sudo apt install build-essential git pkg-config glslang-tools gettext libfreetype-dev libpng-dev zlib1g-dev \
+                 libmxml-dev libvorbisidec-dev libogg-dev libsdl3-dev
+```
+
+If your distribution has no `libsdl3-dev` package, leave it out and build SDL3 from source as described in the [libgui Building guide](https://github.com/dborth/libgui/blob/master/doc/building.md#linux-steamos-and-desktop). Then:
+
+```sh
+git clone https://github.com/dborth/snes9xgx.git
+cd snes9xgx
+make -f Makefile.linux -j3   # Linux    -> snes9xgx-linux
+./snes9xgx-linux
+```
+
+The released Linux build is made in the Steam Linux Runtime 4.0 SDK container, with SDL3, Tremor and mxml packaged in `lib/` beside the binary.
 
 ## Credits
 

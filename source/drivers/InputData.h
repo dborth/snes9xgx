@@ -11,7 +11,7 @@
 
 /**
  * Universal platform-agnostic button bitmasks
- * Covers Wii, GameCube, Wii U and Switch inputs
+ * Covers Wii, GameCube, Wii U, Switch and Linux (SDL) inputs
  * \ingroup grp_input
  */
 enum InputDataButtons : uint32_t {
