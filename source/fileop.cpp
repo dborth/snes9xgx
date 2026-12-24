@@ -65,7 +65,7 @@ static Ticks deviceCheckingArmedAt = 0;
 #define DEVICE_THREAD_STOP_TIMEOUT_MS 1000 // longest StopDeviceChecking() waits for the thread
 
 #define WORKER_THREAD_STACKSIZE (96 * 1024)
-#if defined(__WIIU__) || defined(__SWITCH__)
+#if defined(__WIIU__) || defined(__SWITCH__) || defined(__linux__)
 #define DEVICE_THREAD_STACKSIZE (128 * 1024)
 #else
 #define DEVICE_THREAD_STACKSIZE (8 * 1024)

@@ -42,6 +42,9 @@ inline int ConsoleHardware(const InputPadData& pad)
 {
 #ifdef __SWITCH__
 	static const int order[] = { INPUT_HW_SWITCH_PRO, INPUT_HW_SWITCH_JOYCONS, INPUT_HW_SWITCH_JOYCON_L, INPUT_HW_SWITCH_JOYCON_R };
+#elif defined(__linux__)
+	// A gamepad before the keyboard, which is always there
+	static const int order[] = { INPUT_HW_GAMEPAD, INPUT_HW_KEYBOARD };
 #else
 	static const int order[] = { INPUT_HW_WUPC, INPUT_HW_CLASSIC, INPUT_HW_NUNCHUK, INPUT_HW_WIIMOTE, INPUT_HW_GAMECUBE };
 #endif

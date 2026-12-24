@@ -104,7 +104,7 @@ jobs:
 
         # ---- 3. Collect the files ----
         mkdir assets
-        for kind in GameCube Wii WiiU WiiU-Autoboot-Kit; do
+        for kind in GameCube Wii WiiU Linux WiiU-Autoboot-Kit; do
           gh release download Pre-release --pattern "$prefix-$kind.zip" --dir assets
           mv "assets/$prefix-$kind.zip" "assets/$prefix-$version-$kind.zip"
         done

@@ -36,7 +36,7 @@ enum Device
 struct StorageDevice
 {
 	int  id;               //!< Device enum value (DEVICE_SD, DEVICE_USB, ...)
-	char prefix[32];       //!< devoptab mount prefix, eg. "sd:/"
+	char prefix[256];      //!< devoptab mount prefix, eg. "sd:/", or on Linux the mount point's full path, eg. "/run/media/deck/SD/"
 	char name[20];         //!< Short display name for device lists
 	char volumeLabel[16];  //!< Volume label of the mounted filesystem, or empty if unknown
 	bool removable;          //!< can this device disappear at runtime? (polled by the device-checking thread)

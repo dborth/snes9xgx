@@ -33,6 +33,9 @@
 #include "snes9x/apu/apu.h"
 #include "snes9x/msu1.h"
 
+#include <limits.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include "drivers/Platform.h"
 #include "drivers/Thread.h"
 #if defined(HW_RVL) || defined(HW_DOL)
@@ -51,6 +54,9 @@ static WutPlatform platformInstance;
 #elif __SWITCH__
 #include "drivers/nx/NxPlatform.h"
 static NxPlatform platformInstance;
+#elif defined(__linux__)
+#include "drivers/sdl/SdlPlatform.h"
+static SdlPlatform platformInstance;
 #endif
 Platform* platform = &platformInstance;
 
@@ -59,14 +65,14 @@ char appPath[1024] = { 0 };
 static bool autoboot = false;
 static void SaveAppDataBeforeRelease();
 
-#if defined(HW_RVL) || defined(__SWITCH__)
-int main(int argc, char *argv[]) // the loader passes the path (and on the Wii, the game to start)
+#if defined(HW_RVL) || defined(__SWITCH__) || defined(__linux__)
+int main(int argc, char *argv[]) // the loader passes the path (and on the Wii and Linux, the game to start)
 #else
 int main(int, char *[])
 #endif
 {
 	PlatformConfig platformConfig;
-#if defined(__WIIU__) || defined(__SWITCH__)
+#if defined(__WIIU__) || defined(__SWITCH__) || defined(__linux__)
 	platformConfig.assetScale = 2.25f; // data/images_hd, drawn for 1080p
 #endif
 	platform->init(platformConfig);
@@ -110,6 +116,42 @@ int main(int, char *[])
 
 		EmuSettings.autoloadGame = AutoloadGame(argv[1], argv[2]);
 		autoboot = EmuSettings.autoloadGame;
+	}
+#endif
+
+#ifdef __linux__
+	// snes9xgx-linux <game>: start straight into the game, as Steam launch options and "Open With" pass it.
+	// The game has to be on Home or a removable drive, since those are the places the file browser knows
+	if(argc > 1 && argv[1] != nullptr && argv[1][0] != '\0')
+	{
+		char resolved[PATH_MAX];
+		char * name = nullptr;
+		if(realpath(argv[1], resolved) != nullptr)
+			name = strrchr(resolved, '/');
+
+		char folder[PATH_MAX + 2];
+		int device;
+		if(name == nullptr)
+		{
+			fprintf(stderr, "snes9xgx: cannot open %s\n", argv[1]);
+		}
+		else if(*name = '\0', snprintf(folder, sizeof(folder), "%s/", resolved) >= (int)sizeof(folder) || !FindDevice(folder, &device))
+		{
+			fprintf(stderr, "snes9xgx: %s is not on the home folder or a removable drive\n", argv[1]);
+		}
+		else
+		{
+			// The first run has no settings yet: set up what the menu would have (see FirstRunTask)
+			if(!LoadPrefs())
+			{
+				AutoDetectDevices();
+				CreateMissingDirectories();
+				SavePrefs();
+			}
+			EmuSettings.loadDevice = device; // where the game is, whatever the settings say
+			EmuSettings.autoloadGame = AutoloadGame(folder, name + 1);
+			autoboot = EmuSettings.autoloadGame;
+		}
 	}
 #endif
 

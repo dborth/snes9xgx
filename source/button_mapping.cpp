@@ -325,5 +325,50 @@ CtrlrMap ctrlr_def[INPUT_HW_MAX] = {
 		{INPUT_BTN_NONE, ""},
 		{INPUT_BTN_NONE, ""}
 	}
+},
+// Any SDL gamepad (Linux): Xbox-style names, since SDL reports every pad in that layout. The buttons are
+// named by where they are: A is the bottom one, B the right one, X the left, Y the top
+{
+	INPUT_HW_GAMEPAD,
+	14,
+	{
+		{INPUT_BTN_DOWN, "DOWN"},
+		{INPUT_BTN_UP, "UP"},
+		{INPUT_BTN_LEFT, "LEFT"},
+		{INPUT_BTN_RIGHT, "RIGHT"},
+		{INPUT_BTN_A, "A"},
+		{INPUT_BTN_B, "B"},
+		{INPUT_BTN_X, "X"},
+		{INPUT_BTN_Y, "Y"},
+		{INPUT_BTN_PLUS, "START"},
+		{INPUT_BTN_MINUS, "BACK"},
+		{INPUT_TRIGGER_L, "LB"},
+		{INPUT_TRIGGER_R, "RB"},
+		{INPUT_TRIGGER_ZL, "LT"},
+		{INPUT_TRIGGER_ZR, "RT"},
+		{INPUT_BTN_NONE, ""}
+	}
+},
+// Keyboard (Linux): named by the key
+{
+	INPUT_HW_KEYBOARD,
+	14,
+	{
+		{INPUT_BTN_DOWN, "DOWN"},
+		{INPUT_BTN_UP, "UP"},
+		{INPUT_BTN_LEFT, "LEFT"},
+		{INPUT_BTN_RIGHT, "RIGHT"},
+		{INPUT_BTN_A, "ENTER"},
+		{INPUT_BTN_B, "ESC"},
+		{INPUT_BTN_X, "X"},
+		{INPUT_BTN_Y, "Y"},
+		{INPUT_BTN_PLUS, "TAB"},
+		{INPUT_BTN_MINUS, "SHIFT"},
+		{INPUT_TRIGGER_L, "Q"},
+		{INPUT_TRIGGER_R, "E"},
+		{INPUT_TRIGGER_ZL, "Z"},
+		{INPUT_TRIGGER_ZR, "C"},
+		{INPUT_BTN_NONE, ""}
+	}
 }
 };

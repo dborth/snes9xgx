@@ -68,6 +68,9 @@
 #ifdef __SWITCH__
 #include "drivers/nx/NxUpscaleFilters.h"
 #endif
+#ifdef __linux__
+#include "drivers/sdl/SdlUpscaleFilters.h"
+#endif
 #ifdef __WIIU__
 #include "drivers/wut/WutInputDriver.h"
 #include "drivers/wut/WutUpscaleFilters.h"
@@ -3799,7 +3802,7 @@ static int MenuSettingsVideo()
 #else
 	options.name[i++][0] = 0; // Hardware Softening is GameCube / Wii only
 #endif
-#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__) || defined(__SWITCH__)
+#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__) || defined(__SWITCH__) || defined(__linux__)
 	sprintf(options.name[i++], "Upscaling");
 #else
 	options.name[i++][0] = 0; // upscaling filters not available on this platform
@@ -3862,7 +3865,7 @@ static int MenuSettingsVideo()
 					EmuSettings.videoHardwareSoften = VIDEO_HW_SOFTEN_OFF;
 				break;
 
-#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__) || defined(__SWITCH__)
+#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__) || defined(__SWITCH__) || defined(__linux__)
 			case 4:
 				EmuSettings.videoUpscalingFilter++;
 				if (EmuSettings.videoUpscalingFilter >= NUM_UPSCALE_FILTERS)
@@ -3915,7 +3918,7 @@ static int MenuSettingsVideo()
 					sprintf (options.value[1], "16:9 (Fixed Pixel Ratio)"); break;
 			}
 
-#if defined(__WIIU__) || defined(__SWITCH__)
+#if defined(__WIIU__) || defined(__SWITCH__) || defined(__linux__)
 			if (EmuSettings.videoUpscalingFilter == UPSCALE_SHARP_BILINEAR)
 				sprintf (options.value[2], "N/A"); // Sharp Bilinear does its own filtering
 			else
@@ -3934,7 +3937,7 @@ static int MenuSettingsVideo()
 					sprintf (options.value[3], "Soft"); break;
 			}
 
-#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__) || defined(__SWITCH__)
+#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__) || defined(__SWITCH__) || defined(__linux__)
 			sprintf (options.value[4], "%s", GetUpscaleFilterName(EmuSettings.videoUpscalingFilter));
 #endif
 			sprintf (options.value[5], "%s", EmuSettings.videoScanlines ? "On" : "Off");
@@ -4412,12 +4415,12 @@ static void ResetText()
 static void GetFontFilePath(char *filepath, size_t size, const char *fontName)
 {
 	snprintf(filepath, size, "%s/%s", appPath, fontName);
-#if defined(__WIIU__) || defined(__SWITCH__)
+#if defined(__WIIU__) || defined(__SWITCH__) || defined(__linux__)
 	struct stat st;
 	if(appPath[0] != 0 && stat(filepath, &st) == 0)
 		return;
 
-#ifdef __SWITCH__
+#if defined(__SWITCH__) || defined(__linux__)
 	static const char * const folders[] = { APPFOLDER };
 #else
 	static const char * const folders[] = { "wiiu/apps/" APPFOLDER, APPFOLDER };
@@ -4509,7 +4512,7 @@ static int MenuSettingsMenu()
 	options.name[i++][0] = 0; // Exit Action not available on this platform
 #endif
 
-#if defined(HW_DOL) || defined(__SWITCH__)
+#if defined(HW_DOL) || defined(__SWITCH__) || defined(__linux__)
 	options.name[i++][0] = 0; // Wiimote Orientation: there are no Wiimotes on this platform
 #else
 	sprintf(options.name[i++], "Wiimote Orientation");

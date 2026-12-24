@@ -256,6 +256,43 @@ void ResetControls(int consoleCtrl, int wiiCtrl)
 		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_RIGHT;
 	}
 
+	/*** SDL gamepad Padmap (Linux). SDL names the face buttons by position, where the Switch names them by label, so
+	     the SNES A (right) is B here, B (bottom) is A, X (top) is Y and Y (left) is X: the same places as on the Switch Pro ***/
+	if(consoleCtrl == -1 || (consoleCtrl == CTRL_PAD && wiiCtrl == INPUT_HW_GAMEPAD))
+	{
+		i=0;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_B;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_A;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_Y;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_X;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_TRIGGER_L;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_TRIGGER_R;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_PLUS;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_MINUS;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_UP;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_DOWN;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_LEFT;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_RIGHT;
+	}
+
+	/*** Keyboard Padmap (Linux): X is SNES A, Z is B, Y is X and C is Y, Q and E the shoulders, Tab Start, Shift Select ***/
+	if(consoleCtrl == -1 || (consoleCtrl == CTRL_PAD && wiiCtrl == INPUT_HW_KEYBOARD))
+	{
+		i=0;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_BTN_X;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_TRIGGER_ZL;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_BTN_Y;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_TRIGGER_ZR;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_TRIGGER_L;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_TRIGGER_R;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_BTN_PLUS;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_BTN_MINUS;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_BTN_UP;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_BTN_DOWN;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_BTN_LEFT;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_BTN_RIGHT;
+	}
+
 	/*** Nunchuk + Wiimote Padmap ***/
 	if(consoleCtrl == -1 || (consoleCtrl == CTRL_PAD && wiiCtrl == INPUT_HW_NUNCHUK))
 	{
@@ -368,6 +405,21 @@ void ResetControls(int consoleCtrl, int wiiCtrl)
 		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_Y;
 		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_X;
 		btnmap[CTRL_SCOPE][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_PLUS;
+		// SDL gamepad (Linux), in the places of the Switch Pro's. The keyboard fires with X, as the mouse does with its left button
+		i=0;
+		btnmap[CTRL_SCOPE][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_A;
+		btnmap[CTRL_SCOPE][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_B;
+		btnmap[CTRL_SCOPE][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_MINUS;
+		btnmap[CTRL_SCOPE][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_X;
+		btnmap[CTRL_SCOPE][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_Y;
+		btnmap[CTRL_SCOPE][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_PLUS;
+		i=0;
+		btnmap[CTRL_SCOPE][INPUT_HW_KEYBOARD][i++] = INPUT_BTN_X;
+		btnmap[CTRL_SCOPE][INPUT_HW_KEYBOARD][i++] = INPUT_TRIGGER_ZL;
+		btnmap[CTRL_SCOPE][INPUT_HW_KEYBOARD][i++] = INPUT_BTN_MINUS;
+		btnmap[CTRL_SCOPE][INPUT_HW_KEYBOARD][i++] = INPUT_TRIGGER_ZR;
+		btnmap[CTRL_SCOPE][INPUT_HW_KEYBOARD][i++] = INPUT_BTN_Y;
+		btnmap[CTRL_SCOPE][INPUT_HW_KEYBOARD][i++] = INPUT_BTN_PLUS;
 	}
 
 	/*** Mouse & Justifier Mapping (Simplified identically to masks) ***/
@@ -398,6 +450,10 @@ void ResetControls(int consoleCtrl, int wiiCtrl)
         btnmap[CTRL_MOUSE][INPUT_HW_SWITCH_JOYCON_L][1] = INPUT_BTN_B;
         btnmap[CTRL_MOUSE][INPUT_HW_SWITCH_JOYCON_R][0] = INPUT_BTN_A;
         btnmap[CTRL_MOUSE][INPUT_HW_SWITCH_JOYCON_R][1] = INPUT_BTN_B;
+        btnmap[CTRL_MOUSE][INPUT_HW_GAMEPAD][0] = INPUT_BTN_B;
+        btnmap[CTRL_MOUSE][INPUT_HW_GAMEPAD][1] = INPUT_BTN_A;
+        btnmap[CTRL_MOUSE][INPUT_HW_KEYBOARD][0] = INPUT_BTN_X;
+        btnmap[CTRL_MOUSE][INPUT_HW_KEYBOARD][1] = INPUT_TRIGGER_ZL;
     }
 
     if (consoleCtrl == -1 || consoleCtrl == CTRL_JUST) {
@@ -440,6 +496,12 @@ void ResetControls(int consoleCtrl, int wiiCtrl)
         btnmap[CTRL_JUST][INPUT_HW_SWITCH_JOYCON_R][0] = INPUT_BTN_B;
         btnmap[CTRL_JUST][INPUT_HW_SWITCH_JOYCON_R][1] = INPUT_BTN_A;
         btnmap[CTRL_JUST][INPUT_HW_SWITCH_JOYCON_R][2] = INPUT_BTN_PLUS;
+        btnmap[CTRL_JUST][INPUT_HW_GAMEPAD][0] = INPUT_BTN_A;
+        btnmap[CTRL_JUST][INPUT_HW_GAMEPAD][1] = INPUT_BTN_B;
+        btnmap[CTRL_JUST][INPUT_HW_GAMEPAD][2] = INPUT_BTN_PLUS;
+        btnmap[CTRL_JUST][INPUT_HW_KEYBOARD][0] = INPUT_BTN_X;
+        btnmap[CTRL_JUST][INPUT_HW_KEYBOARD][1] = INPUT_TRIGGER_ZL;
+        btnmap[CTRL_JUST][INPUT_HW_KEYBOARD][2] = INPUT_BTN_PLUS;
     }
 }
 

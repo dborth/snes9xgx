@@ -37,7 +37,7 @@ enum InputDataButtons : uint32_t {
 	INPUT_THUMB_R     = (1 << 18)   // Right Stick Click (R3)
 };
 
-//!Hardware profile that a set of button or stick values came from (GameCube, Wiimote, Nunchuk, Classic, Wii U Pro, GamePad, Switch).
+//!Hardware profile that a set of button or stick values came from (GameCube, Wiimote, Nunchuk, Classic, Wii U Pro, GamePad, Switch, SDL gamepad, keyboard).
 //!\ingroup grp_input
 enum GuiHardwareProfile : uint32_t {
     INPUT_HW_GAMECUBE = 0,
@@ -54,7 +54,9 @@ enum GuiHardwareProfile : uint32_t {
     INPUT_HW_SWITCH_JOYCONS   = 11, //!< Both Joy-Con, detached (a pair) or attached to the console (handheld mode)
     INPUT_HW_SWITCH_JOYCON_L  = 12, //!< A single left Joy-Con, held sideways
     INPUT_HW_SWITCH_JOYCON_R  = 13, //!< A single right Joy-Con, held sideways
-    INPUT_HW_MAX      = 14
+    INPUT_HW_GAMEPAD  = 14, //!< Any SDL gamepad (Xbox-style layout: the Steam Input virtual pad, the ROG Ally's own controls, Xbox, PlayStation and Switch Pro pads)
+    INPUT_HW_KEYBOARD = 15, //!< Keyboard, reported on channel 0. The mouse is INPUT_HW_USBMOUSE
+    INPUT_HW_MAX      = 16
 };
 
 //! One finger's state for one frame, as a driver reports it. Positions are in design-canvas pixels.

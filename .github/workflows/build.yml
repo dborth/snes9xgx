@@ -21,6 +21,10 @@ jobs:
           # (official devkitPro repos + keyring preconfigured) for Switch.
           - image: Switch
             container: devkitpro/devkita64:latest
+          # The Linux build (SteamOS and desktop) needs no console toolchain, only a host compiler and
+          # SDL3. Ubuntu 24.04 has no SDL3 package, so SDL3 is built from source below.
+          - image: Linux
+            container: ubuntu:24.04
     container: ${{ matrix.container }}
 
     steps:
@@ -31,6 +35,19 @@ jobs:
 
     - name: Install gettext (msgfmt compiles the language files)
       run: apt-get update && apt-get install -y gettext git
+
+    - name: Install Linux dependencies
+      if: ${{ matrix.image == 'Linux' }}
+      run: |
+        apt-get install -y build-essential cmake ninja-build pkg-config glslang-tools patchelf \
+          libfreetype-dev libpng-dev zlib1g-dev libmxml-dev libvorbisidec-dev libogg-dev \
+          libasound2-dev libpulse-dev libdrm-dev libgbm-dev libudev-dev libvulkan-dev \
+          libx11-dev libxext-dev libxcursor-dev libxi-dev libxrandr-dev libxss-dev libxtst-dev \
+          libxkbcommon-dev libwayland-dev libdecor-0-dev
+        git clone --depth 1 --branch release-3.4.22 https://github.com/libsdl-org/SDL.git /tmp/SDL
+        cmake -S /tmp/SDL -B /tmp/SDL/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF
+        cmake --build /tmp/SDL/build
+        cmake --install /tmp/SDL/build
 
     - name: Install Switch dependencies
       if: ${{ matrix.image == 'Switch' }}
@@ -84,6 +101,7 @@ jobs:
         cd /tmp/libdvm && make install
 
     - name: Build and install libsmb2
+      if: ${{ matrix.image != 'Linux' }}
       run: |
         git clone --depth 1 https://github.com/dborth/libsmb2.git /tmp/libsmb2
         cd /tmp/libsmb2
@@ -166,6 +184,34 @@ jobs:
       run: |
         make -f Makefile.switch -j3
 
+    - name: Build Linux
+      if: ${{ matrix.image == 'Linux' }}
+      run: make -f Makefile.linux -j3
+
+    # SteamOS and most desktops don't ship SDL3 (at least 3.2), Tremor or this mxml, so they go in lib/
+    # beside the binary, which is pointed there with a relative rpath
+    - name: Copy Linux artifact
+      if: ${{ matrix.image == 'Linux' }}
+      run: |
+        out=dist/Snes9xGX-Linux
+        mkdir -p $out/lib
+        cp snes9xgx-linux $out/
+        ldconfig
+        for lib in libSDL3.so.0 libvorbisidec.so.1 libmxml.so.1; do
+          path=$(ldd snes9xgx-linux | awk -v lib="$lib" '$1 == lib { print $3 }')
+          [ -f "$path" ] || { echo "::error::$lib not found"; exit 1; }
+          cp -L "$path" $out/lib/$lib
+        done
+        patchelf --set-rpath '$ORIGIN/lib' $out/snes9xgx-linux
+
+    - name: Upload Linux artifact
+      uses: actions/upload-artifact@v4
+      if: ${{ matrix.image == 'Linux' }}
+      with:
+        name: Snes9xGX-Linux
+        path: |
+          dist/Snes9xGX-Linux/
+
     # sdmc:/switch/snes9xgx/snes9xgx.nro is where the Homebrew Menu looks, and where the app finds its files
     - name: Copy Switch artifact
       if: ${{ matrix.image == 'Switch' }}
@@ -203,14 +249,15 @@ jobs:
         path: |
           dist/Snes9xGX-WiiU-Autoboot/
 
+    # The debug kit is for the console builds: it reads the devkitPro ELF, map and toolchain
     - name: Collect debug info
-      if: always()
+      if: ${{ always() && matrix.image != 'Linux' }}
       run: bash .github/scripts/collect-debug.sh ${{ matrix.image }} debug
 
     # Not part of the release: ELF, link map, symbols and versions for diagnosing crash reports
     - name: Upload debug info
       uses: actions/upload-artifact@v4
-      if: always()
+      if: ${{ always() && matrix.image != 'Linux' }}
       with:
         name: debug-Snes9xGX-${{ matrix.image }}
         path: debug/
@@ -248,6 +295,9 @@ jobs:
         zip -r ../Snes9xGX-WiiU.zip *
         cd ../Snes9xGX-Switch
         zip -r ../Snes9xGX-Switch.zip *
+        cd ../Snes9xGX-Linux
+        chmod +x snes9xgx-linux    # artifacts don't keep file permissions; zip does
+        zip -r ../Snes9xGX-Linux.zip *
         cd ../Snes9xGX-WiiU-Autoboot
         zip -r ../Snes9xGX-WiiU-Autoboot-Kit.zip *
 
@@ -264,7 +314,7 @@ jobs:
           (cd dist && sha256sum *.zip)
           echo
           echo "== binaries inside the zips =="
-          (cd dist && find . -mindepth 2 -type f \( -name '*.dol' -o -name '*.wuhb' \) -exec sha256sum {} \;)
+          (cd dist && find . -mindepth 2 -type f \( -name '*.dol' -o -name '*.wuhb' -o -name '*.nro' -o -name '*-linux' \) -exec sha256sum {} \;)
         } | tee checksums/release-checksums.txt
 
     - name: Upload release checksums

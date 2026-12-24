@@ -50,6 +50,9 @@
 #include "drivers/nx/NxSystem.h"
 #include "drivers/nx/NxUpscaleFilters.h"
 #endif
+#ifdef __linux__
+#include "drivers/sdl/SdlUpscaleFilters.h"
+#endif
 
 struct SEmuSettings EmuSettings;
 
@@ -130,7 +133,7 @@ static const CtrlMapKind ctrlMapKinds[] =
 // indexed by GuiHardwareProfile; the description is ctrlrName[hw]
 static const char * const ctrlMapHardwareKeys[] =
 {
-	"gcpad", "wiimote", "nunchuk", "classic", "wupc", "wiidrc", "ds4", "xbox360", "genericusb", "usbmouse", "switchpro", "joycons", "joyconl", "joyconr"
+	"gcpad", "wiimote", "nunchuk", "classic", "wupc", "wiidrc", "ds4", "xbox360", "genericusb", "usbmouse", "switchpro", "joycons", "joyconl", "joyconr", "gamepad", "keyboard"
 };
 static_assert(sizeof(ctrlMapHardwareKeys) / sizeof(ctrlMapHardwareKeys[0]) == INPUT_HW_MAX, "ctrlMapHardwareKeys needs one entry per GuiHardwareProfile");
 
@@ -522,7 +525,7 @@ void FixInvalidSettings()
 		EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_CORRECTION_NONE;
 	if(!(EmuSettings.videoMode >= VIDEOMODE_AUTO && EmuSettings.videoMode < VIDEOMODE_LENGTH))
 		EmuSettings.videoMode = VIDEOMODE_AUTO;
-#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__) || defined(__SWITCH__)
+#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__) || defined(__SWITCH__) || defined(__linux__)
 	if(!(EmuSettings.videoUpscalingFilter >= UPSCALE_NONE && EmuSettings.videoUpscalingFilter < NUM_UPSCALE_FILTERS))
 		EmuSettings.videoUpscalingFilter = UPSCALE_NONE;
 #endif
@@ -622,7 +625,7 @@ void DefaultSettings()
 	EmuSettings.videoScanlines = false;
 #if defined(HW_RVL) || defined(HW_DOL)
 	EmuSettings.videoUpscalingFilter = UPSCALE_NONE;
-#elif defined(__WIIU__) || defined(__SWITCH__)
+#elif defined(__WIIU__) || defined(__SWITCH__) || defined(__linux__)
 	EmuSettings.videoUpscalingFilter = UPSCALE_SHARP_BILINEAR;
 #else
 	EmuSettings.videoUpscalingFilter = 0;
@@ -640,8 +643,8 @@ void DefaultSettings()
 		EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_CORRECTION_16_9;
 	else
 		EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_CORRECTION_NONE;
-#elif defined(__SWITCH__)
-	// The picture is always shown on a 16:9 screen
+#elif defined(__SWITCH__) || defined(__linux__)
+	// The picture is shown on a 16:9 screen: the Switch's, and the handhelds and TVs SteamOS runs on
 	EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_CORRECTION_16_9;
 #endif
 
@@ -801,8 +804,9 @@ static int GetPrefsSubfolderCandidates(int device, const char * outFolders[2])
 		return 1;
 	}
 
-#ifdef __SWITCH__
-	// The Homebrew Menu starts the app from switch/, but its folder of files is at the root of the card, as everywhere
+#if defined(__SWITCH__) || defined(__linux__)
+	// The Homebrew Menu starts the app from switch/, but its folder of files is at the root of the card, as everywhere.
+	// On Linux it is in the home folder
 	outFolders[0] = APPFOLDER;
 	return 1;
 #endif

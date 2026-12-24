@@ -244,6 +244,17 @@ class ControllerStatus
 					}
 					else
 #endif
+#ifdef __linux__
+					// An SDL gamepad reports its own battery. SDL says nothing about a wired pad's: level 0 with
+					// no charge is no information
+					if(pad.hw_connected[INPUT_HW_GAMEPAD])
+					{
+						const bool known = pad.hw_battery_level[INPUT_HW_GAMEPAD] > 0 || pad.hw_charging[INPUT_HW_GAMEPAD];
+						slot.segs = known ? Segments(pad.hw_battery_level[INPUT_HW_GAMEPAD]) : -1;
+						slot.charging = pad.hw_charging[INPUT_HW_GAMEPAD];
+					}
+					else
+#endif
 					slot.segs = Segments(pad.hw_battery_level[INPUT_HW_WIIMOTE]);
 				}
 
@@ -297,6 +308,7 @@ class ControllerStatus
 				case INPUT_HW_DS4: return DUALSHOCK4;
 				case INPUT_HW_XBOX360: return XBOX_360;
 				case INPUT_HW_GENERIC_USB: return USB_PAD;
+				case INPUT_HW_GAMEPAD: return PRO;		// any SDL gamepad has the Pro Controller's look. The keyboard has no badge
 				case INPUT_HW_SWITCH_PRO: return SWITCH_PRO;
 				case INPUT_HW_SWITCH_JOYCONS: return JOYCONS;	// a pair, or handheld
 				case INPUT_HW_SWITCH_JOYCON_L: return JOYCON_L;

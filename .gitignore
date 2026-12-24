@@ -2,6 +2,7 @@ build_wii
 build_wiiu
 build_gc
 build_switch
+build_linux
 executables
 .project
 .settings/
@@ -12,3 +13,4 @@ wiiu-autoboot/snes9xgx-wiiu.rpx
 wiiu-autoboot/meta/
 wiiu-autoboot/tools/wuhbtool
 wiiu-autoboot/*.wuhb
+/snes9xgx-linux

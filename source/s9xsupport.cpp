@@ -305,8 +305,12 @@ void _makepath(char *, const char *, const char *, const char *, const char *)
 	ExitApp();
 }
 
+#ifndef __linux__
+// Never called: the core only references it. Not on Linux, where libc has the real one, and a copy in the
+// program would replace it for every library in the process (the Vulkan loader checks files with it)
 int access(const char *, int)
 {
 	ExitApp();
 	return 1;
 }
+#endif
