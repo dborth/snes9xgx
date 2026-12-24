@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Renders data/svg/*.svg to the tile icons in data/images (1x) and data/images_hd (2.25x).
+"""Renders data/svg/*.svg to the tile icons in data/images (1x) and data/images_hd (2.25x),
+and data/svg/buttons/*.svg to the 20x20 icons of the small buttons.
 Needs: pip install resvg-py pillow"""
 import glob, io, os, re
 import resvg_py
@@ -27,4 +28,14 @@ for path in sorted(glob.glob(os.path.join(data, "svg", "*.svg"))):
 	viewbox = "%f %f %f %f" % (cx - W / s / 2, cy - H / s / 2, W / s, H / s)
 	for folder, k in (("images", 1.0), ("images_hd", 2.25)):
 		render(svg, viewbox, round(W * k), round(H * k)).save(os.path.join(data, folder, name + ".png"), optimize=True)
+	print(name)
+
+# the small button icons are drawn on their final 20x20 grid, in black
+for path in sorted(glob.glob(os.path.join(data, "svg", "buttons", "*.svg"))):
+	name = os.path.splitext(os.path.basename(path))[0]
+	svg = open(path).read()
+	for folder, size in (("images", 20), ("images_hd", 45)):
+		sized = svg.replace('width="20" height="20" fill="none"', 'width="%d" height="%d" fill="none"' % (size, size), 1)
+		Image.open(io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=sized)))).convert("RGBA").save(
+			os.path.join(data, folder, name + ".png"), optimize=True)
 	print(name)

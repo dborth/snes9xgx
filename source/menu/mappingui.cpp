@@ -15,6 +15,7 @@
 #include "drivers/InputController.h"
 #include "mappingui.h"
 #include "menuart.h"
+#include "filelist.h"
 #include "mappingmodel.h"
 #include "mappingchooser.h"
 #include "controllerorder.h"
@@ -236,9 +237,9 @@ class MappingView : public GuiOverlay
 
 		MappingView(int ctrl, int hw);
 
-		GuiTextButton& backButton() { return *backBtn; }
+		MenuCompactButton& backButton() { return *backBtn; }
 		GuiTextButton& resetButton() { return *resetBtn; }
-		GuiTextButton& generalButton() { return *generalBtn; }
+		MenuCompactButton& generalButton() { return *generalBtn; }
 		//!Whether a row was clicked since the last call; `index` is its btnmap index
 		bool takeRow(int& index)
 		{
@@ -264,9 +265,9 @@ class MappingView : public GuiOverlay
 		std::string status;
 		std::vector<std::pair<int, GuiCard*>> rows;		// btnmap index, row
 		std::vector<bool> rowOnLeft;
-		GuiTextButton * backBtn;
+		MenuCompactButton * backBtn;
 		GuiTextButton * resetBtn;
-		GuiTextButton * generalBtn;
+		MenuCompactButton * generalBtn;
 		GuiCard * emulatingChip;
 		GuiCard * usingChip;
 		bool rowRequested;
@@ -430,11 +431,15 @@ MappingView::MappingView(int ctrl, int hw) :
 	body.add(panel);
 
 	// ---- footer: Back and the General Mappings page at the left (the logo is at the right)
-	GuiTextButton& back = ui.button(Tr("Go Back")).size(MenuPageBtnW(110), 44).fontSize(20).style(MenuBarButtonStyle()).litTextColor(MenuPaletteCurrent().text);
-	back.setTrigger(1, &cancel);
+	GuiImageData& iconBack = ui.own<GuiImageData>(icon_back_png);
+	MenuCompactButton& back = ui.make<MenuCompactButton>("Go Back", &iconBack, ALIGN_H::LEFT, ALIGN_V::TOP, 0, 0, &cancel);
 	backBtn = &back;
-	GuiTextButton& general = ui.button(Tr("General Mappings")).size(MenuPageBtnW(180), 44).fontSize(20).style(MenuBarButtonStyle()).litTextColor(MenuPaletteCurrent().text)
-		.onFocus([this]{ status = "Turbo mode, the menu toggle and ABXY on the right stick"; });
+	GuiImageData& iconGeneral = ui.own<GuiImageData>(icon_mappings_general_png);
+	MenuCompactButton& general = ui.make<MenuCompactButton>("General Mappings", &iconGeneral, ALIGN_H::LEFT, ALIGN_V::TOP, 0, 0);
+	ui.bind([this, &general]{
+		if(general.getState() == STATE::SELECTED)
+			status = "Turbo mode, the menu toggle and ABXY on the right stick";
+	});
 	generalBtn = &general;
 	GuiLayout& footer = ui.row().size(sw, MENU_BAR_BOTTOM_H).pad(margin, 0).gap(14).align(LAYOUT_ALIGN::CENTRE)
 		.add(back).add(general);
