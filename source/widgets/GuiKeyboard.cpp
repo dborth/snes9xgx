@@ -48,7 +48,7 @@ static void SetKeyboardText(GuiText * label, const char * str)
 	if(!str || label->getTextWidth() <= KB_TEXT_MAXWIDTH)
 		return;
 
-	char shown[3 + 256 + 1];
+	char shown[3 + sizeof(GuiKeyboard::kbtextstr)];
 	const char * p = str;
 	while(*p != 0)
 	{
@@ -71,8 +71,9 @@ GuiKeyboard::GuiKeyboard(char * t, uint32_t max)
 	focus = 0; // allow focus
 	alignmentHor = ALIGN_H::CENTRE;
 	alignmentVert = ALIGN_V::MIDDLE;
-	snprintf(kbtextstr, 255, "%s", t);
-	kbtextmaxlen = max;
+	snprintf(kbtextstr, sizeof(kbtextstr), "%s", t);
+	// the caller's buffer may be bigger than ours: typing must stop at whichever is smaller
+	kbtextmaxlen = (max < sizeof(kbtextstr)) ? max : sizeof(kbtextstr);
 
 	Key thekeys[KB_ROWS][KB_COLUMNS] = {
 	{
@@ -274,7 +275,9 @@ void GuiKeyboard::update(InputController * c)
 		size_t len = strlen(kbtextstr);
 		if(len > 0)
 		{
-			kbtextstr[len-1] = '\0';
+			// remove the whole last character, which may be several bytes (UTF-8)
+			do len--; while(len > 0 && (kbtextstr[len] & 0xC0) == 0x80);
+			kbtextstr[len] = '\0';
 			SetKeyboardText(kbText, kbtextstr);
 		}
 		keyBack->setState(STATE::SELECTED, c->getChannel());
