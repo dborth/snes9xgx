@@ -26,13 +26,12 @@
 //!(InputPadData::handheld), with the machine's battery.
 //!
 //!The keyboard is the INPUT_HW_KEYBOARD profile of channel 0. The mouse is the platform's MouseDriver
-//!(SdlMouseDriver), reported on channel 0 by MousePointer as it is on the other platforms. A finger on a
-//!screen that arrives as a mouse (Steam's Game Mode) is told apart here and treated as touch. The wheel
+//!(SdlMouseDriver), reported on channel 0 by MousePointer as it is on the other platforms. The wheel
 //!steps through the menus.
 //!
 //!Touch is kept out of the profiles: the primary finger is reported as a TouchPoint on channel 0, and
-//!the InputController turns it into taps and drags. Under gamescope (Steam's Game Mode) a touch screen arrives
-//!as mouse events rather than fingers, so a left button pressed with no pointer showing is taken as a finger.
+//!the InputController turns it into taps and drags. A finger is never a mouse: under gamescope
+//!(Steam's Game Mode) SdlGamescopeTouch has the touches passed through.
 //!
 //!Rumble goes to the pad that was last used on the channel.
 //!
@@ -55,7 +54,6 @@ class SdlInputDriver : public InputDriver {
 	private:
 		static const int kChannels = 4;
 		static const int kMaxTouches = 10;
-		static const int kHoverMoves = 2;      //!< mouse moves, with no button down, before it is a pointer rather than a touch
 
 		struct Pad
 		{
@@ -68,6 +66,8 @@ class SdlInputDriver : public InputDriver {
 			SDL_FingerID id = 0;
 			float x = 0.0f, y = 0.0f;   //!< 0..1 across the screen
 			bool down = false;
+			bool sampled = false;       //!< an update() has seen it
+			bool lifted = false;        //!< lifted before any update() saw it
 		};
 		//!One pad's state for one frame, in libgui's terms
 		struct Sample
@@ -77,6 +77,8 @@ class SdlInputDriver : public InputDriver {
 			bool used = false;          //!< something was pressed or pushed this frame, or changed since the last
 		};
 
+		Finger * findFinger(SDL_FingerID id);
+		void cancelTouches();
 		void openGamepad(SDL_JoystickID id);
 		void closeGamepad(SDL_JoystickID id);
 		void readPad(Pad & pad, Sample & out) const;
@@ -102,15 +104,9 @@ class SdlInputDriver : public InputDriver {
 		TouchTracker touchTracker;
 
 		MousePointer mousePointer;   //!< the mouse (see SdlMouseDriver) as INPUT_HW_USBMOUSE and a pointer
-		bool mouseActive;            //!< a real mouse has moved since the last pad or key press
-		float mouseX, mouseY;        //!< 0..1 across the window
-		bool mouseLeft, mouseRight;
-		int hoverMoves;              //!< mouse moves since the last button, counted towards kHoverMoves
-		bool leftIsTouch;            //!< the left button went down with no pointer showing: it is a finger on the screen
 		float wheelAccum;            //!< wheel movement not yet counted as a notch
 		int wheelNotches;            //!< notches waiting to be sent as an Up (positive) or Down (negative) press
 		uint32_t wheelHeld;          //!< the wheel's button held this frame
-		bool fingerLifted;           //!< a finger-as-mouse left the screen since the last update
 
 		bool vibLastOn[kChannels];
 		bool rumbleRequest[kChannels];

@@ -69,6 +69,8 @@ void SdlMouseDriver::handleEvent(const SDL_Event & event)
 	{
 		case SDL_EVENT_MOUSE_MOTION:
 		{
+			if (event.motion.which == SDL_TOUCH_MOUSEID) // a finger is not a mouse
+				return;
 			SDL_Window * window = SDL_GetWindowFromID(event.motion.windowID);
 			int w = 0, h = 0;
 			if (!window || !SDL_GetWindowSize(window, &w, &h) || w <= 0 || h <= 0)
@@ -87,6 +89,8 @@ void SdlMouseDriver::handleEvent(const SDL_Event & event)
 		case SDL_EVENT_MOUSE_BUTTON_DOWN:
 		case SDL_EVENT_MOUSE_BUTTON_UP:
 		{
+			if (event.button.which == SDL_TOUCH_MOUSEID)
+				return;
 			uint8_t bit = 0;
 			if (event.button.button == SDL_BUTTON_LEFT)        bit = MOUSE_BTN_LEFT;
 			else if (event.button.button == SDL_BUTTON_RIGHT)  bit = MOUSE_BTN_RIGHT;
