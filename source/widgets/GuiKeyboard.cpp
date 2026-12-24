@@ -36,16 +36,29 @@ static GuiShape * newKeyShape(int w)
 	return s;
 }
 
-static char tmptxt[MAX_KEYBOARD_DISPLAY+1];
+// Room for the text inside the field (the capsule's rounded ends take some of its width)
+#define KB_TEXT_MAXWIDTH	(KB_TEXTBOX_WIDTH - 40)
 
-static const char * GetDisplayText(const char * t)
+//! Shows str in the text field. When it is too long for the field, the END is shown (that is
+//! where the typing happens) with "..." in front of it - so a long path can be checked to the last
+//! character instead of being cut off after the first few.
+static void SetKeyboardText(GuiText * label, const char * str)
 {
-	if(!t)
-		return nullptr;
+	label->setRawText(str);
+	if(!str || label->getTextWidth() <= KB_TEXT_MAXWIDTH)
+		return;
 
-	strncpy(tmptxt, t, MAX_KEYBOARD_DISPLAY);
-	tmptxt[MAX_KEYBOARD_DISPLAY] = '\0';
-	return &tmptxt[0];
+	char shown[3 + 256 + 1];
+	const char * p = str;
+	while(*p != 0)
+	{
+		do p++; while((*p & 0xC0) == 0x80); // start of the next character (UTF-8)
+
+		snprintf(shown, sizeof(shown), "...%s", p);
+		label->setRawText(shown);
+		if(label->getTextWidth() <= KB_TEXT_MAXWIDTH)
+			return;
+	}
 }
 
 GuiKeyboard::GuiKeyboard(char * t, uint32_t max)
@@ -129,7 +142,7 @@ GuiKeyboard::GuiKeyboard(char * t, uint32_t max)
 	this->append(keyTextboxShape);
 
 	kbText = new GuiText(nullptr, KB_FONTSIZE, theme.text);
-	kbText->setRawText(GetDisplayText(kbtextstr));
+	SetKeyboardText(kbText, kbtextstr);
 	kbText->setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
 	kbText->setPosition(0, KB_TEXT_Y);
 	this->append(kbText);
@@ -252,7 +265,7 @@ void GuiKeyboard::update(InputController * c)
 		{
 			kbtextstr[len] = ' ';
 			kbtextstr[len+1] = '\0';
-			kbText->setRawText(kbtextstr);
+			SetKeyboardText(kbText, kbtextstr);
 		}
 		keySpace->setState(STATE::SELECTED, c->getChannel());
 	}
@@ -262,7 +275,7 @@ void GuiKeyboard::update(InputController * c)
 		if(len > 0)
 		{
 			kbtextstr[len-1] = '\0';
-			kbText->setRawText(GetDisplayText(kbtextstr));
+			SetKeyboardText(kbText, kbtextstr);
 		}
 		keyBack->setState(STATE::SELECTED, c->getChannel());
 	}
@@ -315,7 +328,7 @@ void GuiKeyboard::update(InputController * c)
 						}
 						kbtextstr[len+1] = '\0';
 					}
-					kbText->setRawText(GetDisplayText(kbtextstr));
+					SetKeyboardText(kbText, kbtextstr);
 					keyBtn[i][j]->setState(STATE::SELECTED, c->getChannel());
 
 					if(shift)

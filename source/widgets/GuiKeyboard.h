@@ -11,7 +11,6 @@
 constexpr int KB_ROWS = 4;
 constexpr int KB_COLUMNS = 11;
 
-#define MAX_KEYBOARD_DISPLAY	32
 
 typedef struct _keytype {
 	char ch, chShift;
