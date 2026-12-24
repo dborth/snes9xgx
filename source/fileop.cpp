@@ -733,6 +733,16 @@ static bool ParseDirEntries(int batchSize, bool * overflow)
 		else
 			isdir = 0;
 
+#ifdef __linux__
+		// d_type describes the entry itself: a link has to be followed to know what it points at,
+		// and some filesystems report no type at all
+		if(entry->d_type==DT_LNK || entry->d_type==DT_UNKNOWN)
+		{
+			struct stat st;
+			isdir = (fstatat(dirfd(dir), entry->d_name, &st, 0) == 0 && S_ISDIR(st.st_mode)) ? 1 : 0;
+		}
+#endif
+
 		// don't show the file if it's not a valid ROM
 		if(parseFilter && !isdir && !IsGameFileName(entry->d_name))
 			continue;
