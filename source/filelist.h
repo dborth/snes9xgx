@@ -79,6 +79,9 @@
 #include "controller_usb_png.h"
 #include "controller_xbox360_png.h"
 #include "controller_charging_png.h"
+#ifdef __linux__
+#include "controller_xbox_generic_png.h"
+#endif
 #include "controller_replug_png.h"
 #ifdef __SWITCH__
 #include "controller_switch_pro_png.h"

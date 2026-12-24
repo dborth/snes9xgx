@@ -129,6 +129,9 @@ class ControllerStatus
 			iconPro(controller_wiiupro_png),
 			iconGameCube(controller_gamecube_png),
 			iconCharging(controller_charging_png),
+#ifdef __linux__
+			iconSdlPad(controller_xbox_generic_png),
+#endif
 			iconDs4(controller_ds4_png),
 			iconXbox360(controller_xbox360_png),
 			iconUsb(controller_usb_png),
@@ -240,9 +243,9 @@ class ControllerStatus
 				const InputPadData& pad = controller[i]->getPadData();
 				Slot slot;
 #ifdef __linux__
-				// Any external SDL gamepad has the Pro Controller's look. The handheld's own controls have the
+				// Any external SDL gamepad has the generic Xbox look. The handheld's own controls have the
 				// left slot and the keyboard has no badge
-				slot.kind = pad.external_pad ? PRO : NONE;
+				slot.kind = pad.external_pad ? SDL_PAD : NONE;
 #else
 				slot.kind = KindFor(ControllerOrder::ConsoleHardware(pad));
 #endif
@@ -301,7 +304,7 @@ class ControllerStatus
 		}
 
 	private:
-		enum Kind { NONE, GAMEPAD, WIIMOTE, NUNCHUK, CLASSIC, PRO, GAMECUBE, DUALSHOCK4, XBOX_360, USB_PAD, SWITCH_PRO, JOYCONS, JOYCON_L, JOYCON_R };
+		enum Kind { NONE, GAMEPAD, WIIMOTE, NUNCHUK, CLASSIC, PRO, GAMECUBE, DUALSHOCK4, XBOX_360, USB_PAD, SWITCH_PRO, JOYCONS, JOYCON_L, JOYCON_R, SDL_PAD };
 
 		//!What one badge shows
 		struct Slot
@@ -327,7 +330,7 @@ class ControllerStatus
 				case INPUT_HW_DS4: return DUALSHOCK4;
 				case INPUT_HW_XBOX360: return XBOX_360;
 				case INPUT_HW_GENERIC_USB: return USB_PAD;
-				case INPUT_HW_GAMEPAD: return PRO;		// any SDL gamepad has the Pro Controller's look. The keyboard has no badge
+				case INPUT_HW_GAMEPAD: return SDL_PAD;	// the keyboard has no badge
 				case INPUT_HW_SWITCH_PRO: return SWITCH_PRO;
 				case INPUT_HW_SWITCH_JOYCONS: return JOYCONS;	// a pair, or handheld
 				case INPUT_HW_SWITCH_JOYCON_L: return JOYCON_L;
@@ -513,6 +516,9 @@ class ControllerStatus
 				switch(kind)
 				{
 					case GAMEPAD: data = &iconGamepad; break;
+#ifdef __linux__
+					case SDL_PAD: data = &iconSdlPad; break;
+#endif
 					case NUNCHUK: data = &iconNunchuk; break;
 					case CLASSIC: data = &iconClassic; break;
 					case PRO: data = &iconPro; break;
@@ -557,6 +563,9 @@ class ControllerStatus
 		}
 
 		GuiImageData iconGamepad, iconWiimote, iconNunchuk, iconClassic, iconPro, iconGameCube, iconCharging, iconDs4, iconXbox360, iconUsb, iconReplug;
+#ifdef __linux__
+		GuiImageData iconSdlPad;	// any SDL gamepad
+#endif
 #ifdef __SWITCH__
 		GuiImageData iconSwitchPro, iconJoyCons, iconJoyConLeft, iconJoyConRight;
 #endif

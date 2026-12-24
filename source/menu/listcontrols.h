@@ -18,6 +18,7 @@
  * USB pads (DualShock 4, Xbox 360 and the others). The mode and view buttons work on any controller
  * at any time (- also steps to the next mode on a pad, and Wiimote 1 and 2 on one held upright);
  * only the tips depend on the controller: ListControls follows the last one that pressed a button.
+ * SDL gamepads (and a handheld's own controls) have Xbox labels, so their mode buttons show as LB and RB.
  * A pointer, touch or mouse needs no button: the tabs and the view icons can be clicked.
  *
  *   ListControls controls;
@@ -58,7 +59,8 @@ enum class ListPad
 	NUNCHUK,			//!< A Wiimote with a Nunchuk (always upright)
 	DS4,
 	XBOX360,
-	JOYCON_LEFT		//!< A single left Joy-Con, sideways: as FULL, but with no +
+	JOYCON_LEFT,		//!< A single left Joy-Con, sideways: as FULL, but with no +
+	SDL_PAD				//!< Any SDL gamepad, or a handheld's own controls: Xbox-style labels
 };
 
 //!One tip's icon. kind is NONE when the controller has no button for the action.
@@ -208,6 +210,18 @@ inline ListGlyph ListGlyphFor(ListPad pad, ListAction action)
 				default: break;
 			}
 			break;
+		case ListPad::SDL_PAD:
+			// SDL names face buttons by position, so the unified A and Y are an Xbox pad's A and Y
+			switch(action)
+			{
+				case ListAction::OPEN:      return { B, "A" };
+				case ListAction::FAVORITE:  return { P, "" };	// Menu / Start
+				case ListAction::MODE_PREV: return { K, "LB" };
+				case ListAction::MODE_NEXT: return { K, "RB" };
+				case ListAction::VIEW:      return { B, "Y" };
+				default: break;
+			}
+			break;
 		case ListPad::NONE:
 		default:
 			break;
@@ -238,12 +252,14 @@ inline ListPad ListPadFor(const InputPadData& pad, int hardware, bool sideways)
 			return ListPad::FULL;
 		case INPUT_HW_SWITCH_JOYCON_L:
 			return ListPad::JOYCON_LEFT;
+		case INPUT_HW_GAMEPAD:
+			return ListPad::SDL_PAD;
 		case INPUT_HW_DS4:
 			return ListPad::DS4;
 		case INPUT_HW_XBOX360:
 			return ListPad::XBOX360;
 		default:
-			return ListPad::NONE;	// INPUT_HW_USBMOUSE, or nothing
+			return ListPad::NONE;	// INPUT_HW_USBMOUSE, INPUT_HW_KEYBOARD, or nothing
 	}
 }
 
