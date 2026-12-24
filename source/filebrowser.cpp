@@ -366,7 +366,7 @@ void GetDefaultFolderPath(char *folderPath, const char *folderName) {
 
 // ROMs are the user's own files, so in the home folder they are somewhere easy to see rather than
 // with the app's data
-#define HOME_ROM_FOLDER "Games/NES"
+#define HOME_ROM_FOLDER "Games/SNES"
 
 void GetDefaultRomFolder(char *folderPath, int device) {
 	if(device == DEVICE_AUTO)
