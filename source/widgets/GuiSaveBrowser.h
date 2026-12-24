@@ -114,6 +114,8 @@ class GuiSaveBrowser : public GuiElement
 		int listOffset;
 		enum { COLS = 2 };
 		int rows;				//!< rows of cards shown at once
+		int slotW;				//!< a card's width, which follows the browser's
+		int slotPitchX;			//!< from one column to the next
 		int pageSize() const { return rows * COLS; }
 		bool hasPinned() const { return !entries.empty() && entries.back().pinned; }
 		//!The cursor can go to the pinned card: there is one, and it is not a note

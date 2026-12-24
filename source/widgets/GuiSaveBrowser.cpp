@@ -13,16 +13,17 @@
 
 // Layout, in design pixels. Each slot is a card; the scrollbar column runs down the
 // right side with round arrow buttons and a thumb showing which rows are on screen.
-#define SLOT_WIDTH			250
+#define BASE_WIDTH			540		// the browser width the card size below is for
+#define BASE_SLOT_WIDTH		250		// wider browsers share the extra between the two columns
 #define SLOT_HEIGHT			72
-#define SLOT_PITCH_X		258
+#define SLOT_GAP_X			8
 #define SLOT_PITCH_Y		80
 #define SLOT_GAP_Y			(SLOT_PITCH_Y - SLOT_HEIGHT)
 // How much a card grows when highlighted. Both neighbors can be grown at once, so each may take half the gap
 // between cards on its side: a card must not reach into the next one.
-#define GRID_GROW			(100 + (SLOT_PITCH_X - SLOT_WIDTH) * 100 / SLOT_WIDTH)
+#define GRID_GROW			(100 + (slotPitchX - slotW) * 100 / slotW)
 #define PINNED_GROW			102
-#define SLOT_WIDE_WIDTH		(SLOT_PITCH_X + SLOT_WIDTH)	// the pinned card spans both columns
+#define SLOT_WIDE_WIDTH		(slotPitchX + slotW)	// the pinned card spans both columns
 #define PREVIEW_WIDTH		64		// screenshot box - matches the 64x48 the screenshots are decoded to
 #define PREVIEW_HEIGHT		48
 #define PREVIEW_X			8		// box to card's left edge, equal to the gap before the text (at x=80)
@@ -33,7 +34,7 @@
 #define PINNED_ICON_X		16
 #define PINNED_TEXT_X		76
 #define SLOT_TEXT_X			80		// a card's words, from its left edge
-#define SLOT_TEXT_ROOM		(SLOT_WIDTH - SLOT_TEXT_X - PREVIEW_X)	// to the same gap from the right edge as the screenshot has from the left
+#define SLOT_TEXT_ROOM		(slotW - SLOT_TEXT_X - PREVIEW_X)	// to the same gap from the right edge as the screenshot has from the left
 #define SLOT_TITLE_SIZE		18
 #define SLOT_SUBTITLE_SIZE	14
 #define TEXT_MIN_FONT_PERCENT	75	// how far, as a percentage of its size, a card's words can shrink to fit
@@ -58,7 +59,7 @@
 #define TAG_PAD_X			11		// a tag's edge to its words
 #define TAG_DOT_PAD			23		// the Autosave tag's left edge to its words: the dot is in between
 #define TAG_MIN_WIDTH		58
-#define TAG_MAX_WIDTH		(SLOT_WIDTH - 40)	// stays on its card; longer words are cut
+#define TAG_MAX_WIDTH		(slotW - 40)	// stays on its card; longer words are cut
 #define BADGE_PAD_X			7
 #define BADGE_AUTO_MAX_WIDTH	(PREVIEW_WIDTH - 2 * BADGE_INSET)	// stays on the screenshot
 #define CHIP_PAD_X			12
@@ -273,6 +274,8 @@ GuiSaveBrowser::GuiSaveBrowser(int w, int r)
 {
 	rows = (r < 1) ? 1 : (r > SAVELISTSIZE / COLS ? SAVELISTSIZE / COLS : r);
 	width = w;
+	slotW = BASE_SLOT_WIDTH + std::max(w - BASE_WIDTH, 0) / COLS;
+	slotPitchX = slotW + SLOT_GAP_X;
 	height = rows * SLOT_PITCH_Y - SLOT_GAP_Y;
 	selectable = true;
 
@@ -374,21 +377,21 @@ GuiSaveBrowser::GuiSaveBrowser(int w, int r)
 		saveSubtitle[i]->setPosition(SLOT_TEXT_X, 13);
 
 		// each slot is a card, taking the accent outline and glow when highlighted
-		saveBgImg[i] = new GuiShape(SLOT_WIDTH, SLOT_HEIGHT);
+		saveBgImg[i] = new GuiShape(slotW, SLOT_HEIGHT);
 		saveBgImg[i]->setCorners(GuiCorners(theme.radius));
 		saveBgImg[i]->setStyle(SaveCardStyle());
 		savePreviewImg[i] = new GuiSavePreview(PREVIEW_WIDTH, PREVIEW_HEIGHT, PLACEHOLDER_WIDTH, PLACEHOLDER_HEIGHT);
 		savePreviewImg[i]->setAlignment(ALIGN_H::LEFT, ALIGN_V::MIDDLE);
 		savePreviewImg[i]->setPosition(PREVIEW_X,0);
 
-		saveBtn[i] = new GuiButton(SLOT_WIDTH, SLOT_HEIGHT);
+		saveBtn[i] = new GuiButton(slotW, SLOT_HEIGHT);
 		saveBtn[i]->setParent(this);
 		saveBtn[i]->setLabel(saveTitle[i], 0);
 		saveBtn[i]->setLabel(saveSubtitle[i], 1);
 		saveBtn[i]->setImage(saveBgImg[i]);
 		saveBtn[i]->setIcon(savePreviewImg[i]);
 		saveBtn[i]->setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
-		saveBtn[i]->setPosition(SLOT_PITCH_X*(i % COLS),SLOT_PITCH_Y*(i / COLS));
+		saveBtn[i]->setPosition(slotPitchX*(i % COLS),SLOT_PITCH_Y*(i / COLS));
 		saveBtn[i]->setTrigger(trigA);
 		saveBtn[i]->setState(STATE::DISABLED);
 		saveBtn[i]->setEffectGrow(GRID_GROW);

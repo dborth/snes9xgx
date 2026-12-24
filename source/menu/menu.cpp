@@ -1897,25 +1897,25 @@ static int MenuGame()
 	trigHome.setButtonOnlyTrigger(-1, INPUT_BTN_HOME);
 	trigB.setSecondaryTrigger();
 	
-	MenuLargeButton mappingBtn("Button Mappings", &iconMappings, -200, 150, 30);
+	MenuLargeButton mappingBtn("Button Mappings", &iconMappings, MenuSpreadX(-200), 150, 30);
 
 	MenuLargeButton saveBtn("Saves", &iconSave, 0, 150);
 
-	MenuLargeButton resetBtn("Reset", &iconReset, 200, 150);
+	MenuLargeButton resetBtn("Reset", &iconReset, MenuSpreadX(200), 150);
 
 	// Second row: the controller chip (a popover) and Game Settings, centred as a pair
 	UiScope ui;
 	bool controllerRequest = false;
-	GuiCard& controllerChip = MenuPopover_Chip(ui, MENU_BTN_NORMAL_W, "CONTROLLER", [](UiText& t){ t.set(ControllerChipValue()); });
+	GuiCard& controllerChip = MenuPopover_Chip(ui, MenuPageBtnW(MENU_BTN_NORMAL_W), "CONTROLLER", [](UiText& t){ t.set(ControllerChipValue()); });
 	controllerChip.onClick([&controllerRequest]{ controllerRequest = true; });
 	controllerChip.setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
-	controllerChip.setPosition(-120, 296);
+	controllerChip.setPosition(MenuSpreadX(-120), 296);
 
-	MenuButton gameSettingsBtn(MenuButtonShape::NORMAL, "Game Settings", ALIGN_H::CENTRE, ALIGN_V::TOP, 120, 290);
+	MenuButton gameSettingsBtn(MenuButtonShape::NORMAL, "Game Settings", ALIGN_H::CENTRE, ALIGN_V::TOP, MenuSpreadX(120), 290, nullptr, 22, MenuPageBtnW(MENU_BTN_NORMAL_W));
 
-	MenuButton mainmenuBtn(MenuButtonShape::NORMAL, EmuSettings.autoloadGame ? "Exit" : "Main Menu", ALIGN_H::CENTRE, ALIGN_V::BOTTOM, 0, -35);
+	MenuButton mainmenuBtn(MenuButtonShape::NORMAL, EmuSettings.autoloadGame ? "Exit" : "Main Menu", ALIGN_H::CENTRE, ALIGN_V::BOTTOM, 0, -35, nullptr, 22, MenuPageBtnW(MENU_BTN_NORMAL_W));
 
-	MenuButton closeBtn(MenuButtonShape::SMALL, "Close", ALIGN_H::RIGHT, ALIGN_V::TOP, -50, 35, &trigHome, 20);
+	MenuButton closeBtn(MenuButtonShape::SMALL, "Close", ALIGN_H::RIGHT, ALIGN_V::TOP, -50, 35, &trigHome, 20, MenuPageBtnW(MENU_BTN_SMALL_W));
 	closeBtn.setTrigger(&trigB);
 	closeBtn.setSoundClick(nullptr);
 
@@ -2372,10 +2372,10 @@ static int FitButtonWidth(GuiText & label, int minW, int padX, int maxW)
 }
 
 #define SAVE_LIST_Y		116		// the grid's top, under the header bar
-#define SAVE_LIST_W		540
-#define SAVE_CARD_W		250	// a card of the browser, and the pitch from one column to the next: both are the
+#define SAVE_LIST_W		(540 + MenuExtraWidth())
+#define SAVE_CARD_W		(250 + MenuExtraWidth() / 2)	// a card of the browser, and the pitch from one column to the next: both are the
 #define SAVE_CARD_H		72	// browser's, repeated here for the note that stands in the empty column
-#define SAVE_COL_PITCH	258
+#define SAVE_COL_PITCH	(SAVE_CARD_W + 8)
 #define SAVE_POPOVER_W	240	// the card popovers: the longest hint ("Make a copy of the save") needs about this
 #define SAVE_MAX_BACKUPS	6	// the most the Backups list shows: a popover doesn't scroll
 #define SAVE_TOAST_W	224
@@ -2758,9 +2758,9 @@ static int MenuGameSaves()
 	// Go Back, Save Mode and Close are as wide as their words need, so a longer translation gets a wider button rather
 	// than a cut-off label (English gets the usual widths). Go Back and Save Mode share the footer with the logo, so
 	// together they stop short of it.
-	const int footerRoom = 390;	// the left margin to the logo, less a gap
+	const int footerRoom = 390 + MenuExtraWidth();	// the left margin to the logo, less a gap
 	GuiText backBtnTxt("Go Back", 22, (PixelColor){0, 0, 0, 255});
-	const int backBtnW = FitButtonWidth(backBtnTxt, 140, 24, 200);
+	const int backBtnW = FitButtonWidth(backBtnTxt, MenuPageBtnW(140), 24, MenuPageBtnW(200));
 	MenuButtonShape backBtnImg(MenuButtonShape::NORMAL);
 	backBtnImg.setSize(backBtnW, MENU_BTN_NORMAL_H);
 	GuiButton backBtn(backBtnW, MENU_BTN_NORMAL_H);
@@ -2773,7 +2773,7 @@ static int MenuGameSaves()
 	backBtn.setEffectGrow();
 
 	GuiText closeBtnTxt("Close", 20, (PixelColor){0, 0, 0, 255});
-	const int closeBtnW = FitButtonWidth(closeBtnTxt, MENU_BTN_SMALL_W, 22, 190);
+	const int closeBtnW = FitButtonWidth(closeBtnTxt, MenuPageBtnW(MENU_BTN_SMALL_W), 22, 190);
 	MenuButtonShape closeBtnImg(MenuButtonShape::SMALL);
 	closeBtnImg.setSize(closeBtnW, MENU_BTN_SMALL_H);
 	GuiButton closeBtn(closeBtnW, MENU_BTN_SMALL_H);
@@ -2812,8 +2812,8 @@ static int MenuGameSaves()
 	}
 	const int modeBtnRoom = (footerRoom - 16 - backBtnW) > 120 ? (footerRoom - 16 - backBtnW) : 120;
 	int modeBtnW = modeTextW + 70;
-	if(modeBtnW < 176)
-		modeBtnW = 176;
+	if(modeBtnW < MenuPageBtnW(176))
+		modeBtnW = MenuPageBtnW(176);
 	if(modeBtnW > modeBtnRoom)
 	{
 		modeBtnW = modeBtnRoom;
@@ -3305,22 +3305,22 @@ static int MenuGameSettings()
 	trigHome.setButtonOnlyTrigger(-1, INPUT_BTN_HOME);
 	trigB.setSecondaryTrigger();
 
-	MenuLargeButton emulationBtn("Emulation", &iconEmulation, -100, 120);
+	MenuLargeButton emulationBtn("Emulation", &iconEmulation, MenuSpreadX(-100), 120);
 	
-	MenuLargeButton videoBtn("Video", &iconVideo, 100, 120);
+	MenuLargeButton videoBtn("Video", &iconVideo, MenuSpreadX(100), 120);
 
-	MenuLargeButton screenshotBtn("Screenshot", &iconScreenshot, -100, 250);
+	MenuLargeButton screenshotBtn("Screenshot", &iconScreenshot, MenuSpreadX(-100), 250);
 	
 	// With no cheats loaded the button says so (it can still be clicked, and explains)
 	const bool haveCheats = Cheat.g.size() > 0;
-	MenuLargeButton cheatsBtn(haveCheats ? "Cheats" : "Cheats (none)", &iconCheats, 100, 250);
+	MenuLargeButton cheatsBtn(haveCheats ? "Cheats" : "Cheats (none)", &iconCheats, MenuSpreadX(100), 250);
 	if(!haveCheats)
 		cheatsBtn.labelTxt.setColor((PixelColor){110, 110, 110, 255});
 
-	MenuButton closeBtn(MenuButtonShape::SMALL, "Close", ALIGN_H::RIGHT, ALIGN_V::TOP, -50, 35, &trigHome, 20);
+	MenuButton closeBtn(MenuButtonShape::SMALL, "Close", ALIGN_H::RIGHT, ALIGN_V::TOP, -50, 35, &trigHome, 20, MenuPageBtnW(MENU_BTN_SMALL_W));
 	closeBtn.setSoundClick(nullptr);
 
-	MenuButton backBtn(MenuButtonShape::NORMAL, "Go Back", ALIGN_H::LEFT, ALIGN_V::BOTTOM, 50, -35, &trigB);
+	MenuButton backBtn(MenuButtonShape::NORMAL, "Go Back", ALIGN_H::LEFT, ALIGN_V::BOTTOM, 50, -35, &trigB, 22, MenuPageBtnW(MENU_BTN_NORMAL_W));
 
 	GuiWindow w(platform->getVideo()->getScreenWidth(), platform->getVideo()->getScreenHeight());
 	w.append(&titleTxt);
@@ -3439,12 +3439,12 @@ static int MenuGameCheats()
 	GuiTrigger trigB;
 	trigB.setSecondaryTrigger();
 
-	MenuButton backBtn(MenuButtonShape::NORMAL, "Go Back", ALIGN_H::LEFT, ALIGN_V::BOTTOM, 50, -35, &trigB);
+	MenuButton backBtn(MenuButtonShape::NORMAL, "Go Back", ALIGN_H::LEFT, ALIGN_V::BOTTOM, 50, -35, &trigB, 22, MenuPageBtnW(MENU_BTN_NORMAL_W));
 
-	GuiOptionBrowser optionBrowser(MENU_OPTIONS_W, MENU_OPTIONS_H, &options);
+	GuiOptionBrowser optionBrowser(MenuOptionsW(), MENU_OPTIONS_H, &options);
 	optionBrowser.setPosition(0, MENU_LIST_Y);
 	optionBrowser.setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
-	optionBrowser.setCol2Position(475);
+	optionBrowser.setCol2Position(MenuOptionsCol2(475));
 
 	GuiWindow w(platform->getVideo()->getScreenWidth(), platform->getVideo()->getScreenHeight());
 	w.append(&backBtn);
@@ -3667,11 +3667,11 @@ static int MenuSettingsGeneralMappings()
 	GuiTrigger trigB;
 	trigB.setSecondaryTrigger();
 
-	MenuButton backBtn(MenuButtonShape::NORMAL, "Go Back", ALIGN_H::LEFT, ALIGN_V::BOTTOM, 50, -35, &trigB);
+	MenuButton backBtn(MenuButtonShape::NORMAL, "Go Back", ALIGN_H::LEFT, ALIGN_V::BOTTOM, 50, -35, &trigB, 22, MenuPageBtnW(MENU_BTN_NORMAL_W));
 
-	GuiOptionBrowser optionBrowser(MENU_OPTIONS_W, MENU_OPTIONS_H, &options);
+	GuiOptionBrowser optionBrowser(MenuOptionsW(), MENU_OPTIONS_H, &options);
 	optionBrowser.setPosition(0, MENU_LIST_Y);
-	optionBrowser.setCol2Position(240);
+	optionBrowser.setCol2Position(MenuOptionsCol2(240));
 	optionBrowser.setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
 
 	GuiWindow w(platform->getVideo()->getScreenWidth(), platform->getVideo()->getScreenHeight());
@@ -3822,11 +3822,11 @@ static int MenuSettingsVideo()
 	GuiTrigger trigB;
 	trigB.setSecondaryTrigger();
 
-	MenuButton backBtn(MenuButtonShape::NORMAL, "Go Back", ALIGN_H::LEFT, ALIGN_V::BOTTOM, 50, -35, &trigB);
+	MenuButton backBtn(MenuButtonShape::NORMAL, "Go Back", ALIGN_H::LEFT, ALIGN_V::BOTTOM, 50, -35, &trigB, 22, MenuPageBtnW(MENU_BTN_NORMAL_W));
 
-	GuiOptionBrowser optionBrowser(MENU_OPTIONS_W, MENU_OPTIONS_H, &options);
+	GuiOptionBrowser optionBrowser(MenuOptionsW(), MENU_OPTIONS_H, &options);
 	optionBrowser.setPosition(0, MENU_LIST_Y);
-	optionBrowser.setCol2Position(240);
+	optionBrowser.setCol2Position(MenuOptionsCol2(240));
 	optionBrowser.setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
 
 	GuiWindow w(platform->getVideo()->getScreenWidth(), platform->getVideo()->getScreenHeight());
@@ -3987,11 +3987,11 @@ static int MenuSettingsEmulation()
 	GuiTrigger trigB;
 	trigB.setSecondaryTrigger();
 
-	MenuButton backBtn(MenuButtonShape::NORMAL, "Go Back", ALIGN_H::LEFT, ALIGN_V::BOTTOM, 50, -35, &trigB);
+	MenuButton backBtn(MenuButtonShape::NORMAL, "Go Back", ALIGN_H::LEFT, ALIGN_V::BOTTOM, 50, -35, &trigB, 22, MenuPageBtnW(MENU_BTN_NORMAL_W));
 
-	GuiOptionBrowser optionBrowser(MENU_OPTIONS_W, MENU_OPTIONS_H, &options);
+	GuiOptionBrowser optionBrowser(MenuOptionsW(), MENU_OPTIONS_H, &options);
 	optionBrowser.setPosition(0, MENU_LIST_Y);
-	optionBrowser.setCol2Position(200);
+	optionBrowser.setCol2Position(MenuOptionsCol2(200));
 	optionBrowser.setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
 
 	GuiWindow w(platform->getVideo()->getScreenWidth(), platform->getVideo()->getScreenHeight());
@@ -4154,13 +4154,13 @@ static int MenuSettings()
 	GuiTrigger trigB;
 	trigB.setSecondaryTrigger();
 
-	MenuLargeButton storageBtn("Storage", &iconFile, -125, 120, 30);
+	MenuLargeButton storageBtn("Storage", &iconFile, MenuSpreadX(-125), 120, 30);
 
-	MenuLargeButton menuBtn("Menu", &iconMenu, 125, 120, 30);
+	MenuLargeButton menuBtn("Menu", &iconMenu, MenuSpreadX(125), 120, 30);
 
-	MenuLargeButton networkBtn("Network Share", &iconNetwork, -125, 250, 30);
+	MenuLargeButton networkBtn("Network Share", &iconNetwork, MenuSpreadX(-125), 250, 30);
 
-	MenuLargeButton creditsBtn("Credits", &iconCredits, 125, 250);
+	MenuLargeButton creditsBtn("Credits", &iconCredits, MenuSpreadX(125), 250);
 
 	GuiImageData iconBack(icon_back_png);
 	GuiImageData iconReset(icon_reset_png);
@@ -4278,10 +4278,10 @@ static int MenuSettingsStorage()
 	GuiImageData iconBack(icon_back_png);
 	MenuCompactButton backBtn("Go Back", &iconBack, ALIGN_H::LEFT, ALIGN_V::BOTTOM, MENU_SETTINGS_EDGE, MENU_SETTINGS_BTN_Y, &trigB);
 
-	GuiOptionBrowser optionBrowser(MENU_OPTIONS_W, MENU_SETTINGS_LIST_H, &options);
+	GuiOptionBrowser optionBrowser(MenuOptionsW(), MENU_SETTINGS_LIST_H, &options);
 	optionBrowser.setPosition(0, MENU_SETTINGS_LIST_Y);
 	optionBrowser.setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
-	optionBrowser.setCol2Position(215);
+	optionBrowser.setCol2Position(MenuOptionsCol2(215));
 
 	GuiWindow w(platform->getVideo()->getScreenWidth(), platform->getVideo()->getScreenHeight());
 	w.append(&backBtn);
@@ -4543,10 +4543,10 @@ static int MenuSettingsMenu()
 	GuiImageData iconBack(icon_back_png);
 	MenuCompactButton backBtn("Go Back", &iconBack, ALIGN_H::LEFT, ALIGN_V::BOTTOM, MENU_SETTINGS_EDGE, MENU_SETTINGS_BTN_Y, &trigB);
 
-	GuiOptionBrowser optionBrowser(MENU_OPTIONS_W, MENU_SETTINGS_LIST_H, &options);
+	GuiOptionBrowser optionBrowser(MenuOptionsW(), MENU_SETTINGS_LIST_H, &options);
 	optionBrowser.setPosition(0, MENU_SETTINGS_LIST_Y);
 	optionBrowser.setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
-	optionBrowser.setCol2Position(275);
+	optionBrowser.setCol2Position(MenuOptionsCol2(275));
 
 	GuiWindow w(platform->getVideo()->getScreenWidth(), platform->getVideo()->getScreenHeight());
 	w.append(&backBtn);
@@ -4737,10 +4737,10 @@ static int MenuSettingsNetwork()
 	GuiImageData iconBack(icon_back_png);
 	MenuCompactButton backBtn("Go Back", &iconBack, ALIGN_H::LEFT, ALIGN_V::BOTTOM, MENU_SETTINGS_EDGE, MENU_SETTINGS_BTN_Y, &trigB);
 
-	GuiOptionBrowser optionBrowser(MENU_OPTIONS_W, MENU_SETTINGS_LIST_H, &options);
+	GuiOptionBrowser optionBrowser(MenuOptionsW(), MENU_SETTINGS_LIST_H, &options);
 	optionBrowser.setPosition(0, MENU_SETTINGS_LIST_Y);
 	optionBrowser.setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
-	optionBrowser.setCol2Position(290);
+	optionBrowser.setCol2Position(MenuOptionsCol2(290));
 
 	GuiWindow w(platform->getVideo()->getScreenWidth(), platform->getVideo()->getScreenHeight());
 	w.append(&backBtn);
