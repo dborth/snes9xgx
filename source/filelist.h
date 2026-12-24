@@ -63,6 +63,7 @@
 #include "icon_settings_emulation_png.h"
 #include "icon_settings_screenshot_png.h"
 #include "icon_folder_png.h"
+#include "icon_home_folder_png.h"
 #include "icon_sd_png.h"
 #include "icon_usb_png.h"
 #include "icon_dvd_png.h"

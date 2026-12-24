@@ -271,7 +271,6 @@ void SdlVideoDriver::init(int canvasHeight, DisplayAspect aspect)
 	if(mode && mode->refresh_rate >= 24.0f)
 	{
 		refreshRate = (int)(mode->refresh_rate + 0.5f);
-		paceInSoftware = false; // a real display: the swapchain's vsync is the pacing
 	}
 
 	SDL_GPUSamplerCreateInfo samplerInfo = {};
@@ -661,8 +660,9 @@ void SdlVideoDriver::present()
 		SDL_SubmitGPUCommandBuffer(cmd);
 	}
 
-	// With no display rate to go by there is no telling that presenting waits for one, so hold the pace here
-	if(paceInSoftware)
+	// Presenting normally waits for vsync, but not everywhere (WSLg, some compositors and drivers), and
+	// the emulator relies on frames going out no faster than refreshRate. So always hold that pace here;
+	// where vsync does wait, this finds it is already late enough and does not sleep
 	{
 		const uint64_t period = 1000000000ULL / (uint64_t)refreshRate;
 		const uint64_t now = SDL_GetTicksNS();

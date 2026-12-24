@@ -55,7 +55,8 @@ enum
 	ICON_USB,
 	ICON_DVD,
 	ICON_SMB,
-	ICON_STAR
+	ICON_STAR,
+	ICON_HOME_FOLDER
 };
 
 extern unsigned long SNESROMSize;
@@ -83,6 +84,10 @@ bool AddBrowserEntry();
 int AddDeviceListing();
 bool IsDeviceRoot(char * path);
 void GetDefaultFolderPath(char * fullPath, const char * folderName);
+//! The default ROM folder on a device, relative to it
+void GetDefaultRomFolder(char * folderPath, int device);
+//! Where Load Folder is a default that isn't on the load device, uses that device's default
+void UpdateDefaultRomFolder();
 //! false (with filepath emptied) when the path does not fit
 __attribute__((warn_unused_result)) bool MakeFilePathForFolderPath(char * filepath, int device, const char * folder);
 int BrowserLoadSz();

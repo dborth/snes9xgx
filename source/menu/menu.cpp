@@ -4311,6 +4311,7 @@ static int MenuSettingsStorage()
 
 			if (EmuSettings.loadDevice == DEVICE_AUTO) sprintf (options.value[0],"Auto Detect");
 			else if (EmuSettings.loadDevice == DEVICE_SD) sprintf (options.value[0],"SD");
+			else if (EmuSettings.loadDevice == DEVICE_HOME_DIR) sprintf (options.value[0],"Home Folder");
 			else if (EmuSettings.loadDevice == DEVICE_USB) sprintf (options.value[0],"USB");
 			else if (EmuSettings.loadDevice == DEVICE_DVD) sprintf (options.value[0],"DVD");
 			else if (EmuSettings.loadDevice == DEVICE_SMB) sprintf (options.value[0],"Network Share");
@@ -4321,6 +4322,7 @@ static int MenuSettingsStorage()
 
 			if (EmuSettings.saveDevice == DEVICE_AUTO) sprintf (options.value[1],"Auto Detect");
 			else if (EmuSettings.saveDevice == DEVICE_SD) sprintf (options.value[1],"SD");
+			else if (EmuSettings.saveDevice == DEVICE_HOME_DIR) sprintf (options.value[1],"Home Folder");
 			else if (EmuSettings.saveDevice == DEVICE_USB) sprintf (options.value[1],"USB");
 			else if (EmuSettings.saveDevice == DEVICE_SMB) sprintf (options.value[1],"Network Share");
 			else if (EmuSettings.saveDevice == DEVICE_SD_SLOTA) sprintf (options.value[1],"SD Gecko Slot A");
@@ -4404,7 +4406,7 @@ static void GetFontFilePath(char *filepath, size_t size, const char *fontName)
 	for(const char * folder : folders)
 	{
 		char candidate[MAXPATHLEN];
-		if(!platform->getFileSystem()->getPath(candidate, DEVICE_SD, folder, fontName))
+		if(!platform->getFileSystem()->getPath(candidate, platform->getFileSystem()->getAppDevice(), folder, fontName))
 			continue;
 
 		if(stat(candidate, &st) == 0)

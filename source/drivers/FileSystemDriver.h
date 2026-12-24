@@ -28,6 +28,7 @@ enum Device
 	DEVICE_SD_SLOTB,     //!< GameCube memory card slot B
 	DEVICE_SD_PORT2,     //!< GameCube SD Gecko in memory card slot B
 	DEVICE_SD_GCLOADER,
+	DEVICE_HOME_DIR,     //!< the user's home folder (Linux)
 	DEVICE_LENGTH
 };
 
@@ -109,6 +110,20 @@ class FileSystemDriver
 		//! getDevicePrefix() to map a path back to a device id.
 		virtual const char * getMountPath(int device) const = 0;
 
+		//! The folder that a path relative to device starts in, with a trailing '/'. This is the mount
+		//! path, unless a platform keeps some folders elsewhere (see SdlFileSystemDriver).
+		virtual const char * getBasePath(int device, const char * relative) const
+		{
+			(void)relative;
+			return getMountPath(device);
+		}
+
+		//! The device the app's own files are on
+		virtual int getAppDevice() const { return DEVICE_SD; }
+
+		//! The folder settings files belong in, where the platform has a fixed one, else ""
+		virtual const char * getConfigFolder() const { return ""; }
+
 		//! Writes getMountPath(device) + suffix into out (bounds-checked to
 		//! sizeof(out) via the array-reference template parameter N).
 		//! Returns false, with out emptied, when the path does not fit: a
@@ -138,7 +153,7 @@ class FileSystemDriver
 			if(!out || outSize == 0)
 				return false;
 
-			const char * mp = getMountPath(device);
+			const char * mp = getBasePath(device, suffix);
 			const int written = snprintf(out, outSize, "%s%s", mp ? mp : "", suffix ? suffix : "");
 
 			if(written < 0 || (size_t)written >= outSize)
@@ -156,7 +171,7 @@ class FileSystemDriver
 			if(!out || outSize == 0)
 				return false;
 
-			const char * mp = getMountPath(device);
+			const char * mp = getBasePath(device, folder);
 			const int written = snprintf(out, outSize, "%s%s/%s", mp ? mp : "", folder ? folder : "", file ? file : "");
 
 			if(written < 0 || (size_t)written >= outSize)

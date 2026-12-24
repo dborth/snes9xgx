@@ -94,6 +94,7 @@ GuiGameBrowser::GuiGameBrowser(int w, int h, int stripH, int barH)
 	}
 
 	iconFolder = new GuiImageData(icon_folder_png);
+	iconHomeFolder = new GuiImageData(icon_home_folder_png);
 	iconSD = new GuiImageData(icon_sd_png);
 	iconUSB = new GuiImageData(icon_usb_png);
 	iconDVD = new GuiImageData(icon_dvd_png);
@@ -237,6 +238,7 @@ GuiGameBrowser::~GuiGameBrowser()
 	delete thumbShape;
 
 	delete iconFolder;
+	delete iconHomeFolder;
 	delete iconSD;
 	delete iconUSB;
 	delete iconDVD;
@@ -652,6 +654,9 @@ void GuiGameBrowser::update(InputController * controller)
 				{
 					case ICON_FOLDER:
 						fileListIcon[i] = new GuiImage(iconFolder);
+						break;
+					case ICON_HOME_FOLDER:
+						fileListIcon[i] = new GuiImage(iconHomeFolder);
 						break;
 					case ICON_SD:
 						fileListIcon[i] = new GuiImage(iconSD);

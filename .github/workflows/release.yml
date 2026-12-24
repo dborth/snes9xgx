@@ -104,9 +104,11 @@ jobs:
 
         # ---- 3. Collect the files ----
         mkdir assets
-        for kind in GameCube Wii WiiU Linux WiiU-Autoboot-Kit; do
-          gh release download Pre-release --pattern "$prefix-$kind.zip" --dir assets
-          mv "assets/$prefix-$kind.zip" "assets/$prefix-$version-$kind.zip"
+        for kind in GameCube Wii WiiU Switch Linux WiiU-Autoboot-Kit; do
+          ext=zip
+          [ "$kind" != Linux ] || ext=tar.gz
+          gh release download Pre-release --pattern "$prefix-$kind.$ext" --dir assets
+          mv "assets/$prefix-$kind.$ext" "assets/$prefix-$version-$kind.$ext"
         done
 
         # Files that don't change between versions move over from the latest release
@@ -117,9 +119,12 @@ jobs:
         done
         [ ${#carried[@]} -gt 0 ] || echo "::warning::No installer or cheat files found on $previous"
 
-        # Every file must be a readable zip
+        # Every file must be a readable archive
         for f in assets/*.zip; do
           unzip -tq "$f" >/dev/null || fail "$f is not a valid zip"
+        done
+        for f in assets/*.tar.gz; do
+          tar -tzf "$f" >/dev/null || fail "$f is not a valid tar.gz"
         done
 
         # ---- 4. Release notes: this version's part of the changelog ----

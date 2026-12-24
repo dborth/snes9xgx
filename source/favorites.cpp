@@ -193,7 +193,8 @@ static const FavDeviceTag favDeviceTags[] =
 	{ DEVICE_SD_SLOTA, "carda" },
 	{ DEVICE_SD_SLOTB, "cardb" },
 	{ DEVICE_SD_PORT2, "port2" },
-	{ DEVICE_SD_GCLOADER, "gcloader" }
+	{ DEVICE_SD_GCLOADER, "gcloader" },
+	{ DEVICE_HOME_DIR, "home" }
 };
 
 static const char * TagForDevice(int device)
@@ -733,6 +734,8 @@ const char * DeviceChipLabel(int device)
 {
 	switch(device)
 	{
+		case DEVICE_HOME_DIR:
+			return "Home";
 		case DEVICE_SD:
 		case DEVICE_SD_SLOTA:
 		case DEVICE_SD_SLOTB:

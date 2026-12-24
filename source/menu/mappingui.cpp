@@ -65,9 +65,8 @@ std::vector<int> HardwareList(int ctrl)
 	return v;
 #endif
 #ifdef __linux__
-	// Gamepads, and the keyboard (the mouse needs no mapping)
+	// Only gamepads: the keyboard and mouse keep their default mapping
 	v.push_back(INPUT_HW_GAMEPAD);
-	v.push_back(INPUT_HW_KEYBOARD);
 	return v;
 #endif
 #ifndef __WIIU__

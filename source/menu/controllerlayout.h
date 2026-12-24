@@ -82,3 +82,4 @@ const ControllerLayout& SwitchJoyConsControllerLayout();		//!< Both Joy-Con, upr
 const ControllerLayout& SwitchJoyConLeftControllerLayout();	//!< Left Joy-Con held sideways (stick on the left, SL/SR up)
 const ControllerLayout& SwitchJoyConRightControllerLayout();	//!< Right Joy-Con held sideways (stick on the left, SL/SR up)
 const ControllerLayout& SwitchProControllerLayout();
+const ControllerLayout& GenericXboxControllerLayout();			//!< Generic Xbox-style pad: any SDL gamepad

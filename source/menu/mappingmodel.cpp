@@ -89,6 +89,7 @@ const ControllerLayout& MappingLayout(int hw, bool sideways)
 		case INPUT_HW_SWITCH_JOYCONS: return SwitchJoyConsControllerLayout();
 		case INPUT_HW_SWITCH_JOYCON_L: return SwitchJoyConLeftControllerLayout();
 		case INPUT_HW_SWITCH_JOYCON_R: return SwitchJoyConRightControllerLayout();
+		case INPUT_HW_GAMEPAD: return GenericXboxControllerLayout();
 		default: break;
 	}
 	return GameCubeControllerLayout();

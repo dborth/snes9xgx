@@ -503,6 +503,42 @@ static ControllerLayout buildSwitchPro()
 	return l;
 }
 
+static const float kXbox_1[] = { 388.87f, 169.38f, 385.38f, 147.79f, 382.95f, 136.25f, 379.52f, 122.36f, 376.12f, 110.0f, 374.49f, 105.28f, 371.56f, 98.44f, 369.26f, 94.06f, 365.29f, 87.79f, 362.28f, 83.84f, 355.4f, 76.53f, 348.98f, 67.52f, 342.57f, 60.45f, 338.91f, 57.24f, 335.07f, 54.61f, 327.39f, 50.56f, 321.59f, 48.04f, 312.75f, 45.29f, 301.4f, 43.12f, 288.07f, 41.52f, 276.65f, 41.07f, 270.68f, 41.44f, 267.02f, 42.43f, 263.57f, 43.9f, 257.45f, 47.66f, 251.0f, 53.02f, 144.21f, 53.02f, 137.52f, 47.67f, 131.19f, 43.9f, 125.87f, 41.86f, 120.3f, 41.07f, 109.93f, 41.46f, 93.8f, 43.07f, 85.01f, 44.54f, 77.81f, 46.43f, 69.72f, 49.6f, 60.13f, 54.62f, 56.2f, 57.42f, 52.52f, 61.09f, 49.16f, 65.29f, 46.18f, 69.66f, 39.41f, 81.71f, 34.57f, 88.2f, 31.3f, 93.35f, 26.69f, 102.39f, 23.87f, 110.0f, 17.93f, 132.76f, 14.01f, 152.03f, 10.73f, 175.69f, 7.66f, 204.59f, 5.78f, 231.71f, 4.75f, 260.62f, 4.86f, 267.05f, 5.47f, 273.04f, 6.52f, 278.6f, 7.97f, 283.74f, 9.78f, 288.47f, 11.9f, 292.81f, 14.27f, 296.75f, 19.59f, 303.52f, 25.38f, 308.85f, 31.26f, 312.82f, 34.11f, 314.33f, 39.41f, 316.42f, 45.85f, 317.56f, 52.37f, 317.17f, 57.4f, 315.86f, 59.91f, 314.87f, 64.82f, 312.18f, 69.52f, 308.55f, 73.91f, 303.97f, 77.89f, 298.39f, 81.35f, 291.8f, 89.71f, 270.64f, 97.19f, 253.85f, 99.43f, 251.01f, 102.19f, 248.69f, 104.78f, 247.22f, 108.05f, 246.01f, 114.33f, 245.09f, 243.71f, 245.16f, 287.97f, 245.64f, 291.98f, 246.41f, 296.7f, 248.33f, 299.96f, 250.65f, 302.31f, 253.33f, 309.11f, 268.22f, 318.99f, 292.89f, 323.3f, 300.53f, 328.32f, 306.73f, 333.86f, 311.54f, 336.77f, 313.43f, 342.78f, 316.19f, 345.82f, 317.09f, 351.89f, 317.91f, 354.86f, 317.86f, 360.58f, 316.81f, 365.88f, 314.71f, 371.66f, 311.35f, 377.54f, 306.66f, 380.4f, 303.79f, 385.73f, 296.99f, 388.1f, 293.04f, 390.21f, 288.7f, 392.02f, 283.97f, 393.47f, 278.85f, 394.53f, 273.33f, 395.14f, 267.39f, 395.16f, 254.86f, 394.65f, 237.4f, 392.53f, 204.61f, 388.87f, 169.38f };
+static const float kXbox_2[] = { 60.61f, 32.92f, 59.39f, 33.95f, 58.83f, 35.45f, 58.83f, 47.61f, 59.18f, 48.79f, 59.97f, 49.74f, 61.05f, 50.33f, 62.28f, 50.45f, 74.9f, 44.91f, 81.84f, 42.83f, 87.33f, 41.66f, 96.9f, 40.31f, 111.09f, 39.0f, 120.27f, 38.7f, 125.19f, 39.2f, 126.41f, 38.97f, 127.66f, 38.06f, 128.37f, 36.35f, 128.4f, 25.33f, 127.91f, 23.93f, 126.56f, 22.75f, 121.31f, 22.11f, 110.09f, 22.42f, 94.96f, 23.81f, 84.57f, 25.28f, 75.26f, 27.39f, 66.97f, 30.14f };
+static const float kXbox_3[] = { 273.86f, 22.1f, 272.68f, 22.37f, 271.68f, 23.06f, 270.8f, 24.96f, 270.8f, 35.85f, 271.46f, 37.51f, 272.63f, 38.43f, 273.8f, 38.72f, 282.82f, 38.83f, 289.6f, 39.27f, 307.88f, 41.8f, 315.75f, 43.63f, 322.41f, 45.82f, 328.4f, 48.42f, 336.26f, 52.49f, 337.5f, 52.63f, 338.69f, 52.27f, 340.14f, 50.69f, 340.38f, 49.47f, 340.38f, 37.8f, 340.14f, 36.58f, 338.68f, 35.0f, 331.17f, 31.45f, 319.99f, 27.56f, 307.5f, 24.87f, 289.53f, 22.59f };
+static const float kXbox_4[] = { 68.98f, 11.09f, 67.44f, 12.11f, 66.79f, 13.5f, 66.72f, 23.22f, 66.97f, 24.46f, 67.68f, 25.49f, 69.66f, 26.38f, 80.23f, 23.72f, 87.68f, 22.36f, 105.27f, 20.42f, 116.46f, 19.7f, 118.03f, 18.82f, 118.91f, 16.92f, 118.86f, 7.28f, 117.97f, 5.64f, 115.99f, 4.75f, 105.67f, 5.31f, 88.74f, 7.03f, 77.95f, 8.84f };
+static const float kXbox_5[] = { 283.54f, 4.82f, 281.47f, 5.5f, 280.66f, 6.46f, 280.29f, 7.66f, 280.33f, 17.29f, 280.96f, 18.66f, 282.15f, 19.58f, 294.51f, 20.7f, 308.32f, 22.6f, 318.19f, 24.64f, 328.81f, 27.89f, 330.87f, 27.52f, 332.24f, 25.95f, 332.47f, 24.76f, 332.46f, 15.23f, 331.78f, 13.56f, 330.58f, 12.64f, 321.0f, 9.85f, 310.19f, 7.67f, 294.61f, 5.59f };
+static const float kXbox_6[] = { 164.04f, 172.72f, 145.4f, 172.56f, 145.4f, 155.03f, 145.24f, 153.96f, 144.59f, 152.74f, 143.54f, 151.87f, 142.18f, 151.46f, 128.45f, 151.54f, 126.71f, 152.71f, 125.91f, 154.57f, 125.87f, 172.56f, 108.35f, 172.56f, 107.27f, 172.72f, 106.06f, 173.38f, 105.19f, 174.44f, 104.77f, 175.78f, 104.92f, 189.58f, 106.06f, 191.28f, 107.98f, 192.07f, 125.87f, 192.09f, 125.87f, 209.63f, 126.04f, 210.69f, 126.7f, 211.91f, 127.75f, 212.78f, 129.09f, 213.19f, 142.9f, 213.05f, 144.6f, 211.91f, 145.39f, 209.99f, 145.41f, 192.09f, 163.31f, 192.07f, 164.95f, 191.48f, 166.09f, 190.22f, 166.53f, 188.5f, 166.51f, 175.08f, 165.35f, 173.38f, 164.04f, 172.72f };
+static const float kXbox_7[] = { 145.41f, 172.56f, 145.4f, 155.03f, 145.24f, 153.96f, 144.59f, 152.74f, 143.54f, 151.87f, 142.18f, 151.46f, 128.45f, 151.54f, 126.71f, 152.71f, 125.91f, 154.57f, 125.87f, 172.55f, 135.65f, 182.33f };
+static const float kXbox_8[] = { 135.65f, 182.33f, 125.87f, 192.1f, 125.87f, 209.63f, 126.04f, 210.69f, 126.7f, 211.91f, 127.75f, 212.78f, 129.09f, 213.19f, 142.9f, 213.05f, 144.6f, 211.91f, 145.39f, 209.99f, 145.41f, 192.09f };
+static const float kXbox_9[] = { 125.87f, 172.55f, 108.35f, 172.56f, 107.27f, 172.72f, 106.06f, 173.38f, 105.19f, 174.44f, 104.77f, 175.78f, 104.92f, 189.58f, 106.06f, 191.28f, 107.98f, 192.07f, 125.87f, 192.1f, 135.65f, 182.33f };
+static const float kXbox_10[] = { 164.04f, 172.72f, 145.41f, 172.56f, 135.65f, 182.33f, 145.41f, 192.09f, 163.31f, 192.07f, 164.95f, 191.48f, 166.09f, 190.22f, 166.53f, 188.5f, 166.51f, 175.08f, 165.35f, 173.38f };
+static ControllerLayout buildGenericXbox()
+{
+	ControllerLayout l;
+	l.width = 400.0f;	l.height = 322.66f;
+	l.bodyPaths.push_back(mk("MLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLZ", kXbox_1, 224));
+	l.spots.push_back(spot(INPUT_TRIGGER_L, CTL_SHAPE::PATH, 58.83f, 22.11f, 69.57f, 28.34f, 0.0f, "LB", mk("MLLLLLLLLLLLLLLLLLLLLLLLLLLZ", kXbox_2, 54), 0u));
+	l.spots.push_back(spot(INPUT_TRIGGER_R, CTL_SHAPE::PATH, 270.8f, 22.1f, 69.59f, 30.53f, 0.0f, "RB", mk("MLLLLLLLLLLLLLLLLLLLLLLLLLZ", kXbox_3, 52), 0u));
+	l.spots.push_back(spot(INPUT_TRIGGER_ZL, CTL_SHAPE::PATH, 66.72f, 4.75f, 52.18f, 21.62f, 0.0f, "LT", mk("MLLLLLLLLLLLLLLLLLLZ", kXbox_4, 38), 0u));
+	l.spots.push_back(spot(INPUT_TRIGGER_ZR, CTL_SHAPE::PATH, 280.29f, 4.82f, 52.18f, 23.06f, 0.0f, "RT", mk("MLLLLLLLLLLLLLLLLLLLZ", kXbox_5, 40), 0u));
+	l.spots.push_back(spot(INPUT_THUMB_L, CTL_SHAPE::STICK, 53.36f, 93.27f, 64.54f, 64.54f, 43.82f, nullptr, GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_THUMB_R, CTL_SHAPE::STICK, 221.12f, 149.86f, 64.54f, 64.54f, 43.82f, nullptr, GuiPath(), 0u));
+	l.spots.push_back(spot(0, CTL_SHAPE::PATH, 104.77f, 151.46f, 61.76f, 61.73f, 0.0f, nullptr, mk("MLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLZ", kXbox_6, 72), 0u));
+	l.spots.push_back(spot(INPUT_BTN_UP, CTL_SHAPE::PATH, 125.87f, 151.46f, 19.54f, 30.87f, 0.0f, nullptr, mk("MLLLLLLLLLLZ", kXbox_7, 22), CTL_GHOST));
+	l.spots.push_back(spot(INPUT_BTN_DOWN, CTL_SHAPE::PATH, 125.87f, 182.33f, 19.54f, 30.87f, 0.0f, nullptr, mk("MLLLLLLLLLLZ", kXbox_8, 22), CTL_GHOST));
+	l.spots.push_back(spot(INPUT_BTN_LEFT, CTL_SHAPE::PATH, 104.77f, 172.55f, 30.88f, 19.55f, 0.0f, nullptr, mk("MLLLLLLLLLLZ", kXbox_9, 22), CTL_GHOST));
+	l.spots.push_back(spot(INPUT_BTN_RIGHT, CTL_SHAPE::PATH, 135.65f, 172.56f, 30.88f, 19.53f, 0.0f, nullptr, mk("MLLLLLLLLLZ", kXbox_10, 20), CTL_GHOST));
+	l.spots.push_back(spot(INPUT_BTN_X, CTL_SHAPE::CIRCLE, 262.1f, 111.15f, 27.21f, 27.21f, 0.0f, "X", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_Y, CTL_SHAPE::CIRCLE, 294.78f, 83.66f, 27.21f, 27.21f, 0.0f, "Y", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_A, CTL_SHAPE::CIRCLE, 293.98f, 139.26f, 27.21f, 27.21f, 0.0f, "A", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_B, CTL_SHAPE::CIRCLE, 326.78f, 111.34f, 27.21f, 27.21f, 0.0f, "B", GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_MINUS, CTL_SHAPE::CIRCLE, 151.35f, 93.54f, 20.56f, 20.56f, 0.0f, nullptr, GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_HOME, CTL_SHAPE::CIRCLE, 185.36f, 86.42f, 28.47f, 28.47f, 0.0f, nullptr, GuiPath(), 0u));
+	l.spots.push_back(spot(INPUT_BTN_PLUS, CTL_SHAPE::CIRCLE, 227.28f, 93.54f, 20.56f, 20.56f, 0.0f, nullptr, GuiPath(), 0u));
+	return l;
+}
+
 const ControllerLayout& WiiUProControllerLayout()
 {
 	static const ControllerLayout layout = buildWiiUPro();
@@ -584,5 +620,11 @@ const ControllerLayout& SwitchJoyConRightControllerLayout()
 const ControllerLayout& SwitchProControllerLayout()
 {
 	static const ControllerLayout layout = buildSwitchPro();
+	return layout;
+}
+
+const ControllerLayout& GenericXboxControllerLayout()
+{
+	static const ControllerLayout layout = buildGenericXbox();
 	return layout;
 }

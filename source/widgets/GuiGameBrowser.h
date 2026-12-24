@@ -99,6 +99,7 @@ class GuiGameBrowser : public GuiElement
 		GuiShape * thumbShape;
 
 		GuiImageData * iconFolder;
+		GuiImageData * iconHomeFolder;
 		GuiImageData * iconSD;
 		GuiImageData * iconUSB;
 		GuiImageData * iconDVD;

@@ -3,11 +3,11 @@
 # the ELF (with DWARF), the link map, symbol/section tables, the shipped binary,
 # SHA-256 sums, and the toolchain / dependency versions that produced it.
 #
-# usage: collect-debug.sh <Wii|GameCube|WiiU|Switch> [output-dir]
+# usage: collect-debug.sh <Wii|GameCube|WiiU|Switch|Linux> [output-dir]
 # Run from the repo root, after the build. Never fails the job: every step is best effort.
 set -u
 
-PLATFORM="${1:?usage: collect-debug.sh <Wii|GameCube|WiiU|Switch> [output-dir]}"
+PLATFORM="${1:?usage: collect-debug.sh <Wii|GameCube|WiiU|Switch|Linux> [output-dir]}"
 OUT="${2:-debug}"
 
 case "$PLATFORM" in
@@ -15,20 +15,27 @@ case "$PLATFORM" in
   GameCube) SUFFIX=gc;   BUILD=build_gc   ;;
   WiiU)     SUFFIX=wiiu; BUILD=build_wiiu ;;
   Switch)   SUFFIX=switch; BUILD=build_switch ;;
+  Linux)    SUFFIX=linux; BUILD=build_linux ;;
   *) echo "unknown platform: $PLATFORM" >&2; exit 1 ;;
 esac
 
 git config --global --add safe.directory '*' 2>/dev/null || true
 mkdir -p "$OUT"
 
-if [ "$PLATFORM" = Switch ]; then
+if [ "$PLATFORM" = Linux ]; then
+  CROSS=""
+elif [ "$PLATFORM" = Switch ]; then
   CROSS="${DEVKITA64:-/opt/devkitpro/devkitA64}/bin/aarch64-none-elf-"
 else
   CROSS="${DEVKITPPC:-/opt/devkitpro/devkitPPC}/bin/powerpc-eabi-"
 fi
 ELF="$(ls executables/*-"$SUFFIX".elf 2>/dev/null | head -1)"
 MAP="$(find "$BUILD" -name '*.elf.map' 2>/dev/null | head -1)"
-if [ "$SUFFIX" = wiiu ]; then
+if [ "$SUFFIX" = linux ]; then
+  # the build's own binary has the symbols; the packaged one is stripped
+  ELF="$(ls snes9xgx-linux 2>/dev/null)"
+  BINS="$(ls dist/linux/*/snes9xgx-linux 2>/dev/null)"
+elif [ "$SUFFIX" = wiiu ]; then
   BINS="$(ls executables/*-wiiu.rpx executables/*-wiiu.wuhb 2>/dev/null)"
 elif [ "$SUFFIX" = switch ]; then
   BINS="$(ls executables/*-switch.nro 2>/dev/null)"
@@ -56,8 +63,12 @@ fi
   env | grep -E '^(DEVKITPRO|DEVKITPPC|DEVKITA64|LIBOGC_|PORTLIBS|ImageOS|ImageVersion|RUNNER_)' | sort
   grep -E '^(PRETTY_NAME|VERSION_ID)=' /etc/os-release 2>/dev/null
   echo
-  echo "== packages (toolchain, libogc2/wut and portlibs) =="
-  (dkp-pacman -Q || pacman -Q) 2>&1 | sort
+  echo "== packages (toolchain and libraries) =="
+  if [ "$PLATFORM" = Linux ]; then
+    dpkg-query -W 2>&1 | sort
+  else
+    (dkp-pacman -Q || pacman -Q) 2>&1 | sort
+  fi
   echo
   echo "== dependencies built from source (not pinned: HEAD at build time) =="
   for d in /tmp/libsmb2 /tmp/libmocha /tmp/libdvm /tmp/libusbhsfs; do
@@ -68,7 +79,10 @@ fi
 } > "$OUT/versions.txt" 2>&1
 
 # ---- ELF + link map + the shipped binary ----------------------------------------------
-[ -n "$ELF" ] && cp "$ELF" "$OUT/"
+if [ -n "$ELF" ]; then
+  # renamed on Linux, where the shipped binary has the same name
+  if [ "$SUFFIX" = linux ]; then cp "$ELF" "$OUT/$(basename "$ELF").elf"; else cp "$ELF" "$OUT/"; fi
+fi
 [ -n "$MAP" ] && cp "$MAP" "$OUT/"
 for f in $BINS; do
   case "$f" in *.wuhb) ;; *) cp "$f" "$OUT/" ;; esac   # the .wuhb is just the .rpx plus assets

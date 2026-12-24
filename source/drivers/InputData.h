@@ -34,7 +34,8 @@ enum InputDataButtons : uint32_t {
 	INPUT_TRIGGER_ZL  = (1 << 15),  // ZL Trigger, Nunchuk Z
 	INPUT_TRIGGER_ZR  = (1 << 16),  // ZR Trigger, GC Z Button
 	INPUT_THUMB_L     = (1 << 17),  // Left Stick Click (L3)
-	INPUT_THUMB_R     = (1 << 18)   // Right Stick Click (R3)
+	INPUT_THUMB_R     = (1 << 18),  // Right Stick Click (R3)
+	INPUT_BTN_ESCAPE  = (1 << 19)   // Keyboard Esc, reported along with B
 };
 
 //!Hardware profile that a set of button or stick values came from (GameCube, Wiimote, Nunchuk, Classic, Wii U Pro, GamePad, Switch, SDL gamepad, keyboard).
@@ -138,8 +139,22 @@ struct InputPadData {
 	float    hw_pitch[INPUT_HW_MAX];       //!< Orientation pitch, per profile
 	float    hw_roll[INPUT_HW_MAX];        //!< Orientation roll, per profile
 	float    hw_yaw[INPUT_HW_MAX];         //!< Orientation yaw, per profile
+	//!@}
+
+	//!\name A handheld's own controls (SDL/Linux)
+	//!A handheld's built-in gamepad is not a player. It rides on channel 0, next to whatever external pad has that
+	//!channel, and is shown like the Wii U GamePad. Its buttons are reported in INPUT_HW_GAMEPAD with the external
+	//!pad's, so they share one mapping. These fields tell the two apart for display. Other platforms leave them false.
+	//!@{
+	bool     handheld;                //!< The handheld's own controls contribute to this channel (channel 0 only)
+	uint32_t handheld_battery_level;  //!< The handheld's battery, 0-100
+	bool     handheld_charging;       //!< The handheld is plugged in
+	bool     external_pad;            //!< A gamepad of its own, not the handheld's, is on this channel
+	//!@}
 
 	InputPadData() {
+		handheld = handheld_charging = external_pad = false;
+		handheld_battery_level = 0;
 		buttons_d = buttons_h = buttons_r = 0;
 		stickX = stickY = substickX = substickY = 0.0f;
 		gforceX = gforceY = gforceZ = 0.0f;

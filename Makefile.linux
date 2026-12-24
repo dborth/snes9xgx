@@ -53,7 +53,8 @@ CFLAGS		=	-g -O3 $(WARNFLAGS) -fwrapv $(INCLUDE) $(shell $(PKG_CONFIG) --cflags 
 				-D_SZ_ONE_DIRECTORY -D_LZMA_IN_CB -D_LZMA_OUT_READ \
 				-ffunction-sections -fdata-sections
 CXXFLAGS	=	$(CFLAGS) -std=gnu++17
-LDFLAGS		=	-g -Wl,--gc-sections
+# the build ID ties a core dump to its debug info; the map is written next to the objects
+LDFLAGS		=	-g -Wl,--gc-sections -Wl,--build-id -Wl,-Map,$(TARGET).elf.map
 
 LIBS		:=	$(shell $(PKG_CONFIG) --libs $(PACKAGES)) -lpthread -lm
 

@@ -193,12 +193,23 @@ class ControllerStatus
 			// The left slot: the GamePad (channel 0's DRC profile), else a USB controller, else nothing
 			Slot left;
 			const InputPadData& drc = controller[0]->getPadData();
+#ifdef __linux__
+			// A handheld's own controls take that slot. They are not a player: they ride on channel 0
+			// beside any external pad, and show the machine's battery, plugged in when it is charging
+			if(drc.handheld)
+			{
+				left.kind = GAMEPAD;
+				left.segs = Segments(drc.handheld_battery_level);
+				left.charging = drc.handheld_charging;
+			}
+#else
 			if(drc.hw_connected[INPUT_HW_DRC])
 			{
 				left.kind = GAMEPAD;
 				left.segs = Segments(drc.hw_battery_level[INPUT_HW_DRC]);
 				left.charging = drc.hw_charging[INPUT_HW_DRC];
 			}
+#endif
 			else
 			{
 				const InputUsbStatus usb = platform->getInput()->getUsbStatus();
@@ -228,7 +239,13 @@ class ControllerStatus
 			{
 				const InputPadData& pad = controller[i]->getPadData();
 				Slot slot;
+#ifdef __linux__
+				// Any external SDL gamepad has the Pro Controller's look. The handheld's own controls have the
+				// left slot and the keyboard has no badge
+				slot.kind = pad.external_pad ? PRO : NONE;
+#else
 				slot.kind = KindFor(ControllerOrder::ConsoleHardware(pad));
+#endif
 
 				// Every Wiimote-based controller reports the battery of the Wiimote it rides on
 				if(slot.kind != NONE && slot.kind != GAMECUBE)
@@ -262,12 +279,14 @@ class ControllerStatus
 				if(slot.kind == NONE)
 					slot.kind = KindFor(ControllerOrder::UsbHardware(pad));
 
+#ifndef __linux__
 				// P1 shows the left slot's controller rather than nothing
 				if(slot.kind == NONE && i == 0)
 				{
 					slot = left;
 					slot.channel = 0;
 				}
+#endif
 				apply(*badge[b++], slot);
 			}
 		}

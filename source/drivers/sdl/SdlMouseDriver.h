@@ -28,6 +28,9 @@ class SdlMouseDriver : public MouseDriver
 
 		//! Takes one SDL event: motion, buttons and mice coming and going. Other events are ignored.
 		void handleEvent(const SDL_Event & event);
+
+		//! Forgets what is queued and any button held: those events turned out to be a finger on the screen
+		void discard() { head = count = 0; buttons = 0; carryX = carryY = 0.0f; }
 	private:
 		static const int kMaxEvents = 256;   //!< a frame's worth with room to spare; the oldest are dropped if it fills up
 

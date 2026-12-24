@@ -75,6 +75,7 @@ int main(int, char *[])
 #if defined(__WIIU__) || defined(__SWITCH__) || defined(__linux__)
 	platformConfig.assetScale = 2.25f; // data/images_hd, drawn for 1080p
 #endif
+	platformConfig.appFolder = APPFOLDER;
 	platform->init(platformConfig);
 	platform->setSaveHandler(SaveAppDataBeforeRelease);
 
@@ -97,6 +98,9 @@ int main(int, char *[])
 	// store path app was loaded from
 	if(argc > 0 && argv[0] != nullptr)
 		CreateAppPath(argv[0]);
+#elif defined(__linux__)
+	if(platform->getFileSystem()->getPath(appPath, sizeof(appPath), platform->getFileSystem()->getAppDevice(), APPFOLDER))
+		CreateDirectory(appPath);
 #endif
 
 #ifdef HW_RVL

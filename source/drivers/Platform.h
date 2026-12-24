@@ -65,6 +65,9 @@ struct PlatformConfig
 	//!Pixels of bundled art per design unit: 1 for the SD set, 2.25 for one drawn for 1080p.
 	//!One number for both axes, as units are square.
 	float assetScale = 1.0f;
+	//!The app's folder name, eg. "myapp". On Linux it is kept in the XDG data and config folders rather
+	//!than in the home folder itself (see SdlFileSystemDriver). The consoles ignore it
+	const char * appFolder = nullptr;
 };
 
 //!Composition root for a platform. Owns the five concrete drivers below

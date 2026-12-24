@@ -731,6 +731,12 @@ bool isMenuRequested()
 
 		bool rightStickLeft = (pad.substickX < -0.55f);
 		bool homePressed = (pad.buttons_h & INPUT_BTN_HOME);
+
+		// The keyboard can't make the gamepad combinations, so its menu keys work whatever the setting
+		if (pad.hw_connected[INPUT_HW_KEYBOARD] &&
+			(pad.hw_buttons_h[INPUT_HW_KEYBOARD] & (INPUT_BTN_ESCAPE | INPUT_BTN_HOME)))
+			return true;
+
 		bool lPlusRPlusStart = (pad.buttons_h & INPUT_TRIGGER_L) && (pad.buttons_h & INPUT_TRIGGER_R) && (pad.buttons_h & INPUT_BTN_PLUS);
 
 		// A left Joy-Con on its own has Minus where the others have Plus
