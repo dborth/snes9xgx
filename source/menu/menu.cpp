@@ -484,7 +484,7 @@ static void CreditsWindow()
 
 	// the pill is sized to the (translated) address, and drawn under it
 	GuiText * site = makeText("Official Site: https://github.com/dborth/snes9xgx", 16, pal.accentDark,
-		MENU_CREDITS_W / 2, MENU_CREDITS_SITE_Y + 6, GUI_TEXT_JUSTIFY_CENTER);
+		MENU_CREDITS_W / 2, MENU_CREDITS_SITE_Y + 8, GUI_TEXT_JUSTIFY_CENTER);
 	const int pillW = std::min(site->getTextWidth() + 36, MENU_CREDITS_W - 2 * MENU_CREDITS_SIDE);
 	GuiShape * pill = shape((MENU_CREDITS_W - pillW) / 2, MENU_CREDITS_SITE_Y, pillW, MENU_CREDITS_SITE_H);
 	pill->setCapsule();
