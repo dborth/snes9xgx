@@ -79,6 +79,8 @@ int main(int, char *[])
 	platformConfig.assetScale = 2.25f; // data/images_hd, drawn for 1080p
 #endif
 	platformConfig.appFolder = APPFOLDER;
+	platformConfig.appName = APPNAME;
+	platformConfig.appVersion = APPVERSION;
 	platform->init(platformConfig);
 	platform->setSaveHandler(SaveAppDataBeforeRelease);
 

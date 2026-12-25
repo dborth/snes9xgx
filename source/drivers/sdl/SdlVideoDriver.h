@@ -87,6 +87,10 @@ class SdlVideoDriver : public VideoDriver
 		SDL_Window * getWindow() const { return window; }
 		//!Switches between borderless fullscreen and a window
 		void toggleFullscreen();
+		//!Reads the refresh rate of the display the window is on. Called again when that changes
+		void updateRefreshRate();
+		//!Logs what the video backend ended up with: video and GPU drivers, sizes and refresh rate
+		void logInfo() const;
 		//!False while the window is minimized or hidden: nothing is drawn or presented then
 		bool isForeground() const;
 
@@ -166,6 +170,8 @@ class SdlVideoDriver : public VideoDriver
 			Retired * next;
 		};
 
+		//!Reports a failure to start video to the log and the user, and exits
+		[[noreturn]] void fail(const char * what);
 		bool createShaders();
 		bool createPipelines();
 		SDL_GPUShader * makeShader(const uint8_t * code, size_t size, SDL_GPUShaderStage stage, uint32_t samplers, uint32_t uniforms);

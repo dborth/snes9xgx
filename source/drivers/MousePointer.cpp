@@ -40,6 +40,10 @@ void MousePointer::update(MouseDriver* mouse, float dt, int width, int height, S
 			activity = true;
 	}
 
+	// A mouse with a position of its own (a desktop's cursor) is followed there. Adding up its motion
+	// would drift from the cursor, which stops at the screen's edges and leaves the pointer short of them
+	mouse->getPosition(x, y);
+
 	if (x < 0) x = 0;
 	if (y < 0) y = 0;
 	if (x > width - 1) x = (float)(width - 1);

@@ -68,6 +68,11 @@ struct PlatformConfig
 	//!The app's folder name, eg. "myapp". On Linux it is kept in the XDG data and config folders rather
 	//!than in the home folder itself (see SdlFileSystemDriver). The consoles ignore it
 	const char * appFolder = nullptr;
+	//!The app's name as people read it, eg. "My App". On Linux it is the window's title, and what the desktop and
+	//!the sound mixer call the app (appFolder stands in if it is not set). The consoles ignore it
+	const char * appName = nullptr;
+	//!The app's version, eg. "1.0.0". Linux hands it to the desktop with the name. The consoles ignore it
+	const char * appVersion = nullptr;
 };
 
 //!Composition root for a platform. Owns the five concrete drivers below

@@ -29,8 +29,7 @@ struct SdlDeviceState
 //! Linux storage. The operating system mounts every drive, so there is nothing to mount here: the
 //! driver finds what is mounted and reports it.
 //!
-//! DEVICE_HOME_DIR is the user's home folder, which is where an app with no removable media keeps its
-//! files: the demo's "libgui/..." folders and a log file land in it. It never goes away.
+//! DEVICE_HOME_DIR is the user's home folder, which is where an app with no removable media keeps its files
 //!
 //! The USB, USB2 and USB3 slots are removable drives. A drive is a mounted filesystem under
 //! /run/media or /media (where udisks, the desktop and Steam's own SD card handling put them), and

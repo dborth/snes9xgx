@@ -107,6 +107,19 @@ bool SdlVideoDriver::isForeground() const
 	return platform->getStatus() == Status::Running;
 }
 
+// Without a window and a GPU device there is nothing to draw on and nothing could be shown, so say why and stop
+void SdlVideoDriver::fail(const char * what)
+{
+	char message[512];
+	snprintf(message, sizeof(message), "%s: %s", what, SDL_GetError());
+	SDL_LogError(SDL_LOG_CATEGORY_VIDEO, "%s", message);
+	// A fullscreen window would hide the message box
+	if(window)
+		SDL_HideWindow(window);
+	SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, SDL_GetAppMetadataProperty(SDL_PROP_APP_METADATA_NAME_STRING), message, nullptr);
+	exit(EXIT_FAILURE);
+}
+
 SDL_GPUShader * SdlVideoDriver::makeShader(const uint8_t * code, size_t size, SDL_GPUShaderStage stage, uint32_t samplers, uint32_t uniforms)
 {
 	SDL_GPUShaderCreateInfo info = {};
@@ -219,38 +232,26 @@ void SdlVideoDriver::init(int canvasHeight, DisplayAspect aspect)
 
 	subsystemOpen = SDL_InitSubSystem(SDL_INIT_VIDEO);
 	if(!subsystemOpen)
-	{
-		fprintf(stderr, "libgui: video init failed: %s\n", SDL_GetError());
-		return;
-	}
+		fail("Unable to start video");
 
 	// The OS cursor is never wanted: the app draws its own pointer
 	const bool windowed = getenv("LIBGUI_WINDOWED") != nullptr;
 	SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
 	if(!windowed)
 		flags |= SDL_WINDOW_FULLSCREEN;
-	window = SDL_CreateWindow("libgui", 1280, 720, flags);
+	window = SDL_CreateWindow(SDL_GetAppMetadataProperty(SDL_PROP_APP_METADATA_NAME_STRING), 1280, 720, flags);
 	if(!window)
-	{
-		fprintf(stderr, "libgui: unable to create a window: %s\n", SDL_GetError());
-		return;
-	}
+		fail("Unable to create a window");
 	SDL_HideCursor();
 	// A fullscreen window takes its size from the desktop once the system has agreed to it
 	SDL_SyncWindow(window);
 
 	device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, false, nullptr);
 	if(!device)
-	{
-		fprintf(stderr, "libgui: unable to create a GPU device: %s\n", SDL_GetError());
-		return;
-	}
+		fail("Unable to start Vulkan (is a Vulkan driver installed?)");
 	claimed = SDL_ClaimWindowForGPUDevice(device, window);
 	if(!claimed)
-	{
-		fprintf(stderr, "libgui: unable to use the window for drawing: %s\n", SDL_GetError());
-		return;
-	}
+		fail("Unable to use the window for drawing");
 	SDL_SetGPUAllowedFramesInFlight(device, 2);
 
 	// The canvas takes the window's shape, and text is rasterized at the size it has on screen
@@ -267,11 +268,7 @@ void SdlVideoDriver::init(int canvasHeight, DisplayAspect aspect)
 	targetWidth = pixelWidth;
 	targetHeight = pixelHeight;
 
-	const SDL_DisplayMode * mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window));
-	if(mode && mode->refresh_rate >= 24.0f)
-	{
-		refreshRate = (int)(mode->refresh_rate + 0.5f);
-	}
+	updateRefreshRate();
 
 	SDL_GPUSamplerCreateInfo samplerInfo = {};
 	samplerInfo.min_filter = SDL_GPU_FILTER_LINEAR;
@@ -286,10 +283,7 @@ void SdlVideoDriver::init(int canvasHeight, DisplayAspect aspect)
 	nearestSampler = SDL_CreateGPUSampler(device, &samplerInfo);
 
 	if(!linearSampler || !nearestSampler || !createShaders() || !createPipelines())
-	{
-		fprintf(stderr, "libgui: unable to set up drawing: %s\n", SDL_GetError());
-		return;
-	}
+		fail("Unable to set up drawing");
 
 	imageRenderer = new SdlImageRenderer(this);
 	glyphRenderer = new SdlGlyphRenderer(this);
@@ -389,6 +383,24 @@ int64_t SdlVideoDriver::clockFrames() const
 	// Frames elapsed at 60000/1001 Hz
 	const uint64_t elapsed = SDL_GetTicksNS() - startTick;
 	return (int64_t)((elapsed * 60000ULL) / (1000000000ULL * 1001ULL));
+}
+
+void SdlVideoDriver::updateRefreshRate()
+{
+	if(!window)
+		return;
+	const SDL_DisplayMode * mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window));
+	refreshRate = (mode && mode->refresh_rate >= 24.0f) ? (int)(mode->refresh_rate + 0.5f) : 60;
+}
+
+void SdlVideoDriver::logInfo() const
+{
+	int width = 0, height = 0;
+	if(window)
+		SDL_GetWindowSizeInPixels(window, &width, &height);
+	LOG_INFO("Video: %s, GPU: %s, window %dx%d pixels at %d Hz, canvas %dx%d",
+		SDL_GetCurrentVideoDriver(), device ? SDL_GetGPUDeviceDriver(device) : "none",
+		width, height, refreshRate, screenWidth, screenHeight);
 }
 
 uint32_t SdlVideoDriver::getFrameTimer()
@@ -651,8 +663,8 @@ void SdlVideoDriver::present()
 				targetHeight = (int)height;
 				// The window may have been resized or taken fullscreen: the canvas keeps its shape
 				if(width > 0 && height > 0 && (targetWidth != view.targetWidth || targetHeight != view.targetHeight))
-					view = ViewTransform::Fit(screenWidth, screenHeight, targetWidth, targetHeight,
-						(float)width / height);
+					setView(ViewTransform::Fit(screenWidth, screenHeight, targetWidth, targetHeight,
+						(float)width / height));
 				drawFrame(cmd, target);
 			}
 		}

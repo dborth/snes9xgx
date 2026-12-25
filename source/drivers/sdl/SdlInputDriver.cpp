@@ -21,7 +21,7 @@ static inline float clampf(float v, float lo, float hi) {
 	return (v < lo) ? lo : (v > hi) ? hi : v;
 }
 
-// An SDL gamepad's buttons in libgui's. Face buttons are named by position (south is A), and the
+// An SDL gamepad's buttons. Face buttons are named by position (south is A), and the
 // triggers, which SDL reports as axes, are read separately
 static uint32_t MapGamepad(SDL_Gamepad * pad) {
 	uint32_t mask = INPUT_BTN_NONE;
@@ -299,7 +299,7 @@ void SdlInputDriver::readPad(Pad & pad, Sample & out) const {
 	if (triggerR > kTriggerPress) held |= INPUT_TRIGGER_ZR;
 
 	out.held = held;
-	// SDL's sticks have +Y pointing down; libgui's point up
+
 	out.stickX = ReadAxis(gamepad, SDL_GAMEPAD_AXIS_LEFTX);
 	out.stickY = -ReadAxis(gamepad, SDL_GAMEPAD_AXIS_LEFTY);
 	out.substickX = ReadAxis(gamepad, SDL_GAMEPAD_AXIS_RIGHTX);

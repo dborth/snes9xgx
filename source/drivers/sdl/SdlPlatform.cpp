@@ -16,9 +16,13 @@ void SdlPlatform::init(const PlatformConfig& config)
 	// Steam's overlay and Game Mode's own handling want the app to be one that exits when it is
 	// told to, and the quit event is how SDL reports that, so make sure it is not swallowed
 	SDL_SetHint(SDL_HINT_QUIT_ON_LAST_WINDOW_CLOSE, "0");
+	// Who the app is, for the window, the desktop (the app ID is also the name a .desktop file
+	// would have) and the sound mixer. Before anything of SDL's starts
+	SDL_SetAppMetadata(config.appName ? config.appName : config.appFolder, config.appVersion, config.appFolder);
+
 	sdlOpen = SDL_Init(SDL_INIT_EVENTS);
 	if(!sdlOpen)
-		fprintf(stderr, "libgui: SDL init failed: %s\n", SDL_GetError());
+		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "SDL init failed: %s", SDL_GetError());
 
 	this->threadDriver = new SdlThreadDriver();
 	this->threadDriver->init();
@@ -58,6 +62,7 @@ void SdlPlatform::init(const PlatformConfig& config)
 	}
 
 	this->logger->init(logConfig);
+	videoDriver->logInfo();
 #endif
 }
 
@@ -151,6 +156,13 @@ void SdlPlatform::pumpEvents()
 			case SDL_EVENT_WINDOW_SHOWN:
 				if(status != Status::Exiting)
 					status = Status::Running;
+				break;
+
+			// Moved to another screen, or the screen changed mode (eg. a handheld being docked)
+			case SDL_EVENT_WINDOW_DISPLAY_CHANGED:
+			case SDL_EVENT_DISPLAY_CURRENT_MODE_CHANGED:
+				if(videoDriver)
+					videoDriver->updateRefreshRate();
 				break;
 
 			case SDL_EVENT_WINDOW_FOCUS_GAINED:

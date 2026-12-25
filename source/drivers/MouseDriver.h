@@ -37,6 +37,10 @@ class MouseDriver
 		//! queue is empty. Call from the main thread, once per frame.
 		virtual bool poll(MouseEvent & out) { (void)out; return false; }
 
+		//! Where the pointer is on the UI canvas, on a system which tracks a cursor itself (a
+		//! desktop). False, leaving x and y alone, where there is only the mouse's motion
+		virtual bool getPosition(float & x, float & y) const { (void)x; (void)y; return false; }
+
 		//! True while at least one mouse is attached (follows hot-plug)
 		virtual bool isConnected() const { return false; }
 };

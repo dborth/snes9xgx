@@ -11,8 +11,8 @@
 
 namespace
 {
-	// The design canvas the events are scaled to
-	const float kCanvasWidth = 640.0f;
+	// The design canvas the motion is scaled to. Its units are square and its width follows the screen,
+	// so the height alone gives the scale for both axes
 	const float kCanvasHeight = 480.0f;
 }
 
@@ -26,6 +26,7 @@ void SdlMouseDriver::init()
 	head = count = 0;
 	buttons = 0;
 	carryX = carryY = 0.0f;
+	cursorSeen = false;
 }
 
 void SdlMouseDriver::shutdown()
@@ -60,6 +61,26 @@ void SdlMouseDriver::push(int dx, int dy)
 	count++;
 }
 
+void SdlMouseDriver::track(SDL_WindowID windowID, float px, float py)
+{
+	SDL_Window * window = SDL_GetWindowFromID(windowID);
+	int w = 0, h = 0;
+	if (!window || !SDL_GetWindowSize(window, &w, &h) || w <= 0 || h <= 0)
+		return;
+	cursorU = px / (float)w;
+	cursorV = py / (float)h;
+	cursorSeen = true;
+}
+
+bool SdlMouseDriver::getPosition(float & x, float & y) const
+{
+	if (!cursorSeen)
+		return false;
+	// Placed on the canvas when asked, so it follows a window that has since changed size
+	platform->getVideo()->getView().toCanvas(cursorU, cursorV, x, y);
+	return true;
+}
+
 void SdlMouseDriver::handleEvent(const SDL_Event & event)
 {
 	if (!initialized)
@@ -76,7 +97,8 @@ void SdlMouseDriver::handleEvent(const SDL_Event & event)
 			if (!window || !SDL_GetWindowSize(window, &w, &h) || w <= 0 || h <= 0)
 				return;
 
-			carryX += event.motion.xrel * (kCanvasWidth / (float)w);
+			track(event.motion.windowID, event.motion.x, event.motion.y);
+			carryX += event.motion.xrel * (kCanvasHeight / (float)h);
 			carryY += event.motion.yrel * (kCanvasHeight / (float)h);
 			const int dx = (int)truncf(carryX);
 			const int dy = (int)truncf(carryY);
@@ -91,6 +113,7 @@ void SdlMouseDriver::handleEvent(const SDL_Event & event)
 		{
 			if (event.button.which == SDL_TOUCH_MOUSEID)
 				return;
+			track(event.button.windowID, event.button.x, event.button.y);
 			uint8_t bit = 0;
 			if (event.button.button == SDL_BUTTON_LEFT)        bit = MOUSE_BTN_LEFT;
 			else if (event.button.button == SDL_BUTTON_RIGHT)  bit = MOUSE_BTN_RIGHT;

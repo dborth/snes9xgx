@@ -69,7 +69,7 @@ class SdlInputDriver : public InputDriver {
 			bool sampled = false;       //!< an update() has seen it
 			bool lifted = false;        //!< lifted before any update() saw it
 		};
-		//!One pad's state for one frame, in libgui's terms
+		//!One pad's state for one frame
 		struct Sample
 		{
 			uint32_t held = 0;
