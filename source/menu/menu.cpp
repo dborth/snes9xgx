@@ -464,8 +464,8 @@ static void CreditsWindow()
 	// x is the left edge, right edge or centre of the text, as `justify` says
 	auto makeText = [](const char * str, int size, PixelColor color, int x, int y, uint16_t justify) -> GuiText * {
 		GuiText * t = new GuiText(str, size, color);
-		t->setStyle(justify | GUI_TEXT_ALIGN_TOP);
 		t->setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
+		t->setStyle(justify | GUI_TEXT_ALIGN_TOP);	// after setAlignment(), which replaces the style
 		t->setMaxWidth(0);
 		t->setPosition(x, y);
 		return t;
