@@ -1,0 +1,24 @@
+# Load the first game, leave it with HOME and tour the in-game menus
+wait 90
+press down
+press a
+wait 90
+press home
+wait 60
+snap game-menu
+click c-188 193      # Button Mappings
+wait 40
+snap mappings
+press b
+wait 40
+click c+0 193        # Saves
+wait 40
+snap saves
+click 115 417       # Go Back
+wait 40
+click c+90 300       # Game Settings
+wait 40
+snap game-settings
+click c+94 166       # Video
+wait 40
+snap video-settings

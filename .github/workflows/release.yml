@@ -113,7 +113,7 @@ jobs:
 
         # Files that don't change between versions move over from the latest release
         mapfile -t carried < <(gh release view "$previous" --json assets --jq '.assets[].name' \
-          | grep -E -- '-(Channel-Installer|vWii-Channel-Installer|Cheat-Files)\.zip$' || true)
+          | grep -E -- '-(Wii-Channel-Installer|vWii-Channel-Installer|Cheat-Files)\.zip$' || true)
         for name in "${carried[@]}"; do
           gh release download "$previous" --pattern "$name" --dir assets
         done

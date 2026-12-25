@@ -333,3 +333,27 @@ jobs:
         replacesArtifacts: false
         tag: Pre-release
         artifacts: "dist/*.zip,dist/*.tar.gz"
+
+  menu-preview:
+    name: Menu preview (host)
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install dependencies
+      run: sudo sh test/preview/host/setup.sh
+
+    - name: Render the menus with sanitizers, 4:3 and 16:9
+      run: |
+        make -C test/preview -j$(nproc) SAN=1
+        make -C test/preview -j$(nproc) SAN=1 WIDE=1
+
+    - name: Upload screenshots
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: menu-preview
+        path: |
+          test/preview/out
+          test/preview/out-wide

@@ -1,0 +1,19 @@
+# The game list in each view, the credits and the settings pages. Coordinates are canvas units.
+wait 90
+snap browser-list
+press y
+wait 30
+snap browser-coverflow
+press y
+wait 30
+snap browser-grid
+press y
+wait 20
+click r109 47        # the logo
+wait 30
+snap credits
+press b
+wait 20
+click 117 424       # Settings
+wait 40
+snap settings
