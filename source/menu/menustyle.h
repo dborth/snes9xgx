@@ -86,6 +86,16 @@
 #define MENU_CREDITS_W			580
 #define MENU_CREDITS_H			448
 #define MENU_CREDITS_HEADER_H	60
+// inside the credits: the site pill, then a column of roles facing a column of names, then the footer band
+#define MENU_CREDITS_SITE_Y		70
+#define MENU_CREDITS_SITE_H		28
+#define MENU_CREDITS_ROWS_Y		114
+#define MENU_CREDITS_ROW_H		21
+#define MENU_CREDITS_ENTRY_GAP	4		// extra space above each role
+#define MENU_CREDITS_ROLE_R		264		// roles end here (right justified)
+#define MENU_CREDITS_NAME_X		288		// names start here
+#define MENU_CREDITS_SIDE		24		// space kept clear at each side of the card
+#define MENU_CREDITS_FOOTER_Y	350
 #define MENU_DIALOG_RADIUS		14.0f
 // title text sits this far down on the band, so its glyphs look centered in it
 #define MENU_DIALOG_TITLE_Y		18
@@ -246,6 +256,22 @@ static inline GuiPaint MenuDialogHeaderPaint()
 	return GuiPaint()
 		.gradient(p.chromeLight, p.chromeDark)
 		.stroke(2.0f, p.chromeDark);
+}
+
+//!The pill holding the web address in the credits
+static inline GuiPaint MenuCreditsSitePaint()
+{
+	const MenuPalette& p = MenuPaletteCurrent();
+	return GuiPaint()
+		.color(p.accentTint)
+		.stroke(1.0f, MenuRGBA(p.accent.r, p.accent.g, p.accent.b, 90));
+}
+
+//!The band across the bottom of the credits, holding the system details and licence
+static inline GuiPaint MenuCreditsFooterPaint()
+{
+	const MenuPalette& p = MenuPaletteCurrent();
+	return GuiPaint().color(MenuRGBA(p.outline.r, p.outline.g, p.outline.b, 120));
 }
 
 //!The empty part of a progress bar

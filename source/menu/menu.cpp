@@ -440,8 +440,10 @@ static bool UpdateGui();
 
 static void CreditsWindow()
 {
-	int i = 0;
-	int y = 14;
+	const MenuPalette& pal = MenuPaletteCurrent();
+
+	// everything in the window; declared before it, so it outlives it
+	std::vector<std::unique_ptr<GuiElement>> items;
 
 	GuiWindow creditsWindowBox(MENU_CREDITS_W, MENU_CREDITS_H);
 	creditsWindowBox.setAlignment(ALIGN_H::CENTRE, ALIGN_V::MIDDLE);
@@ -449,80 +451,96 @@ static void CreditsWindow()
 	MenuDialogShape creditsBoxImg(MENU_CREDITS_W, MENU_CREDITS_H, MENU_CREDITS_HEADER_H);
 	creditsWindowBox.append(&creditsBoxImg);
 
-	int numEntries = 22;
-	GuiText * txt[numEntries];
+	auto add = [&](GuiElement * e) {
+		items.emplace_back(e);
+		creditsWindowBox.append(e);
+	};
+	auto shape = [&](int x, int y, int w, int h) -> GuiShape * {
+		GuiShape * s = new GuiShape(w, h);
+		s->setPosition(x, y);
+		add(s);
+		return s;
+	};
+	// x is the left edge, right edge or centre of the text, as `justify` says
+	auto makeText = [](const char * str, int size, PixelColor color, int x, int y, uint16_t justify) -> GuiText * {
+		GuiText * t = new GuiText(str, size, color);
+		t->setStyle(justify | GUI_TEXT_ALIGN_TOP);
+		t->setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
+		t->setMaxWidth(0);
+		t->setPosition(x, y);
+		return t;
+	};
+	auto text = [&](const char * str, int size, PixelColor color, int x, int y, uint16_t justify) -> GuiText * {
+		GuiText * t = makeText(str, size, color, x, y, justify);
+		add(t);
+		return t;
+	};
 
 	// the title sits on the dialog's chrome band, so it is white; the credits start below the band
-	txt[i] = new GuiText("Credits", 30, (PixelColor){255, 255, 255, 255});
-	txt[i]->setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP); txt[i]->setPosition(0, MENU_CREDITS_TITLE_Y); i++; y+=56;
+	GuiText * title = new GuiText("Credits", 30, (PixelColor){255, 255, 255, 255});
+	title->setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
+	title->setPosition(0, MENU_CREDITS_TITLE_Y);
+	add(title);
 
-	txt[i] = new GuiText("Official Site: https://github.com/dborth/snes9xgx", 20, (PixelColor){0, 0, 0, 255});
-	txt[i]->setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP); txt[i]->setPosition(0,y); i++; y+=40;
+	// the pill is sized to the (translated) address, and drawn under it
+	GuiText * site = makeText("Official Site: https://github.com/dborth/snes9xgx", 16, pal.accentDark,
+		MENU_CREDITS_W / 2, MENU_CREDITS_SITE_Y + 6, GUI_TEXT_JUSTIFY_CENTER);
+	const int pillW = std::min(site->getTextWidth() + 36, MENU_CREDITS_W - 2 * MENU_CREDITS_SIDE);
+	GuiShape * pill = shape((MENU_CREDITS_W - pillW) / 2, MENU_CREDITS_SITE_Y, pillW, MENU_CREDITS_SITE_H);
+	pill->setCapsule();
+	pill->setPaint(MenuCreditsSitePaint());
+	add(site);
 
-	GuiText::setPresets(20, (PixelColor){0, 0, 0, 255}, 0, GUI_TEXT_JUSTIFY_LEFT | GUI_TEXT_ALIGN_TOP, ALIGN_H::LEFT, ALIGN_V::TOP);
-	txt[i] = new GuiText("Coding & menu design");
-	txt[i]->setPosition(60,y); i++;
-	txt[i] = new GuiText("Tantric");
-	txt[i]->setPosition(350,y); i++; y+=24;
-	txt[i] = new GuiText("Additional improvements");
-	txt[i]->setPosition(60,y); i++;
-	txt[i] = new GuiText("Zopenko, michniewski");
-	txt[i]->setPosition(350,y); i++; y+=24;
-	txt[i] = new GuiText("InfiniteBlue, others");
-	txt[i]->setPosition(350,y); i++; y+=24;
-	txt[i] = new GuiText("Menu sound");
-	txt[i]->setPosition(60,y); i++;
-	txt[i] = new GuiText("Peter de Man");
-	txt[i]->setPosition(350,y); i++; y+=48;
+	int y = MENU_CREDITS_ROWS_Y;
 
-	txt[i] = new GuiText("Snes9x GX GameCube");
-	txt[i]->setPosition(60,y); i++;
-	txt[i] = new GuiText("SoftDev, crunchy2,");
-	txt[i]->setPosition(350,y); i++; y+=24;
-	txt[i] = new GuiText("eke-eke, others");
-	txt[i]->setPosition(350,y); i++; y+=24;
-	txt[i] = new GuiText("Snes9x");
-	txt[i]->setPosition(60,y); i++;
-	txt[i] = new GuiText("Snes9x Team");
-	txt[i]->setPosition(350,y); i++; y+=24;
+	// a role (nullptr to carry on the one above) and who filled it
+	auto row = [&](const char * role, const char * name) {
+		if(role)
+		{
+			y += MENU_CREDITS_ENTRY_GAP;
+			GuiText * t = text(role, 16, pal.textMuted, MENU_CREDITS_ROLE_R, y + 1, GUI_TEXT_JUSTIFY_RIGHT);
+			t->setMaxWidth(MENU_CREDITS_ROLE_R - MENU_CREDITS_SIDE / 2);
+		}
+		GuiText * t = text(name, 17, pal.text, MENU_CREDITS_NAME_X, y, GUI_TEXT_JUSTIFY_LEFT);
+		t->setMaxWidth(MENU_CREDITS_W - MENU_CREDITS_NAME_X - MENU_CREDITS_SIDE / 2);
+		y += MENU_CREDITS_ROW_H;
+	};
+	// a hairline between groups
+	auto rule = [&]() {
+		y += 7;
+		shape(3 * MENU_CREDITS_SIDE, y, MENU_CREDITS_W - 6 * MENU_CREDITS_SIDE, 1)->setPaint(GuiPaint().color(pal.outline));
+		y += 4;
+	};
 
-	txt[i] = new GuiText("libogc / devkitPPC");
-	txt[i]->setPosition(60,y); i++;
-	txt[i] = new GuiText("shagkur & WinterMute");
-	txt[i]->setPosition(350,y); i++; y+=24;
+	row("Coding & menu design", "Tantric");
+	row("Additional improvements", "Zopenko, michniewski");
+	row(nullptr, "InfiniteBlue, others");
+	row("Menu sound", "Peter de Man");
+	rule();
+	row("Snes9x GX GameCube", "SoftDev, crunchy2,");
+	row(nullptr, "eke-eke, others");
+	row("Snes9x", "Snes9x Team");
+	row("libogc / devkitPPC", "shagkur & WinterMute");
 
-	char consoleDetails[40];
-	char memoryFreeInfo[50];
+	// footer band, inside the card's outline and rounded with it
+	GuiShape * footer = shape(2, MENU_CREDITS_FOOTER_Y, MENU_CREDITS_W - 4, MENU_CREDITS_H - MENU_CREDITS_FOOTER_Y - 2);
+	footer->setCorners(GuiCorners(0.0f, 0.0f, MENU_DIALOG_RADIUS - 2.0f, MENU_DIALOG_RADIUS - 2.0f));
+	footer->setPaint(MenuCreditsFooterPaint());
+	shape(2, MENU_CREDITS_FOOTER_Y, MENU_CREDITS_W - 4, 1)->setPaint(GuiPaint().color(pal.outline));
+
 	char controllerInfo[128] = { 0 };
-
-	snprintf(consoleDetails, sizeof(consoleDetails), "%s", platform->getConsoleDetails());
-	snprintf(memoryFreeInfo, sizeof(memoryFreeInfo), "%s", platform->getMemoryFreeInfo());
-
 	snprintf(controllerInfo, sizeof(controllerInfo), "%s", GetUSBControllerInfo());
+	if(controllerInfo[0])
+		text(controllerInfo, 13, pal.textMuted, MENU_CREDITS_W / 2, MENU_CREDITS_FOOTER_Y + 7, GUI_TEXT_JUSTIFY_CENTER);
 
-	txt[i] = new GuiText(nullptr, 14, (PixelColor){0, 0, 0, 255});
-	txt[i]->setRawText(consoleDetails);
-	txt[i]->setAlignment(ALIGN_H::RIGHT, ALIGN_V::BOTTOM);
-	txt[i]->setPosition(-20,-90); i++;
-	txt[i] = new GuiText(nullptr, 14, (PixelColor){0, 0, 0, 255});
-	txt[i]->setRawText(memoryFreeInfo);
-	txt[i]->setAlignment(ALIGN_H::RIGHT, ALIGN_V::BOTTOM);
-	txt[i]->setPosition(-20,-76); i++;
-	txt[i] = new GuiText(controllerInfo, 14, (PixelColor){0, 0, 0, 255});
-	txt[i]->setAlignment(ALIGN_H::LEFT, ALIGN_V::BOTTOM);
-	txt[i]->setPosition(20,-52); i++;
+	text(nullptr, 13, pal.text, MENU_CREDITS_SIDE, MENU_CREDITS_FOOTER_Y + 26, GUI_TEXT_JUSTIFY_LEFT)
+		->setRawText(platform->getConsoleDetails());
+	text(nullptr, 13, pal.text, MENU_CREDITS_W - MENU_CREDITS_SIDE, MENU_CREDITS_FOOTER_Y + 26, GUI_TEXT_JUSTIFY_RIGHT)
+		->setRawText(platform->getMemoryFreeInfo());
 
-	GuiText::setPresets(12, (PixelColor){0, 0, 0, 255}, 0, GUI_TEXT_JUSTIFY_CENTER | GUI_TEXT_ALIGN_TOP, ALIGN_H::CENTRE, ALIGN_V::BOTTOM);
-
-	txt[i] = new GuiText("Snes9x - Copyright (c) Snes9x Team 1996 - 2023");
-	txt[i]->setPosition(0,-44); i++;
-	txt[i] = new GuiText("This software is open source and may be copied, distributed, or modified ");
-	txt[i]->setPosition(0,-32); i++;
-	txt[i] = new GuiText("under the terms of the GNU General Public License (GPL) Version 2.");
-	txt[i]->setPosition(0,-20);
-
-	for(i=0; i < numEntries; i++)
-		creditsWindowBox.append(txt[i]);
+	text("Snes9x - Copyright (c) Snes9x Team 1996 - 2023", 12, pal.textMuted, MENU_CREDITS_W / 2, MENU_CREDITS_H - 48, GUI_TEXT_JUSTIFY_CENTER);
+	text("This software is open source and may be copied, distributed, or modified ", 12, pal.textMuted, MENU_CREDITS_W / 2, MENU_CREDITS_H - 34, GUI_TEXT_JUSTIFY_CENTER);
+	text("under the terms of the GNU General Public License (GPL) Version 2.", 12, pal.textMuted, MENU_CREDITS_W / 2, MENU_CREDITS_H - 20, GUI_TEXT_JUSTIFY_CENTER);
 
 	STATE oldState = menu->mainWindow.getState();
 	menu->mainWindow.setState(STATE::DISABLED);
@@ -544,9 +562,6 @@ static void CreditsWindow()
 		running = UpdateGui();
 
 	menu->mainWindow.remove(&creditsWindowBox);
-
-	for(i=0; i < numEntries; i++)
-		delete txt[i];
 
 	// credits closed - wait for button to be unpressed (so we don't just reopen credits)
 	while(running && buttonPressed())
