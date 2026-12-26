@@ -41,20 +41,12 @@ struct NxVertex
 	uint8_t r, g, b, a;  //!<straight RGBA color
 };
 
-//!Switch VideoDriver: deko3d. The UI is always rendered at 1920x1080 and the system scales that
-//!to the panel in handheld mode, so docking and undocking need no change here. The design
-//!canvas is 16:9 (856x480) and placed on it by a viewport.
-//!
-//!Draws are recorded straight into the frame's command buffer, with their vertices written to a
-//!per-frame arena. Two frames are in flight: render() submits one and, at the start of the next,
-//!waits for the frame before it to retire. Anything freed while a frame may still use it
-//!(textures, meshes) is held back until that frame has retired.
-//!\ingroup grp_nx
 class NxEmulatorVideo;
 
-//!Switch VideoDriver: deko3d. The UI is always rendered at 1920x1080 and the system scales that
-//!to the panel in handheld mode, so docking and undocking need no change here. The design
-//!canvas (640x480) is stretched to fill it, per axis, as on the Wii U.
+//!Switch VideoDriver: deko3d. The swapchain is 1920x1080. The UI is always rendered at that size,
+//!which the system scales to the panel in handheld mode. Game frames are rendered at the size of
+//!the screen (useTargetResolution()): the panel's 1280x720 in handheld, so filters and scanlines
+//!work on real screen pixels. The design canvas is placed on either by a viewport.
 //!
 //!Draws are recorded straight into the frame's command buffer, with their vertices written to a
 //!per-frame arena. Two frames are in flight: render() submits one and, at the start of the next,
@@ -83,16 +75,24 @@ class NxVideoDriver : public VideoDriver
 		GlyphRenderer* getGlyphRenderer() override { return glyphRenderer; }
 		EmulatorVideoDriver* getEmulatorVideo() override;
 
-		//!Physical pixel size of the render target
+		//!Size of the swapchain images, which the UI fills
 		static const int kTargetWidth = 1920;
 		static const int kTargetHeight = 1080;
+		//!Size of the handheld panel, which game frames are rendered at when undocked
+		static const int kHandheldWidth = 1280;
+		static const int kHandheldHeight = 720;
 
 		//!The emulator core draws its own frames: it records into the frame that is ready, then ends it
 		//!(present, and prepare the next).
 		void endFrame();
-		//!Size of the render target, in pixels
-		int getTargetWidth() const { return kTargetWidth; }
-		int getTargetHeight() const { return kTargetHeight; }
+		//!Size game frames are rendered at, in pixels. Follows docking, from the next frame on
+		int getTargetWidth() const { return targetWidth; }
+		int getTargetHeight() const { return targetHeight; }
+		//!Where the canvas sits at that size. getView() is the UI's, on the whole swapchain image
+		const ViewTransform& getTargetView() const { return targetView; }
+		//!Renders the rest of this frame at getTargetWidth() x getTargetHeight(), in the top left of
+		//!the swapchain image, and has only that part shown. Call before anything is drawn
+		void useTargetResolution();
 
 		//!False while the OS has taken the foreground away (HOME menu, sleep): nothing is drawn or presented then
 		bool isForeground() const;
@@ -165,6 +165,7 @@ class NxVideoDriver : public VideoDriver
 
 		NxTexture* createImage(int width, int height, DkImageFormat format, uint32_t flags);
 		void bindScreen();
+		void updateTargetSize();
 		void createShaders();
 		void createSwapchain();
 		void prepareFrame();
@@ -180,6 +181,13 @@ class NxVideoDriver : public VideoDriver
 		int screenWidth = 0;
 		int screenHeight = 0;
 		PixelColor clearColor = { 0, 0, 0, 255 };
+
+		int targetWidth = kTargetWidth;    //!<size game frames are rendered at
+		int targetHeight = kTargetHeight;
+		ViewTransform targetView;
+		int renderWidth = kTargetWidth;    //!<part of the swapchain image the frame being recorded uses
+		int renderHeight = kTargetHeight;
+		ViewTransform renderView;
 		uint64_t startTick = 0;
 		// getFrameTimer() is the frames the clock has counted less this offset, so the counter can be set,
 		// capped and consumed without a thread ticking it. Atomic: the emulation thread and the UI read it.

@@ -102,7 +102,7 @@ void NxEmulatorVideo::forceVideoUpdate()
  *   None:             fill the screen (stretch)
  *   16:9:             picture aspect 4:3 * 240/lines, fitted inside the screen
  *   16:9 Fixed Ratio: largest whole-number scale that fits, square pixels
- *                     (e.g. 1080p: 4x = 1024x896)
+ *                     (docked: 4x = 1024x896, handheld: 3x = 768x672)
  *
  * quadX/Y/Width/Height (and gameScreenPng) are the same placement in UI-canvas
  * pixels. They only exist for the menu's game screenshot, which lives in
@@ -115,6 +115,7 @@ void NxEmulatorVideo::resetVideo()
 
 	const float targetW = (float)videoDriver->getTargetWidth();
 	const float targetH = (float)videoDriver->getTargetHeight();
+	placedHeight = videoDriver->getTargetHeight();
 	float w, h;
 	bool pixelExact = false;
 
@@ -171,7 +172,7 @@ void NxEmulatorVideo::resetVideo()
 
 	placement = { x, y, w, h };
 
-	const ViewTransform& view = videoDriver->getView();
+	const ViewTransform& view = videoDriver->getTargetView();
 	quadX = (placement.x - view.x) / view.scaleX;
 	quadY = (placement.y - view.y) / view.scaleY;
 	quadWidth = placement.w / view.scaleX;
@@ -201,7 +202,7 @@ bool NxEmulatorVideo::mapPointerToFrame(float canvasX, float canvasY, bool, int*
 	if (placement.w <= 0.0f || placement.h <= 0.0f) // resetVideo() hasn't run yet
 		return false;
 
-	const ViewTransform& view = videoDriver->getView();
+	const ViewTransform& view = videoDriver->getTargetView();
 	const float px = view.x + canvasX * view.scaleX;
 	const float py = view.y + canvasY * view.scaleY;
 
@@ -258,6 +259,8 @@ void NxEmulatorVideo::drawGame()
 	bool linear = EmuSettings.videoBilinearFilter || sharp;
 	const NxTexture* source = texture;
 
+	videoDriver->useTargetResolution();
+
 	// The ScaleFX passes draw offscreen, so they go first
 	if (EmuSettings.videoUpscalingFilter != UPSCALE_SCALEFX)
 		scalefx.release();
@@ -292,6 +295,8 @@ void NxEmulatorVideo::presentFrame(int width, int height)
 		return; // we haven't rendered any frames yet, so we can't draw anything!
 
 	if (oldvwidth != vwidth || oldvheight != vheight) // if rendered width/height changes, update scaling
+		checkVideo = 1;
+	if (placedHeight != videoDriver->getTargetHeight()) // docked or undocked
 		checkVideo = 1;
 
 	if (checkVideo) // if we get back from the menu, and have rendered at least 1 frame

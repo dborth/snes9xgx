@@ -41,6 +41,7 @@ class NxEmulatorVideo : public EmulatorVideoDriver
 		int vwidth, vheight;
 		int oldvwidth, oldvheight;
 		int checkVideo;
+		int placedHeight = 0; // target height the placement was computed for
 		uint32_t prevRenderedFrameCount;
 
 		// Where the game quad is drawn: top-left x/y and size w/h, in pixels of the render target
