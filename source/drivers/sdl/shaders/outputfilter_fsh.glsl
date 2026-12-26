@@ -39,16 +39,19 @@ void main()
 
 	if (uScan.x > 0.0)
 	{
-		// Each emulated line is snapped to whole output rows and darkened towards
-		// its edges. Fades out below 3 rows per line, off at 2 or less
+		// Darken towards the edges of each emulated line. The profile
+		// (2 * fract(line) - 1)^2 is averaged over the area of this output row, so
+		// gaps stay evenly spaced and equally dark when a line is not a whole
+		// number of rows. Fades out below 3 rows per line, off at 2 or less
 		float pitch = uOut.y / uScan.y;				// output rows per emulated line
-		float y = floor(vUv.y * uOut.y);			// output row within the quad
-		float line = clamp(floor((y + 0.001) * uScan.y / uOut.y), 0.0, uScan.y - 1.0);
-		float top = ceil(line * pitch - 0.001);
-		float bottom = ceil((line + 1.0) * pitch - 0.001);
-		float d = abs(2.0 * (y + 0.5 - top) / max(bottom - top, 1.0) - 1.0);
+		float width = uScan.y / uOut.y;				// emulated lines per output row
+		float a = fract(vUv.y * uScan.y - 0.5 * width);	// row's top edge within its line
+		float b = a + width;						// row's bottom edge
+		float ga = 2.0 * a - 1.0;
+		float gb = 2.0 * fract(b) - 1.0;
+		float profile = (floor(b) + 0.5 * (gb * gb * gb - ga * ga * ga)) / (3.0 * width);
 		float strength = uScan.x * clamp(pitch - 2.0, 0.0, 1.0);
 
-		FragColor.rgb *= 1.0 - strength * d * d;
+		FragColor.rgb *= 1.0 - strength * profile;
 	}
 }
