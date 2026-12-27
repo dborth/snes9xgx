@@ -76,25 +76,25 @@ bool isValidSaveDevice(int device)
 	return false;
 }
 
-int getNextLoadDevice(int device)
+int getNextLoadDevice(int device, int step)
 {
 	int numLoadDevices;
 	const int * loadDevices = platform->getFileSystem()->getValidLoadDevices(numLoadDevices);
 	for (int i = 0; i < numLoadDevices; i++) {
 		if (loadDevices[i] == device) {
-			return loadDevices[(i + 1) % numLoadDevices];
+			return loadDevices[(i + step + numLoadDevices) % numLoadDevices];
 		}
 	}
 	return DEVICE_AUTO;
 }
 
-int getNextSaveDevice(int device)
+int getNextSaveDevice(int device, int step)
 {
 	int numSaveDevices;
 	const int * saveDevices = platform->getFileSystem()->getValidSaveDevices(numSaveDevices);
 	for (int i = 0; i < numSaveDevices; i++) {
 		if (saveDevices[i] == device) {
-			return saveDevices[(i + 1) % numSaveDevices];
+			return saveDevices[(i + step + numSaveDevices) % numSaveDevices];
 		}
 	}
 	return DEVICE_AUTO;

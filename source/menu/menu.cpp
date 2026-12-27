@@ -37,6 +37,7 @@
 #include "button_mapping.h"
 #include "input.h"
 #include "menu.h"
+#include "drivers/InputController.h"
 #include "mappingui.h"
 #include "menupopover.h"
 #include "modetabs.h"
@@ -3264,6 +3265,53 @@ static int MenuGameSaves()
 	return selection;
 }
 
+//! Steps a zero-based setting one way or the other, wrapping around
+template<typename T>
+static void StepSetting(T & value, int dir, int count)
+{
+	value = static_cast<T>((static_cast<int>(value) + dir + count) % count);
+}
+
+//! The turbo buttons that the platform's controllers have
+static bool TurboButtonAvailable(int button)
+{
+	switch(button)
+	{
+		case TURBO_BUTTON_Z:
+		case TURBO_BUTTON_C:
+		case TURBO_BUTTON_1:
+		case TURBO_BUTTON_2:
+#if defined(__SWITCH__) || defined(__linux__)
+			return false;
+#else
+			return true;
+#endif
+		case TURBO_BUTTON_L3:
+		case TURBO_BUTTON_R3:
+#if defined(__WIIU__) || defined(__SWITCH__) || defined(__linux__)
+			return true;
+#else
+			return false;
+#endif
+		default:
+			return true;
+	}
+}
+
+static bool MenuToggleAvailable(int toggle)
+{
+	(void)toggle; // every choice is available on some platforms
+#if !defined(__WIIU__) && !defined(__SWITCH__) && !defined(__linux__)
+	if(toggle == GAMEPAD_MENU_TOGGLE_L3R3)
+		return false;
+#endif
+#ifdef HW_DOL
+	if(toggle == GAMEPAD_MENU_TOGGLE_PLUSMINUS)
+		return false;
+#endif
+	return true;
+}
+
 /****************************************************************************
  * MenuGameSettings
  ***************************************************************************/
@@ -3407,6 +3455,7 @@ static int MenuGameCheats()
 {
 	int selection = MENU_NONE;
 	int ret;
+	int step;
 	uint16_t i = 0;
 	OptionList options;
 
@@ -3443,7 +3492,7 @@ static int MenuGameCheats()
 	{
 		if(!UpdateGui()) return MENU_EXIT;
 
-		ret = optionBrowser.getClickedOption();
+		ret = optionBrowser.getChangedOption(step);
 
 		if(ret >= 0)
 		{
@@ -3626,6 +3675,7 @@ static int MenuSettingsGeneralMappings()
 {
 	int selection = MENU_NONE;
 	int ret;
+	int step;
 	int i = 0;
 	bool firstRun = true;
 	OptionList options;
@@ -3672,7 +3722,8 @@ static int MenuSettingsGeneralMappings()
 	{
 		if(!UpdateGui()) return MENU_EXIT;
 
-		ret = optionBrowser.getClickedOption();
+		ret = optionBrowser.getChangedOption(step);
+		const int dir = step ? step : 1;
 
 		switch (ret)
 		{
@@ -3681,15 +3732,15 @@ static int MenuSettingsGeneralMappings()
 				break;
 
 			case 1:
-				EmuSettings.turboModeButton++;
-				if (EmuSettings.turboModeButton > 14)
-					EmuSettings.turboModeButton = 0;
+				do {
+					StepSetting(EmuSettings.turboModeButton, dir, TURBO_BUTTON_LENGTH);
+				} while(!TurboButtonAvailable(EmuSettings.turboModeButton));
 				break;
 
 			case 2:
-				EmuSettings.gamepadMenuToggle++;
-				if (EmuSettings.gamepadMenuToggle >= GAMEPAD_MENU_TOGGLE_LENGTH)
-					EmuSettings.gamepadMenuToggle = GAMEPAD_MENU_TOGGLE_DEFAULT;
+				do {
+					StepSetting(EmuSettings.gamepadMenuToggle, dir, GAMEPAD_MENU_TOGGLE_LENGTH);
+				} while(!MenuToggleAvailable(EmuSettings.gamepadMenuToggle));
 				break;
 
 			case 3:
@@ -3738,6 +3789,10 @@ static int MenuSettingsGeneralMappings()
 					sprintf (options.value[1], "Plus"); break;
 				case 14:
 					sprintf (options.value[1], "Minus"); break;
+				case TURBO_BUTTON_L3:
+					sprintf (options.value[1], "L3"); break;
+				case TURBO_BUTTON_R3:
+					sprintf (options.value[1], "R3"); break;
 			}
 
 			switch(EmuSettings.gamepadMenuToggle)
@@ -3755,6 +3810,14 @@ static int MenuSettingsGeneralMappings()
 					sprintf (options.value[2], "L+R+Plus"); break;
 #else
 					sprintf (options.value[2], "L+R+Start / 1+2+Plus"); break;
+#endif
+				case GAMEPAD_MENU_TOGGLE_L3R3:
+					sprintf (options.value[2], "L3+R3"); break;
+				case GAMEPAD_MENU_TOGGLE_PLUSMINUS:
+#ifdef __linux__
+					sprintf (options.value[2], "Start+Select"); break;
+#else
+					sprintf (options.value[2], "Plus+Minus"); break;
 #endif
 			}
 
@@ -3775,6 +3838,7 @@ static int MenuSettingsVideo()
 {
 	int selection = MENU_NONE;
 	int ret;
+	int step;
 	int i = 0;
 	bool firstRun = true;
 	OptionList options;
@@ -3828,20 +3892,17 @@ static int MenuSettingsVideo()
 	{
 		if(!UpdateGui()) return MENU_EXIT;
 
-		ret = optionBrowser.getClickedOption();
+		ret = optionBrowser.getChangedOption(step);
+		const int dir = step ? step : 1;
 
 		switch (ret)
 		{
 			case 0:
-				EmuSettings.videoMode++;
-				if(EmuSettings.videoMode >= VIDEOMODE_LENGTH)
-					EmuSettings.videoMode = VIDEOMODE_AUTO;
+				StepSetting(EmuSettings.videoMode, dir, VIDEOMODE_LENGTH);
 				break;
 
 			case 1:
-				EmuSettings.videoAspectRatioCorrection++;
-				if(EmuSettings.videoAspectRatioCorrection >= VIDEO_ASPECT_RATIO_CORRECTION_LENGTH)
-					EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_CORRECTION_NONE;
+				StepSetting(EmuSettings.videoAspectRatioCorrection, dir, VIDEO_ASPECT_RATIO_CORRECTION_LENGTH);
 				break;
 
 			case 2:
@@ -3849,16 +3910,12 @@ static int MenuSettingsVideo()
 				break;
 
 			case 3:
-				EmuSettings.videoHardwareSoften++;
-				if(EmuSettings.videoHardwareSoften >= VIDEO_HW_SOFTEN_LENGTH)
-					EmuSettings.videoHardwareSoften = VIDEO_HW_SOFTEN_OFF;
+				StepSetting(EmuSettings.videoHardwareSoften, dir, VIDEO_HW_SOFTEN_LENGTH);
 				break;
 
 #if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__) || defined(__SWITCH__) || defined(__linux__)
 			case 4:
-				EmuSettings.videoUpscalingFilter++;
-				if (EmuSettings.videoUpscalingFilter >= NUM_UPSCALE_FILTERS)
-					EmuSettings.videoUpscalingFilter = UPSCALE_NONE;
+				StepSetting(EmuSettings.videoUpscalingFilter, dir, NUM_UPSCALE_FILTERS);
 				break;
 #endif
 
@@ -3867,11 +3924,11 @@ static int MenuSettingsVideo()
 				break;
 
 			case 6:
-				ScreenZoomWindow();
+				if(!step) ScreenZoomWindow();
 				break;
 
 			case 7:
-				ScreenPositionWindow();
+				if(!step) ScreenPositionWindow();
 				break;
 		}
 
@@ -3951,6 +4008,7 @@ static int MenuSettingsEmulation()
 {
 	int selection = MENU_NONE;
 	int ret;
+	int step;
 	int i = 0;
 	bool firstRun = true;
 	OptionList options;
@@ -3993,7 +4051,8 @@ static int MenuSettingsEmulation()
 	while(selection == MENU_NONE)
 	{
 		if(!UpdateGui()) return MENU_EXIT;
-		ret = optionBrowser.getClickedOption();
+		ret = optionBrowser.getChangedOption(step);
+		const int dir = step ? step : 1;
 		
 		switch (ret)
 		{
@@ -4007,15 +4066,9 @@ static int MenuSettingsEmulation()
 
 			case 2:
 				#ifndef HW_DOL
-				EmuSettings.sfxOverclock++;
-				if (EmuSettings.sfxOverclock >= SFXOVERCLOCK_LENGTH) {
-					EmuSettings.sfxOverclock = SFXOVERCLOCK_OFF;
-				}
+				StepSetting(EmuSettings.sfxOverclock, dir, SFXOVERCLOCK_LENGTH);
 				#else
-				EmuSettings.sfxOverclock++;
-				if (EmuSettings.sfxOverclock > SFXOVERCLOCK_60MHZ) {
-					EmuSettings.sfxOverclock = SFXOVERCLOCK_OFF;
-				}
+				StepSetting(EmuSettings.sfxOverclock, dir, SFXOVERCLOCK_60MHZ + 1);
 				#endif
 				switch(EmuSettings.sfxOverclock)
 				{
@@ -4032,10 +4085,7 @@ static int MenuSettingsEmulation()
 				break;
 
 			case 3:
-				EmuSettings.interpolation++;
-				if (EmuSettings.interpolation > 4) {
-					EmuSettings.interpolation = 0;
-				}
+				StepSetting(EmuSettings.interpolation, dir, 5);
 				switch(EmuSettings.interpolation)
 				{
 					case 0: Settings.InterpolationMethod = DSP_INTERPOLATION_GAUSSIAN; break;
@@ -4219,6 +4269,7 @@ static int MenuSettings()
 			if(choice == 1) {
 				DefaultSettings();
 				ApplySettings();
+				SetStickPointerEnabled(EmuSettings.stickPointer);
 				RunWithGuiUpdates(AutoDetectDevicesTask);
 			}
 		}
@@ -4242,6 +4293,7 @@ static int MenuSettingsStorage()
 
 	int selection = MENU_NONE;
 	int ret;
+	int step;
 	int i = 0;
 	bool firstRun = true;
 	OptionList options;
@@ -4283,40 +4335,41 @@ static int MenuSettingsStorage()
 	{
 		if(!UpdateGui()) return MENU_EXIT;
 
-		ret = optionBrowser.getClickedOption();
+		ret = optionBrowser.getChangedOption(step);
+		const int dir = step ? step : 1;
 
 		switch (ret)
 		{
 			case 0:
-				EmuSettings.loadDevice = getNextLoadDevice(EmuSettings.loadDevice);
+				EmuSettings.loadDevice = getNextLoadDevice(EmuSettings.loadDevice, dir);
 				break;
 
 			case 1:
-				EmuSettings.saveDevice = getNextSaveDevice(EmuSettings.saveDevice);
+				EmuSettings.saveDevice = getNextSaveDevice(EmuSettings.saveDevice, dir);
 				break;
 
 			case 2:
-				OnScreenKeyboard(EmuSettings.loadFolder, MAXPATHLEN);
+				if(!step) OnScreenKeyboard(EmuSettings.loadFolder, MAXPATHLEN);
 				break;
 
 			case 3:
-				OnScreenKeyboard(EmuSettings.saveFolder, MAXPATHLEN);
+				if(!step) OnScreenKeyboard(EmuSettings.saveFolder, MAXPATHLEN);
 				break;
 
 			case 4:
-				OnScreenKeyboard(EmuSettings.cheatFolder, MAXPATHLEN);
+				if(!step) OnScreenKeyboard(EmuSettings.cheatFolder, MAXPATHLEN);
 				break;
 				
 			case 5:
-				OnScreenKeyboard(EmuSettings.screenshotsFolder, MAXPATHLEN);
+				if(!step) OnScreenKeyboard(EmuSettings.screenshotsFolder, MAXPATHLEN);
 				break;
 				
 			case 6:
-				OnScreenKeyboard(EmuSettings.coverFolder, MAXPATHLEN);
+				if(!step) OnScreenKeyboard(EmuSettings.coverFolder, MAXPATHLEN);
 				break;
 
 			case 7:
-				OnScreenKeyboard(EmuSettings.artworkFolder, MAXPATHLEN);
+				if(!step) OnScreenKeyboard(EmuSettings.artworkFolder, MAXPATHLEN);
 				break;
 		}
 
@@ -4493,6 +4546,7 @@ static int MenuSettingsMenu()
 
 	int selection = MENU_NONE;
 	int ret;
+	int step;
 	int i = 0;
 	bool firstRun = true;
 	OptionList options;
@@ -4520,6 +4574,7 @@ static int MenuSettingsMenu()
 	sprintf(options.name[i++], "Language");
 	sprintf(options.name[i++], "Preview Image");
 	sprintf(options.name[i++], "Game List View");
+	sprintf(options.name[i++], "Left Stick Pointer");
 	options.length = i;
 
 	for(i=0; i < options.length; i++)
@@ -4550,36 +4605,36 @@ static int MenuSettingsMenu()
 	{
 		if(!UpdateGui()) return MENU_EXIT;
 
-		ret = optionBrowser.getClickedOption();
+		ret = optionBrowser.getChangedOption(step);
+		const int dir = step ? step : 1;
 
 		switch (ret)
 		{
 			case 0:
-				EmuSettings.exitAction++;
 				#ifdef HW_RVL
-				if(EmuSettings.exitAction >= EXITACTION_WII_LENGTH)
-					EmuSettings.exitAction = EXITACTION_WII_AUTO;
+				StepSetting(EmuSettings.exitAction, dir, EXITACTION_WII_LENGTH);
 				#elif HW_DOL
-				if(EmuSettings.exitAction >= EXITACTION_GC_LENGTH)
-					EmuSettings.exitAction = EXITACTION_GC_RETURN_TO_LOADER;
+				StepSetting(EmuSettings.exitAction, dir, EXITACTION_GC_LENGTH);
 				#endif
 				break;
 			case 1:
-				EmuSettings.wiimoteOrientation++;
-				if(EmuSettings.wiimoteOrientation >= WIIMOTE_ORIENTATION_LENGTH)
-					EmuSettings.wiimoteOrientation = WIIMOTE_ORIENTATION_VERTICAL;
+				StepSetting(EmuSettings.wiimoteOrientation, dir, WIIMOTE_ORIENTATION_LENGTH);
 				platform->getInput()->setWiimoteOrientation(EmuSettings.wiimoteOrientation);
 				break;
 			case 2:
-				EmuSettings.musicVolume += 10;
+				EmuSettings.musicVolume += 10 * dir;
 				if(EmuSettings.musicVolume > 100)
 					EmuSettings.musicVolume = 0;
+				else if(EmuSettings.musicVolume < 0)
+					EmuSettings.musicVolume = 100;
 				GuiSound::setDefaultVolume(VOLUME_TYPE::MUSIC, EmuSettings.musicVolume);
 				break;
 			case 3:
-				EmuSettings.sfxVolume += 10;
+				EmuSettings.sfxVolume += 10 * dir;
 				if(EmuSettings.sfxVolume > 100)
 					EmuSettings.sfxVolume = 0;
+				else if(EmuSettings.sfxVolume < 0)
+					EmuSettings.sfxVolume = 100;
 				GuiSound::setDefaultVolume(VOLUME_TYPE::SFX, EmuSettings.sfxVolume);
 				break;
 			case 4:
@@ -4587,22 +4642,19 @@ static int MenuSettingsMenu()
 				platform->getInput()->setRumbleEnabled(EmuSettings.rumble);
 				break;
 			case 5:
-				EmuSettings.language++;
-				
-				if(EmuSettings.language == LANG_TRAD_CHINESE) // skip (not supported)
-					EmuSettings.language = LANG_KOREAN;
-				else if(EmuSettings.language >= LANG_LENGTH)
-					EmuSettings.language = LANG_JAPANESE;
+				do {
+					StepSetting(EmuSettings.language, dir, LANG_LENGTH);
+				} while(EmuSettings.language == LANG_TRAD_CHINESE); // not supported
 				break;
 			case 6:
-				EmuSettings.previewImage++;
-				if(EmuSettings.previewImage >= PREVIEWIMAGE_LENGTH)
-					EmuSettings.previewImage = PREVIEWIMAGE_SCREENSHOT;
+				StepSetting(EmuSettings.previewImage, dir, PREVIEWIMAGE_LENGTH);
 				break;
 			case 7:
-				EmuSettings.browserView++;
-				if(EmuSettings.browserView >= BROWSERVIEW_LENGTH)
-					EmuSettings.browserView = BROWSERVIEW_LIST;
+				StepSetting(EmuSettings.browserView, dir, BROWSERVIEW_LENGTH);
+				break;
+			case 8:
+				EmuSettings.stickPointer = !EmuSettings.stickPointer;
+				SetStickPointerEnabled(EmuSettings.stickPointer);
 				break;
 		}
 
@@ -4685,6 +4737,8 @@ static int MenuSettingsMenu()
 				default: sprintf(options.value[7], "List"); break;
 			}
 			
+			sprintf (options.value[8], "%s", EmuSettings.stickPointer ? "On" : "Off");
+
 			optionBrowser.triggerUpdate();
 		}
 
@@ -4707,6 +4761,7 @@ static int MenuSettingsNetwork()
 
 	int selection = MENU_NONE;
 	int ret;
+	int step;
 	int i = 0;
 	bool firstRun = true;
 	OptionList options;
@@ -4744,24 +4799,24 @@ static int MenuSettingsNetwork()
 	{
 		if(!UpdateGui()) return MENU_EXIT;
 
-		ret = optionBrowser.getClickedOption();
+		ret = optionBrowser.getChangedOption(step);
 
 		switch (ret)
 		{
 			case 0:
-				OnScreenKeyboard(EmuSettings.smbShare.host, sizeof(EmuSettings.smbShare.host));
+				if(!step) OnScreenKeyboard(EmuSettings.smbShare.host, sizeof(EmuSettings.smbShare.host));
 				break;
 
 			case 1:
-				OnScreenKeyboard(EmuSettings.smbShare.share, sizeof(EmuSettings.smbShare.share));
+				if(!step) OnScreenKeyboard(EmuSettings.smbShare.share, sizeof(EmuSettings.smbShare.share));
 				break;
 
 			case 2:
-				OnScreenKeyboard(EmuSettings.smbShare.user, sizeof(EmuSettings.smbShare.user));
+				if(!step) OnScreenKeyboard(EmuSettings.smbShare.user, sizeof(EmuSettings.smbShare.user));
 				break;
 
 			case 3:
-				OnScreenKeyboard(EmuSettings.smbShare.password, sizeof(EmuSettings.smbShare.password));
+				if(!step) OnScreenKeyboard(EmuSettings.smbShare.password, sizeof(EmuSettings.smbShare.password));
 				break;
 		}
 
@@ -5061,6 +5116,7 @@ void MainMenu (int selection)
 		firstRun = false;
 
 		LoadPrefs();
+		SetStickPointerEnabled(EmuSettings.stickPointer);
 
 		if(RunOnWorkerThread(FirstRunTask)) {
 			while(!IsWorkerThreadFinished()) {

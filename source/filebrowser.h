@@ -66,8 +66,8 @@ extern bool inSz;
 int ROMLoader();
 bool isValidLoadDevice(int device);
 bool isValidSaveDevice(int device);
-int getNextLoadDevice(int device);
-int getNextSaveDevice(int device);
+int getNextLoadDevice(int device, int step = 1);
+int getNextSaveDevice(int device, int step = 1);
 // Moves the files an older version named differently to where they belong, for the game
 // that is loaded: an auto slot Snapshot, and a Cartridge Save that was named for Auto
 void MigrateSaveFileNames();

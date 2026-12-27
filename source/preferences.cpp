@@ -251,6 +251,7 @@ preparePrefsData ()
 	createXMLSetting("musicVolume", "Music Volume", toStr(EmuSettings.musicVolume));
 	createXMLSetting("sfxVolume", "Sound Effects Volume", toStr(EmuSettings.sfxVolume));
 	createXMLSetting("rumble", "Rumble", BtoStr(EmuSettings.rumble));
+	createXMLSetting("stickPointer", "Left Stick Pointer", BtoStr(EmuSettings.stickPointer));
 	createXMLSetting("language", "Language", toStr(EmuSettings.language));
 	createXMLSetting("previewImage", "Preview Image", toStr(EmuSettings.previewImage));
 	createXMLSetting("browserView", "Game List View", toStr(EmuSettings.browserView));
@@ -459,6 +460,7 @@ decodePrefsData ()
 	loadXMLSetting(&EmuSettings.musicVolume, "musicVolume");
 	loadXMLSetting(&EmuSettings.sfxVolume, "sfxVolume");
 	loadXMLSetting(&EmuSettings.rumble, "rumble");
+	loadXMLSetting(&EmuSettings.stickPointer, "stickPointer");
 	loadXMLSetting(&EmuSettings.language, "language");
 	loadXMLSetting(&EmuSettings.previewImage, "previewImage");
 	loadXMLSetting(&EmuSettings.browserView, "browserView");
@@ -664,6 +666,7 @@ void DefaultSettings()
 	EmuSettings.musicVolume = 20;
 	EmuSettings.sfxVolume = 40;
 	EmuSettings.rumble = true;
+	EmuSettings.stickPointer = true;
 	EmuSettings.previewImage = PREVIEWIMAGE_COVER;
 	EmuSettings.browserView = BROWSERVIEW_LIST;
 	

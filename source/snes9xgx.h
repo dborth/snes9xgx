@@ -129,6 +129,8 @@ enum {
 	GAMEPAD_MENU_TOGGLE_DEFAULT = 0,
 	GAMEPAD_MENU_TOGGLE_HOME_RIGHTSTICK,
 	GAMEPAD_MENU_TOGGLE_LRSTART_12PLUS,
+	GAMEPAD_MENU_TOGGLE_L3R3,
+	GAMEPAD_MENU_TOGGLE_PLUSMINUS,
 	GAMEPAD_MENU_TOGGLE_LENGTH
 };
 
@@ -175,6 +177,9 @@ enum {
 	TURBO_BUTTON_2,
 	TURBO_BUTTON_PLUS,
 	TURBO_BUTTON_MINUS,
+	TURBO_BUTTON_L3,
+	TURBO_BUTTON_R3,
+	TURBO_BUTTON_LENGTH
 };
 
 enum {
@@ -236,6 +241,7 @@ struct SEmuSettings{
 	int		musicVolume;
 	int		sfxVolume;
 	bool	rumble;
+	bool	stickPointer; // the left stick moves a pointer in the menu
 	int		language;
 	int		previewImage;
 	int		browserView;	// BROWSERVIEW_*

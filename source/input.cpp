@@ -722,6 +722,25 @@ static void decodepad (int chan, int emuChan)
 	}
 }
 
+//! Whether this controller has both stick clicks
+static bool HasStickClicks(const InputPadData& pad)
+{
+#if defined(HW_RVL) || defined(HW_DOL)
+	(void)pad;
+	return false; // the GameCube / Wii input driver reports no stick clicks
+#else
+	return pad.hw_connected[INPUT_HW_WUPC] || pad.hw_connected[INPUT_HW_DRC] || pad.hw_connected[INPUT_HW_SWITCH_PRO] ||
+		pad.hw_connected[INPUT_HW_SWITCH_JOYCONS] || pad.hw_connected[INPUT_HW_GAMEPAD];
+#endif
+}
+
+//! Whether this controller has both Plus and Minus (Start and Select)
+static bool HasPlusAndMinus(const InputPadData& pad)
+{
+	return pad.hw_connected[INPUT_HW_WIIMOTE] || pad.hw_connected[INPUT_HW_CLASSIC] || HasStickClicks(pad) ||
+		pad.hw_connected[INPUT_HW_WUPC] || pad.hw_connected[INPUT_HW_DRC];
+}
+
 bool isMenuRequested()
 {
 	for(int i=0; i<4; i++)
@@ -746,17 +765,36 @@ bool isMenuRequested()
 			lPlusRPlusStart = true;
 		bool oneTwoPlus = (pad.buttons_h & INPUT_BTN_1) && (pad.buttons_h & INPUT_BTN_2) && (pad.buttons_h & INPUT_BTN_PLUS);
 
-		if (EmuSettings.gamepadMenuToggle == GAMEPAD_MENU_TOGGLE_HOME_RIGHTSTICK)
+		const uint32_t sticks = INPUT_THUMB_L | INPUT_THUMB_R;
+		const uint32_t startSelect = INPUT_BTN_PLUS | INPUT_BTN_MINUS;
+		const bool l3PlusR3 = (pad.buttons_h & sticks) == sticks;
+		const bool plusMinus = (pad.buttons_h & startSelect) == startSelect;
+
+		// A combination chosen on its own must not lock out a controller that can't make it
+		int toggle = EmuSettings.gamepadMenuToggle;
+		if ((toggle == GAMEPAD_MENU_TOGGLE_L3R3 && !HasStickClicks(pad)) ||
+			(toggle == GAMEPAD_MENU_TOGGLE_PLUSMINUS && !HasPlusAndMinus(pad)))
+			toggle = GAMEPAD_MENU_TOGGLE_DEFAULT;
+
+		if (toggle == GAMEPAD_MENU_TOGGLE_HOME_RIGHTSTICK)
 		{
 			if (rightStickLeft || homePressed) return true;
 		}
-		else if (EmuSettings.gamepadMenuToggle == GAMEPAD_MENU_TOGGLE_LRSTART_12PLUS)
+		else if (toggle == GAMEPAD_MENU_TOGGLE_LRSTART_12PLUS)
 		{
 			if (lPlusRPlusStart || oneTwoPlus) return true;
 		}
-		else // All toggle options enabled
+		else if (toggle == GAMEPAD_MENU_TOGGLE_L3R3)
 		{
-			if (rightStickLeft || homePressed || lPlusRPlusStart || oneTwoPlus) return true;
+			if (l3PlusR3) return true;
+		}
+		else if (toggle == GAMEPAD_MENU_TOGGLE_PLUSMINUS)
+		{
+			if (plusMinus) return true;
+		}
+		else // All toggle options enabled (Plus+Minus is opt-in: games use it)
+		{
+			if (rightStickLeft || homePressed || lPlusRPlusStart || oneTwoPlus || l3PlusR3) return true;
 		}
 	}
 	return false;
@@ -803,6 +841,10 @@ bool IsTurboModeInputPressed()
 			return (pad.buttons_h & INPUT_BTN_PLUS);
 		case TURBO_BUTTON_MINUS:
 			return (pad.buttons_h & INPUT_BTN_MINUS);
+		case TURBO_BUTTON_L3:
+			return (pad.buttons_h & INPUT_THUMB_L);
+		case TURBO_BUTTON_R3:
+			return (pad.buttons_h & INPUT_THUMB_R);
 		default:
 			return false;
 	}

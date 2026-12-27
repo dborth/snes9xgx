@@ -402,6 +402,7 @@ void NxInputDriver::update() {
 		// which wins if both are due.
 		static constexpr int kTapOnFrames = 1;
 		static constexpr int kTapGapFrames = 3;
+		static constexpr float kMenuAmplitude = 0.15f;
 		static constexpr float kTapAmplitude = 0.2f;
 
 		if (tapPending[i]) {
@@ -422,6 +423,6 @@ void NxInputDriver::update() {
 		const bool motorOn = (menuWantRumble || tapWant) && isRumbleEnabled();
 
 		refreshVibrationDevices(i);
-		sendVibration(i, motorOn, menuWantRumble ? 0.4f : kTapAmplitude);
+		sendVibration(i, motorOn, menuWantRumble ? kMenuAmplitude : kTapAmplitude);
 	}
 }

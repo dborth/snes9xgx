@@ -42,6 +42,8 @@ GuiOptionBrowser::GuiOptionBrowser(int w, int h, OptionList * l)
 	selectable = true;
 	listOffset = this->findMenuItem(-1, 1);
 	listChanged = true; // trigger an initial list update
+	steppedOption = -1;
+	steppedDir = 0;
 	selectedItem = 0;
 	focus = 0; // allow focus
 	visibleCount = 0;
@@ -277,6 +279,7 @@ void GuiOptionBrowser::resetState()
 		state = STATE::DEFAULT;
 		stateChan = -1;
 	}
+	steppedOption = -1;
 
 	for(int i=0; i<OPTION_PAGESIZE; i++)
 	{
@@ -296,6 +299,20 @@ int GuiOptionBrowser::getClickedOption()
 			break;
 		}
 	}
+	return found;
+}
+
+int GuiOptionBrowser::getChangedOption(int & step)
+{
+	step = 0;
+	int found = getClickedOption();
+
+	if(found < 0 && steppedOption >= 0)
+	{
+		found = steppedOption;
+		step = steppedDir;
+	}
+	steppedOption = -1;
 	return found;
 }
 
@@ -577,6 +594,12 @@ void GuiOptionBrowser::update(InputController * controller)
 			}
 		}
 		arrowUpBtn->resetState();
+	}
+	else if((controller->left() || controller->right()) &&
+		optionBtn[selectedItem]->getState() == STATE::SELECTED)
+	{
+		steppedOption = optionIndex[selectedItem];
+		steppedDir = controller->right() ? 1 : -1;
 	}
 
 	if(updateCB)
