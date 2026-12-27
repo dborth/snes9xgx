@@ -103,6 +103,9 @@ msgstr "Enheten hittades inte!"
 msgid "Gamepad"
 msgstr "Handkontroll"
 
+msgid "Home"
+msgstr "Hem"
+
 msgid "Home Folder"
 msgstr "Hemmapp"
 
@@ -115,6 +118,15 @@ msgstr "Tangentbord + mus"
 msgid "Left Stick Pointer"
 msgstr "Pekare med vänster spak"
 
+msgid "Network is not available."
+msgstr "Nätverket är inte tillgängligt."
+
+msgid "Network share did not respond."
+msgstr "Nätverksutdelningen svarade inte."
+
+msgid "Network share host/name is blank."
+msgstr "Värd/namn för nätverksutdelningen är tomt."
+
 msgid "Network shares are not available on Linux."
 msgstr "Nätverksutdelningar är inte tillgängliga i Linux."
 
@@ -126,6 +138,9 @@ msgstr "Servern svarade inte."
 
 msgid "Unable to connect to the share."
 msgstr "Det gick inte att ansluta till utdelningen."
+
+msgid "Unknown network share error."
+msgstr "Okänt fel med nätverksutdelningen."
 
 msgid "under the terms of the GNU General Public License (GPL) Version 2."
 msgstr "under villkoren i GNU General Public License (GPL) version 2."

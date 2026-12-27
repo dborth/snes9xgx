@@ -184,6 +184,9 @@ msgstr "Alemán"
 msgid "Go Back"
 msgstr "Volver"
 
+msgid "Home"
+msgstr "Personal"
+
 msgid "Home Folder"
 msgstr "Carpeta personal"
 
@@ -264,6 +267,15 @@ msgstr "Red"
 
 msgid "Network Share"
 msgstr "Red Compartida"
+
+msgid "Network is not available."
+msgstr "La red no está disponible."
+
+msgid "Network share did not respond."
+msgstr "La red compartida no respondió."
+
+msgid "Network share host/name is blank."
+msgstr "El servidor o nombre de la red compartida está vacío."
 
 msgid "Network shares are not available on Linux."
 msgstr "Las redes compartidas no están disponibles en Linux."
@@ -447,6 +459,9 @@ msgstr "No se pudo conectar al recurso compartido."
 
 msgid "Unable to initialize network!"
 msgstr "¡No se puede iniciar la red!"
+
+msgid "Unknown network share error."
+msgstr "Error desconocido de la red compartida."
 
 msgid "Unrecognized DVD format."
 msgstr "Formato de DVD no reconocido."

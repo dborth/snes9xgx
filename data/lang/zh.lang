@@ -133,6 +133,9 @@ msgstr "DVD 光盘"
 msgid "Gamepad"
 msgstr "游戏手柄"
 
+msgid "Home"
+msgstr "主目录"
+
 msgid "Home Folder"
 msgstr "主目录"
 
@@ -145,6 +148,15 @@ msgstr "键盘 + 鼠标"
 msgid "Left Stick Pointer"
 msgstr "左摇杆指针"
 
+msgid "Network is not available."
+msgstr "网络不可用。"
+
+msgid "Network share did not respond."
+msgstr "网络共享没有响应。"
+
+msgid "Network share host/name is blank."
+msgstr "网络共享的主机/名称为空。"
+
 msgid "Network shares are not available on Linux."
 msgstr "Linux 上无法使用网络共享。"
 
@@ -156,6 +168,9 @@ msgstr "服务器没有响应。"
 
 msgid "Unable to connect to the share."
 msgstr "无法连接到共享。"
+
+msgid "Unknown network share error."
+msgstr "未知的网络共享错误。"
 
 msgid "eke-eke, others"
 msgstr "duxiuxing/snes9xgx-cn"

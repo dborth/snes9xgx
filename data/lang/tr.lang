@@ -163,6 +163,9 @@ msgstr "Almanca"
 msgid "Go Back"
 msgstr "Geri Dön"
 
+msgid "Home"
+msgstr "Ana"
+
 msgid "Home Folder"
 msgstr "Ana Klasör"
 
@@ -249,6 +252,15 @@ msgstr "Ağ"
 
 msgid "Network Share"
 msgstr "Ağ Paylaşımı"
+
+msgid "Network is not available."
+msgstr "Ağ kullanılamıyor."
+
+msgid "Network share did not respond."
+msgstr "Ağ paylaşımı yanıt vermedi."
+
+msgid "Network share host/name is blank."
+msgstr "Ağ paylaşımının sunucu/ad alanı boş."
 
 msgid "Network shares are not available on Linux."
 msgstr "Ağ paylaşımları Linux'ta kullanılamıyor."
@@ -444,6 +456,9 @@ msgstr "Enstantane açılamıyor!"
 
 msgid "Unknown file type!"
 msgstr "Tanınmayan dosya türü!"
+
+msgid "Unknown network share error."
+msgstr "Bilinmeyen ağ paylaşımı hatası."
 
 msgid "Unrecognized DVD format."
 msgstr "Desteklenmeyen DVD formatı."

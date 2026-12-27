@@ -187,6 +187,9 @@ msgstr "독일어"
 msgid "Go Back"
 msgstr "뒤로 가기"
 
+msgid "Home"
+msgstr "홈"
+
 msgid "Home Folder"
 msgstr "홈 폴더"
 
@@ -267,6 +270,15 @@ msgstr "네트워크"
 
 msgid "Network Share"
 msgstr "네트워크 공유"
+
+msgid "Network is not available."
+msgstr "네트워크를 사용할 수 없습니다."
+
+msgid "Network share did not respond."
+msgstr "네트워크 공유가 응답하지 않습니다."
+
+msgid "Network share host/name is blank."
+msgstr "네트워크 공유의 호스트/이름이 비어 있습니다."
 
 msgid "Network shares are not available on Linux."
 msgstr "Linux에서는 네트워크 공유를 사용할 수 없습니다."
@@ -450,6 +462,9 @@ msgstr "공유에 접속할 수 없습니다."
 
 msgid "Unable to initialize network!"
 msgstr "네트워크 초기화 할 수 없습니다!"
+
+msgid "Unknown network share error."
+msgstr "알 수 없는 네트워크 공유 오류입니다."
 
 msgid "Unrecognized DVD format."
 msgstr "인식할 수 없는 DVD 형식입니다."

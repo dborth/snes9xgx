@@ -106,6 +106,9 @@ msgstr "Dispositivo não foi encontrado!"
 msgid "Gamepad"
 msgstr "Controle"
 
+msgid "Home"
+msgstr "Pessoal"
+
 msgid "Home Folder"
 msgstr "Pasta pessoal"
 
@@ -118,6 +121,15 @@ msgstr "Teclado + mouse"
 msgid "Left Stick Pointer"
 msgstr "Ponteiro no analógico esq."
 
+msgid "Network is not available."
+msgstr "A rede não está disponível."
+
+msgid "Network share did not respond."
+msgstr "O compartilhamento de rede não respondeu."
+
+msgid "Network share host/name is blank."
+msgstr "O host/nome do compartilhamento de rede está em branco."
+
 msgid "Network shares are not available on Linux."
 msgstr "O compartilhamento de rede não está disponível no Linux."
 
@@ -129,6 +141,9 @@ msgstr "O servidor não respondeu."
 
 msgid "Unable to connect to the share."
 msgstr "Não foi possível conectar ao compartilhamento."
+
+msgid "Unknown network share error."
+msgstr "Erro desconhecido no compartilhamento de rede."
 
 msgid "under the terms of the GNU General Public License (GPL) Version 2."
 msgstr "Sob os termos da Licença Pública Geral GNU (GPL) Versão 2."

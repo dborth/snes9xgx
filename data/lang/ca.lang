@@ -163,6 +163,9 @@ msgstr "Alemany"
 msgid "Go Back"
 msgstr "Tornar"
 
+msgid "Home"
+msgstr "Personal"
+
 msgid "Home Folder"
 msgstr "Carpeta personal"
 
@@ -249,6 +252,15 @@ msgstr "Xarxa"
 
 msgid "Network Share"
 msgstr "Xarxa compartida"
+
+msgid "Network is not available."
+msgstr "La xarxa no està disponible."
+
+msgid "Network share did not respond."
+msgstr "La xarxa compartida no respon."
+
+msgid "Network share host/name is blank."
+msgstr "El servidor o el nom de la xarxa compartida és buit."
 
 msgid "Network shares are not available on Linux."
 msgstr "La xarxa compartida no està disponible a Linux."
@@ -435,6 +447,9 @@ msgstr "Impossible obrir imatge!"
 
 msgid "Unknown file type!"
 msgstr "Fitxer desconegut!"
+
+msgid "Unknown network share error."
+msgstr "Error desconegut de la xarxa compartida."
 
 msgid "Unrecognized DVD format."
 msgstr "Format de DVD desconegut."

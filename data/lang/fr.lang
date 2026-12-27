@@ -103,6 +103,9 @@ msgstr "Lecteur introuvable !"
 msgid "Gamepad"
 msgstr "Manette"
 
+msgid "Home"
+msgstr "Personnel"
+
 msgid "Home Folder"
 msgstr "Dossier personnel"
 
@@ -115,6 +118,15 @@ msgstr "Clavier + souris"
 msgid "Left Stick Pointer"
 msgstr "Pointeur au stick gauche"
 
+msgid "Network is not available."
+msgstr "Le réseau n'est pas disponible."
+
+msgid "Network share did not respond."
+msgstr "Le partage réseau n'a pas répondu."
+
+msgid "Network share host/name is blank."
+msgstr "L'hôte ou le nom du partage réseau est vide."
+
 msgid "Network shares are not available on Linux."
 msgstr "Les partages réseau ne sont pas disponibles sous Linux."
 
@@ -126,6 +138,9 @@ msgstr "Le serveur n'a pas répondu."
 
 msgid "Unable to connect to the share."
 msgstr "Impossible de se connecter au partage."
+
+msgid "Unknown network share error."
+msgstr "Erreur de partage réseau inconnue."
 
 msgid "under the terms of the GNU General Public License (GPL) Version 2."
 msgstr "sous les termes de la licence publique générale GNU (GPL) version 2."

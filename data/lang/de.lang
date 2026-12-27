@@ -163,6 +163,9 @@ msgstr "Deutsch"
 msgid "Go Back"
 msgstr "Zurück"
 
+msgid "Home"
+msgstr "Home"
+
 msgid "Home Folder"
 msgstr "Home-Ordner"
 
@@ -249,6 +252,15 @@ msgstr "Netzwerk"
 
 msgid "Network Share"
 msgstr "Netzwerk Share"
+
+msgid "Network is not available."
+msgstr "Netzwerk ist nicht verfügbar."
+
+msgid "Network share did not respond."
+msgstr "Netzwerk Share antwortet nicht."
+
+msgid "Network share host/name is blank."
+msgstr "Host/Name des Netzwerk Shares ist leer."
 
 msgid "Network shares are not available on Linux."
 msgstr "Netzwerk Shares sind unter Linux nicht verfügbar."
@@ -435,6 +447,9 @@ msgstr "Schnappschuss konnte nicht geöffnet werden!"
 
 msgid "Unknown file type!"
 msgstr "Unbekannter Dateityp!"
+
+msgid "Unknown network share error."
+msgstr "Unbekannter Netzwerk Share Fehler."
 
 msgid "Unrecognized DVD format."
 msgstr "Unbekanntes DVD Format."

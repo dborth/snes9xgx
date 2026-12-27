@@ -1299,7 +1299,7 @@ static void BuildListContext(char * text, size_t textSize, int * position, int *
 		rest = end;
 	}
 
-	snprintf(text, textSize, "%s", name ? name : (prefix ? prefix : ""));
+	snprintf(text, textSize, "%s", name ? Tr(name) : (prefix ? prefix : ""));
 	if(count > 2)
 		snprintf(text + strlen(text), textSize - strlen(text), " / ..");
 	for(int i = (count > 2 ? count - 2 : 0); i < count; i++)

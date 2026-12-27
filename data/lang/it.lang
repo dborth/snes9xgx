@@ -163,6 +163,9 @@ msgstr "Tedesco"
 msgid "Go Back"
 msgstr "Torna Indietro"
 
+msgid "Home"
+msgstr "Home"
+
 msgid "Home Folder"
 msgstr "Cartella Home"
 
@@ -249,6 +252,15 @@ msgstr "Rete"
 
 msgid "Network Share"
 msgstr "Condivisione Rete"
+
+msgid "Network is not available."
+msgstr "Rete non disponibile."
+
+msgid "Network share did not respond."
+msgstr "La condivisione di rete non risponde."
+
+msgid "Network share host/name is blank."
+msgstr "Host o nome della condivisione di rete vuoto."
 
 msgid "Network shares are not available on Linux."
 msgstr "Le condivisioni di rete non sono disponibili su Linux."
@@ -441,6 +453,9 @@ msgstr "Impossibile aprire lo snapshot!"
 
 msgid "Unknown file type!"
 msgstr "Tipo di file sconosciuto!"
+
+msgid "Unknown network share error."
+msgstr "Errore di condivisione sconosciuto."
 
 msgid "Unrecognized DVD format."
 msgstr "Formato DVD non riconosciuto!"
