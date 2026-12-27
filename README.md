@@ -422,7 +422,7 @@ The **General Mappings** screen (reached from Button Mappings) also lets you con
 |---|---|
 | **Turbo Mode** | On/off |
 | **Turbo Mode Button** | Which button/combo triggers Turbo Mode while held (see [Turbo Mode](#turbo-mode)); the default is the right stick (a click of the stick on a single Joy-Con) |
-| **Menu Toggle** | Which button/combo brings up the in-game menu. The default accepts all of them: **Home**, **right stick left**, **L + R + Start/+**, and on Wiimotes **1 + 2 + +**. Home does not exist on Switch, where the other combinations are used (a single left Joy-Con uses **L + R + −**) |
+| **Menu Toggle** | Which button/combo brings up the in-game menu. The default accepts all of them: **Home**, **right stick left**, **L + R + Start/+**, and on Wiimotes **1 + 2 + +**. Home does not exist on Switch, where the other combinations are used (a single left Joy-Con uses **L + R + −**). **ZL + ZR** can be chosen instead of the default; a controller without both, such as a single Joy-Con, keeps the default combinations |
 | **Map ABXY to Right Stick** | Lets a right analog stick substitute for the face buttons |
 
 ### Video

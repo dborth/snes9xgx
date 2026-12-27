@@ -3306,7 +3306,7 @@ static bool MenuToggleAvailable(int toggle)
 		return false;
 #endif
 #ifdef HW_DOL
-	if(toggle == GAMEPAD_MENU_TOGGLE_PLUSMINUS)
+	if(toggle == GAMEPAD_MENU_TOGGLE_PLUSMINUS || toggle == GAMEPAD_MENU_TOGGLE_ZLZR)
 		return false;
 #endif
 	return true;
@@ -3818,6 +3818,12 @@ static int MenuSettingsGeneralMappings()
 					sprintf (options.value[2], "Start+Select"); break;
 #else
 					sprintf (options.value[2], "Plus+Minus"); break;
+#endif
+				case GAMEPAD_MENU_TOGGLE_ZLZR:
+#ifdef __linux__
+					sprintf (options.value[2], "L2+R2"); break;
+#else
+					sprintf (options.value[2], "ZL+ZR"); break;
 #endif
 			}
 

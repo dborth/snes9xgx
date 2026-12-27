@@ -734,6 +734,14 @@ static bool HasStickClicks(const InputPadData& pad)
 #endif
 }
 
+//! Whether this controller has both ZL and ZR. A single Joy-Con does not
+static bool HasZLAndZR(const InputPadData& pad)
+{
+	return pad.hw_connected[INPUT_HW_SWITCH_PRO] || pad.hw_connected[INPUT_HW_SWITCH_JOYCONS] ||
+		pad.hw_connected[INPUT_HW_CLASSIC] || pad.hw_connected[INPUT_HW_WUPC] ||
+		pad.hw_connected[INPUT_HW_DRC] || pad.hw_connected[INPUT_HW_GAMEPAD];
+}
+
 //! Whether this controller has both Plus and Minus (Start and Select)
 static bool HasPlusAndMinus(const InputPadData& pad)
 {
@@ -769,11 +777,14 @@ bool isMenuRequested()
 		const uint32_t startSelect = INPUT_BTN_PLUS | INPUT_BTN_MINUS;
 		const bool l3PlusR3 = (pad.buttons_h & sticks) == sticks;
 		const bool plusMinus = (pad.buttons_h & startSelect) == startSelect;
+		const uint32_t zTriggers = INPUT_TRIGGER_ZL | INPUT_TRIGGER_ZR;
+		const bool zlPlusZr = (pad.buttons_h & zTriggers) == zTriggers;
 
 		// A combination chosen on its own must not lock out a controller that can't make it
 		int toggle = EmuSettings.gamepadMenuToggle;
 		if ((toggle == GAMEPAD_MENU_TOGGLE_L3R3 && !HasStickClicks(pad)) ||
-			(toggle == GAMEPAD_MENU_TOGGLE_PLUSMINUS && !HasPlusAndMinus(pad)))
+			(toggle == GAMEPAD_MENU_TOGGLE_PLUSMINUS && !HasPlusAndMinus(pad)) ||
+			(toggle == GAMEPAD_MENU_TOGGLE_ZLZR && !HasZLAndZR(pad)))
 			toggle = GAMEPAD_MENU_TOGGLE_DEFAULT;
 
 		if (toggle == GAMEPAD_MENU_TOGGLE_HOME_RIGHTSTICK)
@@ -792,7 +803,11 @@ bool isMenuRequested()
 		{
 			if (plusMinus) return true;
 		}
-		else // All toggle options enabled (Plus+Minus is opt-in: games use it)
+		else if (toggle == GAMEPAD_MENU_TOGGLE_ZLZR)
+		{
+			if (zlPlusZr) return true;
+		}
+		else // All toggle options enabled (Plus+Minus and ZL+ZR are opt-in: games can use them)
 		{
 			if (rightStickLeft || homePressed || lPlusRPlusStart || oneTwoPlus || l3PlusR3) return true;
 		}
