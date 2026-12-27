@@ -103,6 +103,9 @@ msgstr "Abajo"
 msgid "DOWN"
 msgstr "ABAJO"
 
+msgid "Drive not found!"
+msgstr "¡Unidad no encontrada!"
+
 msgid "Dutch"
 msgstr "Holandés"
 
@@ -172,14 +175,23 @@ msgstr "Configuración - Vídeo"
 msgid "GameCube Controller"
 msgstr "Control de GameCube"
 
+msgid "Gamepad"
+msgstr "Mando"
+
 msgid "German"
 msgstr "Alemán"
 
 msgid "Go Back"
 msgstr "Volver"
 
+msgid "Home Folder"
+msgstr "Carpeta personal"
+
 msgid "Horizontal"
 msgstr "Horizontal"
+
+msgid "Host and share must be filled in."
+msgstr "Debes indicar el servidor y el recurso compartido."
 
 msgid "Information"
 msgstr "Información"
@@ -193,6 +205,9 @@ msgstr "Italiano"
 msgid "Japanese"
 msgstr "Japonés"
 
+msgid "Keyboard + Mouse"
+msgstr "Teclado + ratón"
+
 msgid "Korean"
 msgstr "Coreano"
 
@@ -204,6 +219,9 @@ msgstr "Izquierda"
 
 msgid "LEFT"
 msgstr "IZQUIERDA"
+
+msgid "Left Stick Pointer"
+msgstr "Puntero con palanca izq."
 
 msgid "Load"
 msgstr "Cargar"
@@ -246,6 +264,9 @@ msgstr "Red"
 
 msgid "Network Share"
 msgstr "Red Compartida"
+
+msgid "Network shares are not available on Linux."
+msgstr "Las redes compartidas no están disponibles en Linux."
 
 msgid "New"
 msgstr "Nuevo"
@@ -415,8 +436,14 @@ msgstr "El IOS actual ha sido alterado (falso firmado). La funcionalidad y/o la 
 msgid "The current IOS is unsupported. Functionality and/or stability may be adversely affected."
 msgstr "El IOS actual no es compatible. La funcionalidad y/o la estabilidad pueden verse afectadas negativamente."
 
+msgid "The server did not answer."
+msgstr "El servidor no respondió."
+
 msgid "Turkish"
 msgstr "Turco"
+
+msgid "Unable to connect to the share."
+msgstr "No se pudo conectar al recurso compartido."
 
 msgid "Unable to initialize network!"
 msgstr "¡No se puede iniciar la red!"

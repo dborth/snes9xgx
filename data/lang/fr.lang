@@ -97,8 +97,35 @@ msgstr "Le nom du répertoire est trop long !"
 msgid "Disabled"
 msgstr "Désactivé"
 
+msgid "Drive not found!"
+msgstr "Lecteur introuvable !"
+
+msgid "Gamepad"
+msgstr "Manette"
+
+msgid "Home Folder"
+msgstr "Dossier personnel"
+
+msgid "Host and share must be filled in."
+msgstr "L'hôte et le partage doivent être renseignés."
+
+msgid "Keyboard + Mouse"
+msgstr "Clavier + souris"
+
+msgid "Left Stick Pointer"
+msgstr "Pointeur au stick gauche"
+
+msgid "Network shares are not available on Linux."
+msgstr "Les partages réseau ne sont pas disponibles sous Linux."
+
 msgid "SAVE MODE"
 msgstr "MODE DE SAUVEGARDE"
+
+msgid "The server did not answer."
+msgstr "Le serveur n'a pas répondu."
+
+msgid "Unable to connect to the share."
+msgstr "Impossible de se connecter au partage."
 
 msgid "under the terms of the GNU General Public License (GPL) Version 2."
 msgstr "sous les termes de la licence publique générale GNU (GPL) version 2."

@@ -97,8 +97,35 @@ msgstr "Katalognamnet är för långt!"
 msgid "Disabled"
 msgstr "Inaktiverad"
 
+msgid "Drive not found!"
+msgstr "Enheten hittades inte!"
+
+msgid "Gamepad"
+msgstr "Handkontroll"
+
+msgid "Home Folder"
+msgstr "Hemmapp"
+
+msgid "Host and share must be filled in."
+msgstr "Värd och utdelning måste fyllas i."
+
+msgid "Keyboard + Mouse"
+msgstr "Tangentbord + mus"
+
+msgid "Left Stick Pointer"
+msgstr "Pekare med vänster spak"
+
+msgid "Network shares are not available on Linux."
+msgstr "Nätverksutdelningar är inte tillgängliga i Linux."
+
 msgid "SAVE MODE"
 msgstr "SPARLÄGE"
+
+msgid "The server did not answer."
+msgstr "Servern svarade inte."
+
+msgid "Unable to connect to the share."
+msgstr "Det gick inte att ansluta till utdelningen."
 
 msgid "under the terms of the GNU General Public License (GPL) Version 2."
 msgstr "under villkoren i GNU General Public License (GPL) version 2."

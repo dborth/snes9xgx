@@ -106,6 +106,9 @@ msgstr "아래쪽"
 msgid "DOWN"
 msgstr "아래쪽"
 
+msgid "Drive not found!"
+msgstr "드라이브를 찾을 수 없습니다!"
+
 msgid "Dutch"
 msgstr "네덜란드어"
 
@@ -175,14 +178,23 @@ msgstr "게임 설정 - 비디오"
 msgid "GameCube Controller"
 msgstr "게임큐브 컨트롤러"
 
+msgid "Gamepad"
+msgstr "게임패드"
+
 msgid "German"
 msgstr "독일어"
 
 msgid "Go Back"
 msgstr "뒤로 가기"
 
+msgid "Home Folder"
+msgstr "홈 폴더"
+
 msgid "Horizontal"
 msgstr "수평"
+
+msgid "Host and share must be filled in."
+msgstr "호스트와 공유 이름을 입력해야 합니다."
 
 msgid "Information"
 msgstr "정보"
@@ -196,6 +208,9 @@ msgstr "이탈리아어"
 msgid "Japanese"
 msgstr "일본어"
 
+msgid "Keyboard + Mouse"
+msgstr "키보드 + 마우스"
+
 msgid "Korean"
 msgstr "한국어"
 
@@ -207,6 +222,9 @@ msgstr "왼쪽"
 
 msgid "LEFT"
 msgstr "왼쪽"
+
+msgid "Left Stick Pointer"
+msgstr "왼쪽 스틱 포인터"
 
 msgid "Load"
 msgstr "불러오기"
@@ -249,6 +267,9 @@ msgstr "네트워크"
 
 msgid "Network Share"
 msgstr "네트워크 공유"
+
+msgid "Network shares are not available on Linux."
+msgstr "Linux에서는 네트워크 공유를 사용할 수 없습니다."
 
 msgid "New"
 msgstr "새로 만들기"
@@ -418,8 +439,14 @@ msgstr "현재 IOS는 (가짜 서명) 변경되었습니다. 기능 및 안정�
 msgid "The current IOS is unsupported. Functionality and/or stability may be adversely affected."
 msgstr "현재 IOS는 지원하지 않습니다. 기능 및 안정성에 부정적인 영향을 줄 수 있습니다."
 
+msgid "The server did not answer."
+msgstr "서버가 응답하지 않습니다."
+
 msgid "Turkish"
 msgstr "터키어"
+
+msgid "Unable to connect to the share."
+msgstr "공유에 접속할 수 없습니다."
 
 msgid "Unable to initialize network!"
 msgstr "네트워크 초기화 할 수 없습니다!"

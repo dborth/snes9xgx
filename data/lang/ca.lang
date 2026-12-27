@@ -88,6 +88,9 @@ msgstr "Avall"
 msgid "DOWN"
 msgstr "AVALL"
 
+msgid "Drive not found!"
+msgstr "No trobo la unitat!"
+
 msgid "Dutch"
 msgstr "Holandès"
 
@@ -151,14 +154,23 @@ msgstr "Configuració - Vídeo"
 msgid "GameCube Controller"
 msgstr "Comandament Gamecube"
 
+msgid "Gamepad"
+msgstr "Comandament"
+
 msgid "German"
 msgstr "Alemany"
 
 msgid "Go Back"
 msgstr "Tornar"
 
+msgid "Home Folder"
+msgstr "Carpeta personal"
+
 msgid "Horizontal"
 msgstr "Horitzontal"
+
+msgid "Host and share must be filled in."
+msgstr "Cal indicar el servidor i el recurs compartit."
 
 msgid "Information"
 msgstr "Informació"
@@ -174,6 +186,9 @@ msgstr "Japonès"
 
 msgid "Justifier"
 msgstr "Justifier"
+
+msgid "Keyboard + Mouse"
+msgstr "Teclat + ratolí"
 
 msgid "Korean"
 msgstr "Coreà"
@@ -192,6 +207,9 @@ msgstr "ESQUERRA"
 
 msgid "Left Button"
 msgstr "Botó esquerre"
+
+msgid "Left Stick Pointer"
+msgstr "Punter amb palanca esq."
 
 msgid "Load"
 msgstr "Carregar"
@@ -231,6 +249,9 @@ msgstr "Xarxa"
 
 msgid "Network Share"
 msgstr "Xarxa compartida"
+
+msgid "Network shares are not available on Linux."
+msgstr "La xarxa compartida no està disponible a Linux."
 
 msgid "New"
 msgstr "Nou"
@@ -399,6 +420,12 @@ msgstr "Castellà"
 
 msgid "Superscope"
 msgstr "SuperScope"
+
+msgid "The server did not answer."
+msgstr "El servidor no ha respost."
+
+msgid "Unable to connect to the share."
+msgstr "No s'ha pogut connectar al recurs compartit."
 
 msgid "Unable to initialize network!"
 msgstr "Impossible iniciar la xarxa!"

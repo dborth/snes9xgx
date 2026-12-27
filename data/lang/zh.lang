@@ -121,14 +121,41 @@ msgstr "下"
 msgid "DOWN"
 msgstr "下"
 
+msgid "Drive not found!"
+msgstr "未找到驱动器！"
+
 msgid "Dutch"
 msgstr "荷兰语"
 
 msgid "DVD"
 msgstr "DVD 光盘"
 
+msgid "Gamepad"
+msgstr "游戏手柄"
+
+msgid "Home Folder"
+msgstr "主目录"
+
+msgid "Host and share must be filled in."
+msgstr "必须填写主机和共享名称。"
+
+msgid "Keyboard + Mouse"
+msgstr "键盘 + 鼠标"
+
+msgid "Left Stick Pointer"
+msgstr "左摇杆指针"
+
+msgid "Network shares are not available on Linux."
+msgstr "Linux 上无法使用网络共享。"
+
 msgid "SAVE MODE"
 msgstr "存档模式"
+
+msgid "The server did not answer."
+msgstr "服务器没有响应。"
+
+msgid "Unable to connect to the share."
+msgstr "无法连接到共享。"
 
 msgid "eke-eke, others"
 msgstr "duxiuxing/snes9xgx-cn"

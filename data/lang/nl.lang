@@ -88,6 +88,9 @@ msgstr "Omlaag"
 msgid "DOWN"
 msgstr "OMLAAG"
 
+msgid "Drive not found!"
+msgstr "Schijf niet gevonden!"
+
 msgid "Dutch"
 msgstr "Nederlands"
 
@@ -151,14 +154,23 @@ msgstr "Spelinstellingen - Video"
 msgid "GameCube Controller"
 msgstr "GameCube Controller"
 
+msgid "Gamepad"
+msgstr "Gamepad"
+
 msgid "German"
 msgstr "Duits"
 
 msgid "Go Back"
 msgstr "Ga Terug"
 
+msgid "Home Folder"
+msgstr "Thuismap"
+
 msgid "Horizontal"
 msgstr "Horizontaal"
+
+msgid "Host and share must be filled in."
+msgstr "Host en gedeelde map moeten ingevuld zijn."
 
 msgid "Information"
 msgstr "Informatie"
@@ -174,6 +186,9 @@ msgstr "Japans"
 
 msgid "Justifier"
 msgstr "Konami Justifier"
+
+msgid "Keyboard + Mouse"
+msgstr "Toetsenbord + muis"
 
 msgid "Korean"
 msgstr "Koreaans"
@@ -192,6 +207,9 @@ msgstr "LINKS"
 
 msgid "Left Button"
 msgstr "Knop Links"
+
+msgid "Left Stick Pointer"
+msgstr "Aanwijzer linkerstick"
 
 msgid "Load"
 msgstr "Openen"
@@ -231,6 +249,9 @@ msgstr "Netwerk"
 
 msgid "Network Share"
 msgstr "Gedeelde map"
+
+msgid "Network shares are not available on Linux."
+msgstr "Gedeelde mappen zijn niet beschikbaar op Linux."
 
 msgid "New"
 msgstr "Nieuw"
@@ -399,6 +420,12 @@ msgstr "Spaans"
 
 msgid "Superscope"
 msgstr "Superscope"
+
+msgid "The server did not answer."
+msgstr "De server heeft niet geantwoord."
+
+msgid "Unable to connect to the share."
+msgstr "Verbinden met de gedeelde map is mislukt."
 
 msgid "Unable to initialize network!"
 msgstr "Kan netwerk niet initialiseren!"

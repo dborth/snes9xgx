@@ -88,6 +88,9 @@ msgstr "Baixo"
 msgid "DOWN"
 msgstr "BAIXO"
 
+msgid "Drive not found!"
+msgstr "Drive não encontrado!"
+
 msgid "Dutch"
 msgstr "Holandês"
 
@@ -151,14 +154,23 @@ msgstr "Configurações - Vídeo"
 msgid "GameCube Controller"
 msgstr "Comando GameCube"
 
+msgid "Gamepad"
+msgstr "Comando"
+
 msgid "German"
 msgstr "Alemão"
 
 msgid "Go Back"
 msgstr "Voltar"
 
+msgid "Home Folder"
+msgstr "Pasta pessoal"
+
 msgid "Horizontal"
 msgstr "Horizontal"
+
+msgid "Host and share must be filled in."
+msgstr "O anfitrião e a partilha têm de ser preenchidos."
 
 msgid "Information"
 msgstr "Informação"
@@ -174,6 +186,9 @@ msgstr "Japonês"
 
 msgid "Justifier"
 msgstr "Justifier"
+
+msgid "Keyboard + Mouse"
+msgstr "Teclado + rato"
 
 msgid "Korean"
 msgstr "Coreano"
@@ -192,6 +207,9 @@ msgstr "ESQUERDA"
 
 msgid "Left Button"
 msgstr "Botão Esquerdo"
+
+msgid "Left Stick Pointer"
+msgstr "Ponteiro no manípulo esq."
 
 msgid "Load"
 msgstr "Carregar"
@@ -231,6 +249,9 @@ msgstr "Rede"
 
 msgid "Network Share"
 msgstr "Partilha de Rede"
+
+msgid "Network shares are not available on Linux."
+msgstr "As partilhas de rede não estão disponíveis no Linux."
 
 msgid "New"
 msgstr "Novo"
@@ -402,6 +423,12 @@ msgstr "Espanhol"
 
 msgid "Superscope"
 msgstr "SuperScope"
+
+msgid "The server did not answer."
+msgstr "O servidor não respondeu."
+
+msgid "Unable to connect to the share."
+msgstr "Não foi possível ligar à partilha."
 
 msgid "Unable to initialize network!"
 msgstr "Não foi possível iniciar ligação!"
