@@ -5,6 +5,7 @@
  * and audio drivers. Nothing is emulated. When a menu change calls something
  * new, the link fails: add it here.
  ***************************************************************************/
+#include <stdlib.h>
 #include <string.h>
 #include "HostPlatform.h"
 #include "filebrowser.h"
@@ -58,7 +59,13 @@ SCheatData Cheat;
 struct SRTCData RTCData;
 
 bool8 CMemory::Init() { return TRUE; }
-bool8 CMemory::LoadROM(const char *) { SNESROMSize = 0x8000; return TRUE; } // every ROM "loads" (the app reads the size)
+// PREVIEW_CRC=38C9626C makes the loaded game one the database knows (Mario Paint)
+static uint32 PreviewCrc()
+{
+	const char * crc = getenv("PREVIEW_CRC");
+	return crc ? (uint32)strtoul(crc, NULL, 16) : 0;
+}
+bool8 CMemory::LoadROM(const char *) { SNESROMSize = 0x8000; ROMCRC32 = PreviewCrc(); return TRUE; } // every ROM "loads" (the app reads the size)
 void CMemory::ClearSRAM(bool8) {}
 
 void S9xMainLoop() { HostGameFrame(); } // so the app's input handling, and its way back to the menu, runs

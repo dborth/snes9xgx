@@ -25,6 +25,9 @@ msgstr "Détection auto"
 msgid "Automatic (Recommended)"
 msgstr "Automatique (recommandé)"
 
+msgid "Automatic: %s"
+msgstr "Automatique : %s"
+
 msgid "Back"
 msgstr "Retour"
 
@@ -99,6 +102,9 @@ msgstr "Désactivé"
 
 msgid "Drive not found!"
 msgstr "Lecteur introuvable !"
+
+msgid "Follows the game that is loaded."
+msgstr "S’adapte au jeu chargé."
 
 msgid "Gamepad"
 msgstr "Manette"

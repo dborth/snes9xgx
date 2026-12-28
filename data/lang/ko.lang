@@ -28,6 +28,9 @@ msgstr "자동 감지"
 msgid "Automatic (Recommended)"
 msgstr "자동 (추천)"
 
+msgid "Automatic: %s"
+msgstr "자동: %s"
+
 msgid "Back"
 msgstr "뒤로"
 
@@ -156,6 +159,9 @@ msgstr "작업 나가기"
 
 msgid "Failed to connect to network share."
 msgstr "네트워크 공유 접속에 실패하였습니다."
+
+msgid "Follows the game that is loaded."
+msgstr "불러온 게임에 맞춥니다."
 
 msgid "Font file is too large!"
 msgstr "글꼴 파일이 너무 큽니다!"

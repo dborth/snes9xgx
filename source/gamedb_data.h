@@ -3,7 +3,7 @@
 // Accessories: tools/gamedb/devices_snes.txt.
 #pragma once
 
-static const GameProfile gameDbProfiles[] = {
+static const GameDbRecord gameDbProfiles[] = {
 	{ 1, 1, GameDevice::Pad, 0 },
 	{ 4, 2, GameDevice::Pad, 0 },
 	{ 4, 4, GameDevice::Pad, 0 },

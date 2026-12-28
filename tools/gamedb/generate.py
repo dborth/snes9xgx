@@ -96,7 +96,7 @@ def emit(profiles, entries, defaults, commit):
         "// Accessories: tools/gamedb/devices_snes.txt.",
         "#pragma once",
         "",
-        "static const GameProfile gameDbProfiles[] = {",
+        "static const GameDbRecord gameDbProfiles[] = {",
     ]
     out += [f"\t{{ {n}, {pads}, GameDevice::{dev}, {port} }}," for n, pads, dev, port in profiles]
     out += ["};", "", "//! Sorted: CRC32 bits 31-8, then the profile index",

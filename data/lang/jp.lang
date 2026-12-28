@@ -19,6 +19,9 @@ msgstr "自動検出"
 msgid "Automatic (Recommended)"
 msgstr "自動(おすすめ)"
 
+msgid "Automatic: %s"
+msgstr "自動: %s"
+
 msgid "Back"
 msgstr ""
 
@@ -138,6 +141,9 @@ msgstr "接続に失敗しました"
 
 msgid "Fire"
 msgstr "ファイア"
+
+msgid "Follows the game that is loaded."
+msgstr "読み込んだゲームに合わせます。"
 
 msgid "French"
 msgstr "フランス語"

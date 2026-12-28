@@ -16,6 +16,6 @@ const char * ControllerChipValue();
 
 /**
  * Runs the controller popover beside `anchor`, over the screen that is showing (which the caller has disabled), until
- * a choice is made or it is closed. Sets EmuSettings.controller. True if a controller was chosen.
+ * a choice is made or it is closed. Overrides the detected controller, or goes back to it. True if a row was chosen.
  */
 bool ChooseController(const GuiPopover::Anchor& anchor);

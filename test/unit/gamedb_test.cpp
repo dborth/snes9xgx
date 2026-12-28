@@ -6,7 +6,7 @@
 
 static void expect(const char * game, uint32_t crc, int players, int pads, GameDevice device, int port)
 {
-	const GameProfile p = GameDbLookup(crc);
+	const GameDbRecord p = GameDbLookup(crc);
 	if(p.players != players || p.padPorts != pads || p.device != device || p.devicePort != port)
 	{
 		printf("FAIL %s (%08X): got %d players, %d pads, device %d, port %d\n", game, (unsigned)crc,

@@ -29,6 +29,7 @@
 #include "bundle.h"
 #include "filebrowser.h"
 #include "input.h"
+#include "gameprofile.h"
 #include "button_mapping.h"
 #include "drivers/safestr.h"
 #include "libgui/Gui.h"
@@ -619,7 +620,7 @@ void DefaultSettings()
 	sprintf (EmuSettings.artworkFolder, "%s/%s", APPFOLDER, loadFolder[LOADFOLDER_ARTWORK].name); // Path to artwork files
 	EmuSettings.saveMode = SAVEMODE_SNAPSHOT;
 
-	EmuSettings.controller = CTRL_PAD2;
+	GameProfile_UseDetected(); // follows the game that is loaded
 
 	EmuSettings.videoMode = VIDEOMODE_AUTO;
 	EmuSettings.videoBilinearFilter = false;

@@ -25,6 +25,9 @@ msgstr "Auto Detectar"
 msgid "Automatic (Recommended)"
 msgstr "Automático (Recomendado)"
 
+msgid "Automatic: %s"
+msgstr "Automático: %s"
+
 msgid "Back"
 msgstr "Voltar"
 
@@ -102,6 +105,9 @@ msgstr "Desativado"
 
 msgid "Drive not found!"
 msgstr "Dispositivo não foi encontrado!"
+
+msgid "Follows the game that is loaded."
+msgstr "Acompanha o jogo carregado."
 
 msgid "Gamepad"
 msgstr "Controle"

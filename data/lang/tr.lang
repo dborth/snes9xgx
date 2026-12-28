@@ -19,6 +19,9 @@ msgstr "Otomatik Algıla"
 msgid "Automatic (Recommended)"
 msgstr "Otomatik (Önerilen)"
 
+msgid "Automatic: %s"
+msgstr "Otomatik: %s"
+
 msgid "Back"
 msgstr "Sil"
 
@@ -138,6 +141,9 @@ msgstr "Ağ paylaşımına bağlanılamadı."
 
 msgid "Fire"
 msgstr "Ateş"
+
+msgid "Follows the game that is loaded."
+msgstr "Yüklenen oyuna göre ayarlanır."
 
 msgid "French"
 msgstr "Fransızca"

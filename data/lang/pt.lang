@@ -19,6 +19,9 @@ msgstr "Auto detectar"
 msgid "Automatic (Recommended)"
 msgstr "Automático (Recomendado)"
 
+msgid "Automatic: %s"
+msgstr "Automático: %s"
+
 msgid "Back"
 msgstr "Voltar"
 
@@ -138,6 +141,9 @@ msgstr "Falha ao ligar-se à partilha de rede."
 
 msgid "Fire"
 msgstr "Fogo"
+
+msgid "Follows the game that is loaded."
+msgstr "Acompanha o jogo carregado."
 
 msgid "French"
 msgstr "Francês"

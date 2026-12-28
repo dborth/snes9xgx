@@ -13,7 +13,7 @@
 
 enum class GameDevice : uint8_t { Pad, Mouse, SuperScope, Justifier };
 
-struct GameProfile
+struct GameDbRecord
 {
 	uint8_t    players;    //!< 0 = unknown
 	uint8_t    padPorts;   //!< pads the game can use: 1, 2, or 4 (multitap)
@@ -22,8 +22,8 @@ struct GameProfile
 };
 
 //!What an unknown game gets: two pads
-constexpr GameProfile GAME_PROFILE_DEFAULT = { 0, 2, GameDevice::Pad, 0 };
+constexpr GameDbRecord GAME_DB_DEFAULT = { 0, 2, GameDevice::Pad, 0 };
 
 //!The profile for the ROM with this CRC32 (headerless, as Memory.ROMCRC32). A game that is not
-//!listed gets GAME_PROFILE_DEFAULT
-GameProfile GameDbLookup(uint32_t crc);
+//!listed gets GAME_DB_DEFAULT
+GameDbRecord GameDbLookup(uint32_t crc);

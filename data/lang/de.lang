@@ -19,6 +19,9 @@ msgstr "Auto. feststellen"
 msgid "Automatic (Recommended)"
 msgstr "Automatisch (Empfohlen)"
 
+msgid "Automatic: %s"
+msgstr "Automatisch: %s"
+
 msgid "Back"
 msgstr "Zurück"
 
@@ -138,6 +141,9 @@ msgstr "Verbinden mit Netzwerk Share ist fehlgeschlagen."
 
 msgid "Fire"
 msgstr "Schießen"
+
+msgid "Follows the game that is loaded."
+msgstr "Richtet sich nach dem geladenen Spiel."
 
 msgid "French"
 msgstr "Französich"

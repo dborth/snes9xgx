@@ -28,6 +28,9 @@ msgstr "自动检测"
 msgid "Automatic (Recommended)"
 msgstr "自动（推荐）"
 
+msgid "Automatic: %s"
+msgstr "自动：%s"
+
 msgid "Back"
 msgstr "返回"
 
@@ -129,6 +132,9 @@ msgstr "荷兰语"
 
 msgid "DVD"
 msgstr "DVD 光盘"
+
+msgid "Follows the game that is loaded."
+msgstr "根据载入的游戏决定。"
 
 msgid "Gamepad"
 msgstr "游戏手柄"

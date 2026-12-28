@@ -25,6 +25,9 @@ msgstr "Autoavkänning"
 msgid "Automatic (Recommended)"
 msgstr "Automatisk (rekommenderas)"
 
+msgid "Automatic: %s"
+msgstr "Automatiskt: %s"
+
 msgid "Back"
 msgstr "Gå tillbaka"
 
@@ -99,6 +102,9 @@ msgstr "Inaktiverad"
 
 msgid "Drive not found!"
 msgstr "Enheten hittades inte!"
+
+msgid "Follows the game that is loaded."
+msgstr "Följer det inlästa spelet."
 
 msgid "Gamepad"
 msgstr "Handkontroll"

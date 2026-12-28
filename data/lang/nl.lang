@@ -19,6 +19,9 @@ msgstr "Automatisch Detecteren"
 msgid "Automatic (Recommended)"
 msgstr "Automatisch (Aanbevolen)"
 
+msgid "Automatic: %s"
+msgstr "Automatisch: %s"
+
 msgid "Back"
 msgstr "Terug"
 
@@ -138,6 +141,9 @@ msgstr "Verbinden met de gedeelde map is mislukt."
 
 msgid "Fire"
 msgstr "Vuren"
+
+msgid "Follows the game that is loaded."
+msgstr "Volgt het geladen spel."
 
 msgid "French"
 msgstr "Frans"

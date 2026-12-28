@@ -609,6 +609,12 @@ static void decodepad (int chan, int emuChan)
 	const InputPadData& pad = controller[chan]->getPadData();
 	int i, offset;
 
+	// With the mouse in port 2, player 1 keeps the pad in port 1 and works the mouse too
+	const bool soloMouse = Settings.MouseMaster && EmuSettings.controller == CTRL_MOUSE_PORT2 && emuChan == 0;
+	// Without a pointer the left stick moves that mouse, so the pad is left the d-pad
+	const bool stickIsMouse = soloMouse && !pad.validPointer &&
+		!controller[chan]->touch().active && !controller[chan]->touch().ended;
+
 	// Each connected piece of hardware turns its own sticks into directions (and, optionally, ABXY),
 	// which are then looked up in that hardware's own mapping. Using one merged stick for all of them
 	// would let, say, a Nunchuk stick press whatever the Wiimote's mapping has on that direction.
@@ -616,7 +622,8 @@ static void decodepad (int chan, int emuChan)
 	for (uint32_t hw = 0; hw < INPUT_HW_MAX; hw++)
 	{
 		virtual_jp[hw] = pad.hw_connected[hw] ? StickToVirtualButtons(
-			pad.hw_stickX[hw], pad.hw_stickY[hw], pad.hw_substickX[hw], pad.hw_substickY[hw]) : 0;
+			stickIsMouse ? 0.0f : pad.hw_stickX[hw], stickIsMouse ? 0.0f : pad.hw_stickY[hw],
+			pad.hw_substickX[hw], pad.hw_substickY[hw]) : 0;
 	}
 
 	const bool touchFiring = touchFireFrames > 0 && emuChan == 0;
@@ -680,9 +687,10 @@ static void decodepad (int chan, int emuChan)
 		S9xReportPointer(offset, (uint16_t) cursor_x[0], (uint16_t) cursor_y[0]);
 	}
 	/*** Mouse ***/
-	else if (Settings.MouseMaster && emuChan < 2)
+	else if (Settings.MouseMaster && emuChan < 2 && (EmuSettings.controller != CTRL_MOUSE_PORT2 || soloMouse))
 	{
-		offset = 0x60 + (2 * emuChan);
+		const int mouse = soloMouse ? 1 : emuChan; // the core's Mouse2 is the one in port 2
+		offset = 0x60 + (2 * mouse);
 		for (i = 0; i < 2; i++)
 		{
 			bool button_pressed = false;
@@ -696,8 +704,8 @@ static void decodepad (int chan, int emuChan)
 			S9xReportButton(offset + i, button_pressed);
 		}
 		offset = 0x81;
-		UpdateCursorPosition(chan, cursor_x[1 + emuChan], cursor_y[1 + emuChan]);
-		S9xReportPointer(offset + emuChan, (uint16_t) cursor_x[1 + emuChan], (uint16_t) cursor_y[1 + emuChan]);
+		UpdateCursorPosition(chan, cursor_x[1 + mouse], cursor_y[1 + mouse]);
+		S9xReportPointer(offset + mouse, (uint16_t) cursor_x[1 + mouse], (uint16_t) cursor_y[1 + mouse]);
 	}
 	/*** Justifier ***/
 	else if (Settings.JustifierMaster && emuChan < 2)

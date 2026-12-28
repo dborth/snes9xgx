@@ -6,6 +6,11 @@ wait 90
 press home
 wait 60
 snap game-menu
+click c-112 300     # Controller
+wait 30
+snap controller-picker
+press b
+wait 30
 click c-188 193      # Button Mappings
 wait 40
 snap mappings

@@ -25,6 +25,9 @@ msgstr "Detectar automáticamente"
 msgid "Automatic (Recommended)"
 msgstr "Automático (Recomendado)"
 
+msgid "Automatic: %s"
+msgstr "Automático: %s"
+
 msgid "Back"
 msgstr "Atrás"
 
@@ -153,6 +156,9 @@ msgstr "Acción al Salir"
 
 msgid "Failed to connect to network share."
 msgstr "No se pudo conectar a la red compartida."
+
+msgid "Follows the game that is loaded."
+msgstr "Se ajusta al juego cargado."
 
 msgid "Font file is too large!"
 msgstr "¡El archivo de fuente es demasiado grande!"

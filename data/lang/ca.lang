@@ -19,6 +19,9 @@ msgstr "Auto detectar"
 msgid "Automatic (Recommended)"
 msgstr "Automàtic (Recomenat)"
 
+msgid "Automatic: %s"
+msgstr "Automàtic: %s"
+
 msgid "Back"
 msgstr "Enrera"
 
@@ -138,6 +141,9 @@ msgstr "Error de connexió a xarxa compartida."
 
 msgid "Fire"
 msgstr "Foc"
+
+msgid "Follows the game that is loaded."
+msgstr "Segueix el joc carregat."
 
 msgid "French"
 msgstr "Francès"

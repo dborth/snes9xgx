@@ -8,6 +8,7 @@
 
 #include "libgui/Gui.h"
 #include "controllerpicker.h"
+#include "gameprofile.h"
 #include "menupopover.h"
 #include "menu.h"
 #include "snes9xgx.h"
@@ -43,20 +44,34 @@ const char * ControllerChipValue()
 bool ChooseController(const GuiPopover::Anchor& anchor)
 {
 	std::vector<PickerItem> items;
+
+	// The first row: follow the game
+	PickerItem automatic;
+	char name[128];
+	snprintf(name, sizeof(name), Tr("Automatic: %s"), Tr(ctrlName[GameProfile_DetectedController()]));
+	automatic.name = name;
+	MenuPopover_Wrap(automatic.lines, Tr("Follows the game that is loaded."), 44);
+	automatic.current = !GameProfile_IsOverridden();
+	automatic.divider = true;
+	items.push_back(automatic);
+
 	for(size_t i = 0; i < kindCount; i++)
 	{
 		PickerItem it;
 		it.name = Tr(ctrlName[kinds[i].ctrl]);
 		MenuPopover_Wrap(it.lines, Tr(kinds[i].detail), 44);
-		it.current = kinds[i].ctrl == EmuSettings.controller;
+		it.current = GameProfile_IsOverridden() && kinds[i].ctrl == EmuSettings.controller;
 		it.divider = kinds[i].divider;
 		items.push_back(it);
 	}
 
 	const int chosen = MenuPopover_Pick(Tr("Which controller is being emulated?"), items, anchor);
-	if(chosen < 0 || (size_t)chosen >= kindCount)
+	if(chosen < 0 || (size_t)chosen > kindCount)
 		return false;
 
-	EmuSettings.controller = kinds[chosen].ctrl;
+	if(chosen == 0)
+		GameProfile_UseDetected();
+	else
+		GameProfile_SetController(kinds[chosen - 1].ctrl);
 	return true;
 }
