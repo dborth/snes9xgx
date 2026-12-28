@@ -112,7 +112,8 @@ struct PlayerController
 	int channel;
 	GuiImageData * icon;
 	std::string name;
-	std::string detail;		//!< its battery, or empty
+	int segs;				//!< battery segments, -1 = none to show
+	bool charging;
 	bool pressed;			//!< a button other than a direction is down
 };
 
@@ -360,15 +361,13 @@ class ControllerStatus
 					continue;
 				PlayerController c;
 				c.channel = i;
-				c.icon = IconFor(slot.kind);
+				c.icon = PanelIconFor(slot.kind);
 				c.name = Tr(NameFor(slot.kind));
 #ifdef __linux__
 				c.name += " " + std::to_string(i + 1); // no lights to tell two alike apart
 #endif
-				if(slot.charging)
-					c.detail = Tr("Charging");
-				else if(slot.segs >= 0)
-					c.detail = std::string(Tr("Battery")) + " " + std::to_string(slot.segs * 25) + "%";
+				c.segs = slot.segs;
+				c.charging = slot.charging;
 				c.pressed = (controller[i]->getPadData().buttons_h & ~directions) != 0;
 				list.push_back(c);
 			}
@@ -530,6 +529,31 @@ enum Kind { NONE, GAMEPAD, WIIMOTE, NUNCHUK, CLASSIC, PRO, GAMECUBE, DUALSHOCK4,
 			return data;
 		}
 
+		//!The panel is white, so it has its own black icons (the strip's are white)
+		GuiImageData * PanelIconFor(Kind kind)
+		{
+			switch(kind)
+			{
+#ifdef __linux__
+				case SDL_PAD: return &darkSdlPad;
+#endif
+				case NUNCHUK: return &darkNunchuk;
+				case CLASSIC: return &darkClassic;
+				case PRO: return &darkPro;
+				case GAMECUBE: return &darkGameCube;
+				case DUALSHOCK4: return &darkDs4;
+				case XBOX_360: return &darkXbox360;
+				case USB_PAD: return &darkUsb;
+#ifdef __SWITCH__
+				case SWITCH_PRO: return &darkSwitchPro;
+				case JOYCONS: return &darkJoyCons;
+				case JOYCON_L: return &darkJoyConLeft;
+				case JOYCON_R: return &darkJoyConRight;
+#endif
+				default: return &darkWiimote;
+			}
+		}
+
 		static const char * NameFor(Kind kind)
 		{
 			switch(kind)
@@ -675,6 +699,17 @@ enum Kind { NONE, GAMEPAD, WIIMOTE, NUNCHUK, CLASSIC, PRO, GAMECUBE, DUALSHOCK4,
 #endif
 #ifdef __SWITCH__
 		GuiImageData iconSwitchPro, iconJoyCons, iconJoyConLeft, iconJoyConRight;
+#endif
+		GuiImageData darkWiimote{controller_wiimote_black_png}, darkNunchuk{controller_nunchuk_black_png},
+			darkClassic{controller_classic_black_png}, darkPro{controller_wiiupro_black_png},
+			darkGameCube{controller_gamecube_black_png}, darkDs4{controller_ds4_black_png},
+			darkXbox360{controller_xbox360_black_png}, darkUsb{controller_usb_black_png};
+#ifdef __linux__
+		GuiImageData darkSdlPad{controller_xbox_generic_black_png};
+#endif
+#ifdef __SWITCH__
+		GuiImageData darkSwitchPro{controller_switch_pro_black_png}, darkJoyCons{controller_joycons_black_png},
+			darkJoyConLeft{controller_joycon_left_black_png}, darkJoyConRight{controller_joycon_right_black_png};
 #endif
 		int screenW;
 		int numBadges;
