@@ -7,6 +7,7 @@ All notable changes to Snes9x GX are recorded here, newest first. For the curren
 * Left and Right now step through everything on a screen such as the in-game menu, in reading order and wrapping round, instead of jumping between rows and stopping short
 * A D-pad press now puts the left stick's pointer away at once, instead of appearing to do nothing for a few seconds
 * Fixed the buttons under the in-game menu's tiles crowding each other when one is selected
+* The menu pointers take about a quarter of the memory they did
 
 ## 5.1.0 - December 24, 2026
 * **Nintendo Switch.** A native build for Switch, run from the Homebrew Menu, with the menus, sound, picture, storage (SD, USB, SMB) and touch screen working, plus the **ScaleFX** and **Sharp Bilinear** upscalers and scanlines. Pro Controller, Joy-Con pairs, handheld mode and a single sideways Joy-Con each have their own button mappings. Controller battery levels show in the menu's controller status bar. A USB mouse moves the pointer in the menus and aims the Super Scope, Justifier and SNES Mouse. See [README.md](https://github.com/dborth/snes9xgx#switch).
