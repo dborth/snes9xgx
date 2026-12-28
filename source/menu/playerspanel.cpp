@@ -25,6 +25,7 @@ const int kHeadH = 64;
 const int kNoticeH = 50;
 const int kColW = 144;
 const int kColH = 164;
+const int kBenchH = 62;
 
 //!The colors of the four pointer hands
 PixelColor PlayerColor(int p, int a = 255)
@@ -74,7 +75,12 @@ class PlayersView : public GuiPopover
 			const int places = setup.places;
 			const int panelW = std::min(screenW - 20, std::max(places * kColW + 2 * kPad, 440));
 			const int noticeH = setup.notice ? kNoticeH + 6 : 0;
-			const int panelH = kHeadH + noticeH + kColH + 2 * kPad;
+			std::vector<const PlayerController *> spares;
+			for(const PlayerController& c : list)
+				if(playerMapping[c.channel] >= places)
+					spares.push_back(&c);
+			const int benchH = spares.empty() ? 0 : kBenchH;
+			const int panelH = kHeadH + noticeH + kColH + 2 * kPad + benchH;
 			const MenuPalette& pal = MenuPaletteCurrent();
 
 			GuiLayout& content = ui.column().size(panelW, panelH).align(LAYOUT_ALIGN::CENTRE);
@@ -154,32 +160,8 @@ class PlayersView : public GuiPopover
 						icon.add(ui.make<GuiImage>(pc->icon), GuiItem().at(LAYOUT_ALIGN::CENTRE, LAYOUT_ALIGN::CENTRE));
 					body.add(icon);
 
-					// an empty casing with a bolt while charging; nothing at all without a battery
-					GuiCard& power = ui.card().selectable(false).style(GuiShapeStyle()).size(BatteryGlyph::BODY_W + BatteryGlyph::NUB_W, 14);
-					if(pc->charging || pc->segs >= 0)
-					{
-						BatteryGlyph& battery = ui.make<BatteryGlyph>();
-						battery.set(pc->charging ? 0 : pc->segs, (!pc->charging && pc->segs <= 1) ? MenuRGBA(217, 138, 0) : MenuRGBA(0, 0, 0));
-						power.add(battery, GuiItem().at(LAYOUT_ALIGN::CENTRE, LAYOUT_ALIGN::CENTRE));
-						if(pc->charging)
-							power.add(ui.make<GuiImage>(&iconCharging), GuiItem().at(LAYOUT_ALIGN::CENTRE, LAYOUT_ALIGN::CENTRE));
-					}
-					body.add(power);
-#ifdef __linux__
-					// no lights to tell two alike apart
-					body.add(ui.label(std::to_string(pc->channel + 1).c_str()).fontSize(UI_FONT_SMALL).muted());
-#else
-					// the lights on the controller itself
-					GuiLayout& lights = ui.row().gap(6);
-					for(int l = 0; l < PlayerSeats::COUNT; l++)
-					{
-						GuiShape& dot = ui.make<GuiShape>(6, 6);
-						dot.setShape(SHAPE::ELLIPSE);
-						dot.setPaint(GuiPaint().color(l == pc->channel ? PlayerColor(p) : pal.outline));
-						lights.add(dot);
-					}
-					body.add(lights);
-#endif
+					body.add(battery(*pc));
+					body.add(lights(pc->channel, PlayerColor(p)));
 				}
 				col.add(body, GuiItem().at(LAYOUT_ALIGN::CENTRE, LAYOUT_ALIGN::END));
 
@@ -195,6 +177,27 @@ class PlayersView : public GuiPopover
 				cols.add(col);
 			}
 			content.addGap(kPad).add(cols);
+
+			if(benchH)
+			{
+				GuiShape& fill = ui.make<GuiShape>(panelW, kBenchH);
+				fill.setShape(SHAPE::RECTANGLE);
+				fill.setCorners(GuiCorners(0.0f, 0.0f, 16.0f, 16.0f));
+				fill.setPaint(GuiPaint().color(MenuRGBA(242, 242, 242)));
+				GuiShape& rule = ui.make<GuiShape>(panelW, 1);
+				rule.setPaint(GuiPaint().color(pal.outline));
+				GuiCard& bench = ui.card().selectable(false).style(GuiShapeStyle()).pad(0, 0).size(panelW, kBenchH);
+				bench.add(fill);
+				bench.add(rule, GuiItem().at(LAYOUT_ALIGN::CENTRE, LAYOUT_ALIGN::START));
+
+				GuiLayout& row = ui.row().size(panelW, kBenchH).pad(20, 0).gap(8).align(LAYOUT_ALIGN::CENTRE);
+				row.add(ui.label("Not playing").fontSize(UI_FONT_SMALL).muted());
+				row.addSpace();
+				for(const PlayerController * pc : spares)
+					row.add(spare(*pc));
+				bench.add(row);
+				content.addGap(kPad).add(bench);
+			}
 
 			GuiCard& panel = ui.card().selectable(false).style(MenuPopoverStyle()).corners(GuiCorners(16.0f)).pad(0, 0).size(panelW, panelH);
 			panel.add(content);
@@ -232,7 +235,7 @@ class PlayersView : public GuiPopover
 		{
 			// tinted: the controller with a button down, or the one that moved last
 			for(const Tile& t : tiles)
-				t.back->setPaint(GuiPaint().color(PlayerColor(t.player, t.pressed || t.channel == last ? 28 : 0)));
+				t.back->setPaint(GuiPaint().color(t.player < 0 ? MenuRGBA(0, 0, 0, t.pressed || t.channel == last ? 16 : 0) : PlayerColor(t.player, t.pressed || t.channel == last ? 28 : 0)));
 			const int to = moveChannel < 0 ? -1 : status.stepTarget(moveChannel, moveDir);
 			if(to >= 0)
 				{
@@ -250,6 +253,70 @@ class PlayersView : public GuiPopover
 	private:
 		struct Tile { GuiShape * back; int channel; int player; bool pressed; };
 		struct Arrow { GuiCard * box; int channel; int dir; };
+
+		//!The battery: an empty casing with a bolt while charging, nothing at all without one
+		GuiCard& battery(const PlayerController& pc)
+		{
+			GuiCard& power = ui.card().selectable(false).style(GuiShapeStyle()).size(BatteryGlyph::BODY_W + BatteryGlyph::NUB_W, 14);
+			if(pc.charging || pc.segs >= 0)
+			{
+				BatteryGlyph& glyph = ui.make<BatteryGlyph>();
+				glyph.set(pc.charging ? 0 : pc.segs, (!pc.charging && pc.segs <= 1) ? MenuRGBA(217, 138, 0) : MenuRGBA(0, 0, 0));
+				power.add(glyph, GuiItem().at(LAYOUT_ALIGN::CENTRE, LAYOUT_ALIGN::CENTRE));
+				if(pc.charging)
+					power.add(ui.make<GuiImage>(&iconCharging), GuiItem().at(LAYOUT_ALIGN::CENTRE, LAYOUT_ALIGN::CENTRE));
+			}
+			return power;
+		}
+
+		//!What tells two alike apart: the lights on the controller itself, or on Linux its number
+		GuiElement& lights(int channel, PixelColor lit)
+		{
+#ifdef __linux__
+			(void)lit;
+			return ui.label(std::to_string(channel + 1).c_str()).fontSize(UI_FONT_SMALL).muted();
+#else
+			GuiLayout& row = ui.row().gap(6);
+			for(int l = 0; l < PlayerSeats::COUNT; l++)
+			{
+				GuiShape& dot = ui.make<GuiShape>(6, 6);
+				dot.setShape(SHAPE::ELLIPSE);
+				dot.setPaint(GuiPaint().color(l == channel ? lit : MenuPaletteCurrent().outline));
+				row.add(dot);
+			}
+			return row;
+#endif
+		}
+
+		//!A controller without a place: left joins it
+		GuiCard& spare(const PlayerController& pc)
+		{
+			const int w = 104, h = 50;
+			GuiCard& box = ui.card().selectable(false).style(GuiShapeStyle()).size(w, h);
+			GuiShape& tint = ui.make<GuiShape>(w, h);
+			tint.setShape(SHAPE::RECTANGLE);
+			tint.setCorners(GuiCorners(10.0f));
+			box.add(tint);
+			tiles.push_back({ &tint, pc.channel, -1, pc.pressed });
+
+			GuiLayout& row = ui.row().size(w, h).pad(8, 0).gap(8).align(LAYOUT_ALIGN::CENTRE);
+			// the arrow's place is kept either way, so the icons line up
+			GuiCard& arrow = ui.card().selectable(false).style(GuiShapeStyle()).size(20, h);
+			if(status.stepTarget(pc.channel, -1) >= 0)
+			{
+				arrow.add(ui.make<Chevron>(-1), GuiItem().at(LAYOUT_ALIGN::CENTRE, LAYOUT_ALIGN::CENTRE));
+				arrows.push_back({ &arrow, pc.channel, -1 });
+			}
+			row.add(arrow);
+			if(pc.icon)
+				row.add(ui.make<GuiImage>(pc.icon));
+			GuiLayout& about = ui.column().gap(3).align(LAYOUT_ALIGN::CENTRE);
+			about.add(battery(pc));
+			about.add(lights(pc.channel, MenuRGBA(85, 85, 85)));
+			row.add(about);
+			box.add(row);
+			return box;
+		}
 
 		GuiCard& button(const char * text, int w, std::function<void()> fn)
 		{
