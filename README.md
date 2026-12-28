@@ -282,7 +282,6 @@ Up to four players can connect at once. The **controller status bar** in the men
 - **Opening the in-game menu.** The Switch does not hand the HOME button to applications, so the in-game menu opens with **right stick left**, or **L + R + +** held together (**L + R + −** on a single left Joy-Con). You can change this under **Settings → Button Mappings → General Mappings → Menu Toggle** (see [Button Mappings](#button-mappings)).
 - **Turbo Mode** is on the right stick by default; a single Joy-Con, which has no right stick, uses a click of its stick instead. You can choose another button under **Turbo Mode Button**.
 - **Rumble** is a short tick in the menus; see [Menu](#menu).
-- **A game packed into its own app** is Wii U only (see [A Game in Its Own App](#a-game-in-its-own-app-wii-u)).
 
 #### Pressing HOME, sleep and closing the software
 
@@ -298,7 +297,7 @@ Quitting Snes9x GX from its own **Exit** button returns you to the Homebrew Menu
 
 #### Video
 
-The picture is drawn at 1080p whether you are docked or handheld; the console scales it to the handheld screen. The **ScaleFX** and **Sharp Bilinear** upscalers and the **Scanline Overlay** are available (see [Video](#video)); the default is **Sharp Bilinear**, with **16:9** aspect ratio correction on.
+The picture is drawn at 1080p docked and 720p handheld. The **ScaleFX** and **Sharp Bilinear** upscalers and the **Scanline Overlay** are available (see [Video](#video)); the default is **Sharp Bilinear**, with **16:9** aspect ratio correction on.
 
 ### Linux (SteamOS)
 
