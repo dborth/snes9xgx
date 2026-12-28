@@ -238,6 +238,7 @@ struct Step
 	uint32_t held = 0;
 	bool pointer = false;
 	float x = 0, y = 0;
+	float stickX = 0, stickY = 0; // left analog stick, -1 to 1, y up
 	std::string snap; // save this frame under this name
 };
 
@@ -304,6 +305,16 @@ void LoadScript(const char * path)
 			for(int i = 0; i < times; i++) { frames(2, mask(arg)); frames(8, 0); }
 		}
 		else if(cmd == "hold") { int n = 30; in >> arg >> n; frames(n, mask(arg)); frames(2, 0); }
+		else if(cmd == "stick")
+		{
+			float x = 0, y = 0;
+			int n = 30;
+			in >> x >> y >> n;
+			state.stickX = x; state.stickY = y;
+			frames(n, 0);
+			state.stickX = state.stickY = 0;
+			frames(2, 0);
+		}
 		else if(cmd == "point") { state.x = readX(in); in >> state.y; state.pointer = true; frames(6, 0); }
 		else if(cmd == "nopoint") { state.pointer = false; frames(2, 0); }
 		else if(cmd == "click")
@@ -452,6 +463,8 @@ class HostInput : public InputDriver
 #ifdef HOST_EMULATOR
 			data.external_pad = true; // the applications tell a pad from a handheld's own controls
 #endif
+			data.stickX = data.hw_stickX[hw] = current.stickX;
+			data.stickY = data.hw_stickY[hw] = current.stickY;
 			data.validPointer = current.pointer;
 			data.cursor_x = current.x;
 			data.cursor_y = current.y;

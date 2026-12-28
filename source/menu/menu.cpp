@@ -101,10 +101,8 @@ static_assert((int)GameBrowserView::List == BROWSERVIEW_LIST && (int)GameBrowser
 // all in listcontrols.h: read with ListActionPressed(), drawn from ListControls. The three icons at the top
 // right of the list's card, and the tabs, can always be clicked.
 
-#ifndef HW_DOL
 static GuiImageData * pointer[4];
 static GuiImage cursorImg[4];
-#endif
 
 static GuiTrigger * trigA = nullptr;
 static void * gameScreenTexture = nullptr;
@@ -414,7 +412,6 @@ static void ProcessInputData() {
 static void DrawGui() {
 	menu->mainWindow.draw();
 
-	#ifndef HW_DOL
 	for(int i = 3; i >= 0; i--)
 	{
 		const InputPadData & pad = controller[i]->getPadData();
@@ -425,7 +422,6 @@ static void DrawGui() {
 			cursorImg[i].draw();
 		}
 	}
-	#endif
 
 	platform->getVideo()->renderMenu();
 }
@@ -1925,10 +1921,14 @@ static int MenuGame()
 	GuiCard& controllerChip = MenuPopover_Chip(ui, MenuLargeBtnW(), "CONTROLLER", [](UiText& t){ t.set(ControllerChipValue()); });
 	controllerChip.onClick([&controllerRequest]{ controllerRequest = true; });
 	controllerChip.setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
-	controllerChip.setPosition(-MenuTileStep() / 2, 280);
+
+	// (the pair is centred by the two widths: Game Settings is as wide as its translation needs)
+	const int gameSettingsW = MenuCompactButton::widthFor("Game Settings");
+	controllerChip.setPosition(-(gameSettingsW + MENU_TILE_GAP) / 2, 280);
 
 	GuiImageData iconGameSettings(icon_game_settings_png);
-	MenuCompactButton gameSettingsBtn("Game Settings", &iconGameSettings, ALIGN_H::CENTRE, ALIGN_V::TOP, MenuTileStep() / 2, 280);
+	MenuCompactButton gameSettingsBtn("Game Settings", &iconGameSettings, ALIGN_H::CENTRE, ALIGN_V::TOP,
+		(MenuLargeBtnW() + MENU_TILE_GAP) / 2, 280);
 
 	GuiImageData iconMainMenu(EmuSettings.autoloadGame ? icon_exit_png : icon_home_png);
 	MenuCompactButton mainmenuBtn(EmuSettings.autoloadGame ? "Exit" : "Main Menu", &iconMainMenu, ALIGN_H::CENTRE, ALIGN_V::BOTTOM, 0, MENU_SETTINGS_BTN_Y);
@@ -5082,14 +5082,12 @@ void MainMenu (int selection)
 	
 	if(firstRun)
 	{
-		#ifndef HW_DOL
 		pointer[0] = new GuiImageData(player1_point_png);
 		pointer[1] = new GuiImageData(player2_point_png);
 		pointer[2] = new GuiImageData(player3_point_png);
 		pointer[3] = new GuiImageData(player4_point_png);
 		for(int i = 0; i < 4; i++)
 			cursorImg[i].setImage(pointer[i]);
-		#endif
 
 		trigA = new GuiTrigger;
 		trigA->setPrimaryTrigger();

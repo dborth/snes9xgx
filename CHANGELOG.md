@@ -2,6 +2,12 @@
 
 All notable changes to Snes9x GX are recorded here, newest first. For the current features and setup instructions, see [README.md](README.md).
 
+## Unreleased
+* GameCube: the pointer the left stick moves in the menus is now drawn. It was there but invisible, so the selection seemed to disappear
+* Left and Right now step through everything on a screen such as the in-game menu, in reading order and wrapping round, instead of jumping between rows and stopping short
+* A D-pad press now puts the left stick's pointer away at once, instead of appearing to do nothing for a few seconds
+* Fixed the buttons under the in-game menu's tiles crowding each other when one is selected
+
 ## 5.1.0 - December 24, 2026
 * **Nintendo Switch.** A native build for Switch, run from the Homebrew Menu, with the menus, sound, picture, storage (SD, USB, SMB) and touch screen working, plus the **ScaleFX** and **Sharp Bilinear** upscalers and scanlines. Pro Controller, Joy-Con pairs, handheld mode and a single sideways Joy-Con each have their own button mappings. Controller battery levels show in the menu's controller status bar. A USB mouse moves the pointer in the menus and aims the Super Scope, Justifier and SNES Mouse. See [README.md](https://github.com/dborth/snes9xgx#switch).
 * **SteamOS and Linux.** A native build for SteamOS and desktop Linux, on SDL3 with Vulkan (SDL_GPU): `make -f Makefile.linux`. Menus, sound, saves, cheats, the game list and touch work as on the other versions, with the **ScaleFX** and **Sharp Bilinear** upscalers plus scanlines. Any SDL gamepad has its own button mappings, as does the keyboard, the mouse moves the pointer and aims the Super Scope, Justifier and SNES Mouse, and `snes9xgx-linux game.sfc` starts straight into a game. A handheld's own controls share Player 1 with an external gamepad instead of taking a player of their own. In Game Mode the touch screen scrolls and taps like a finger, and the mouse wheel steps through the menus. ROMs go in `~/Games/SNES/`, and removable drives the system has mounted are listed as storage. Network shares are left to the operating system. See [README.md](https://github.com/dborth/snes9xgx#linux-steamos).

@@ -178,8 +178,13 @@ void InputController::update(const InputPadData& data, float deltaTime) {
 	touchRecognizer.update(data.touchCount > 0 ? &data.touch[0] : nullptr, deltaTime);
 	applyTouch();
 
-	if (stickPointerEnabled)
+	if (stickPointerEnabled) {
+		// A D-pad press puts the stick's pointer away at once. While it shows, it holds the selection
+		// (or clears it, over empty space), so the D-pad would appear to do nothing
+		if (currentData.buttons_d & (INPUT_BTN_UP | INPUT_BTN_DOWN | INPUT_BTN_LEFT | INPUT_BTN_RIGHT))
+			stickPointerActive = false;
 		updateStickPointer(deltaTime);
+	}
 
 	// Advance the scroll timer
 	internalScrollTimer += deltaTime;

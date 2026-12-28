@@ -253,11 +253,12 @@ int GuiNavigate(const std::vector<GuiNavItem>& items, int current, NAV_DIR dir)
 	// that lie wholly beyond the current item's edge in the direction of travel (so a key in the row below, or a tab's
 	// own keys, never count as "to the right" just because their centre is a pixel further along), then, only if none
 	// does, items that merely have a centre further along. Staggered rows (a keyboard) need the first pass.
+	// Sideways only ever considers items in the same row (overlapping vertically): it never reaches up or down.
 	int best = -1;
 	for(int pass = 0; pass < 2 && best < 0; pass++)
 	{
 		if(pass == 1 && horizontal)
-			break;	// sideways with nothing in line: wrap to the next row below, rather than reach up or down
+			break;
 		float bestScore = 0.0f;
 		for(int i = 0; i < n; i++)
 		{
@@ -277,6 +278,8 @@ int GuiNavigate(const std::vector<GuiNavItem>& items, int current, NAV_DIR dir)
 			if(along <= 1.0f)
 				continue;
 			const float ov = horizontal ? overlapOrGap(cur.y, cur.y + cur.h, r.y, r.y + r.h) : overlapOrGap(cur.x, cur.x + cur.w, r.x, r.x + r.w);
+			if(horizontal && ov <= 0.0f)
+				continue;
 			const float across = ov > 0.0f ? 0.0f : -ov;
 			const float offAxis = fabsf(horizontal ? cy - ccy : cx - ccx);
 			const float score = along + 4.0f * across + 0.01f * offAxis;
@@ -290,27 +293,43 @@ int GuiNavigate(const std::vector<GuiNavItem>& items, int current, NAV_DIR dir)
 	if(best >= 0 || !horizontal)
 		return best;
 
-	// off the end of a row: continue on the next row (right) or the previous row (left)
+	// Off the end of a row: continue on the next row (right) or the previous row (left). Past the last row, carry on
+	// from the first, and the other way round, so that holding a direction visits everything.
+	int row = -1;	// the item whose centre is furthest back in the direction of travel: it marks the row to go to
+	for(int wrap = 0; wrap < 2 && row < 0; wrap++)
+	{
+		for(int i = 0; i < n; i++)
+		{
+			if(i == current || !items[i].selectable)
+				continue;
+			float cx, cy;
+			centreOf(items[i].r, cx, cy);
+			if(wrap == 0 && !(sign > 0 ? (cy > cur.y + cur.h) : (cy < cur.y)))
+				continue;
+			float rx = 0, ry = 0;
+			if(row >= 0)
+				centreOf(items[row].r, rx, ry);
+			if(row < 0 || (sign > 0 ? cy < ry : cy > ry))
+				row = i;
+		}
+	}
+	if(row < 0)
+		return -1;
+
+	// Enter that row at its near end. Its items need not share a centre (they can differ in height)
+	const GuiRect& rowRect = items[row].r;
+	best = row;
 	for(int i = 0; i < n; i++)
 	{
 		if(i == current || !items[i].selectable)
 			continue;
-		float cx, cy;
-		centreOf(items[i].r, cx, cy);
-		const bool otherRow = sign > 0 ? (cy > cur.y + cur.h) : (cy < cur.y);
-		if(!otherRow)
+		const GuiRect& r = items[i].r;
+		if(overlapOrGap(rowRect.y, rowRect.y + rowRect.h, r.y, r.y + r.h) <= 0.0f)
 			continue;
-		if(best < 0)
-		{
-			best = i;
-			continue;
-		}
-		float bx, by;
+		float cx, cy, bx, by;
+		centreOf(r, cx, cy);
 		centreOf(items[best].r, bx, by);
-		const bool closerRow = sign > 0 ? (cy < by - 1.0f) : (cy > by + 1.0f);
-		const bool sameRow = fabsf(cy - by) <= 1.0f;
-		const bool betterInRow = sign > 0 ? (cx < bx) : (cx > bx);
-		if(closerRow || (sameRow && betterInRow))
+		if(sign > 0 ? cx < bx : cx > bx)
 			best = i;
 	}
 	return best;

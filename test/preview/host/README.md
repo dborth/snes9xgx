@@ -36,6 +36,7 @@ as `$HOME`. The script's end quits.
 | `wait <frames>` | runs frames (60 a second) |
 | `press <button> [times]` | taps: `a b x y 1 2 up down left right plus minus home l r zl zr` |
 | `hold <button> <frames>` | holds it, for repeat and scrolling |
+| `stick <x> <y> <frames>` | holds the left analog stick (-1 to 1, y up), then lets go |
 | `point <x> <y>` / `nopoint` | shows or removes the pointer |
 | `click <x> <y>` | points and presses A |
 | `snap <name>` | saves the frame as `<name>.png` |
