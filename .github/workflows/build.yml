@@ -180,6 +180,10 @@ jobs:
       if: ${{ matrix.image == 'Linux' }}
       run: make -f Makefile.linux -j3
 
+    - name: Unit tests
+      if: ${{ matrix.image == 'Linux' }}
+      run: make -C test/unit
+
     # SDL3, Tremor and mxml go in lib/ beside the binary, which is pointed there with a relative rpath, so
     # that it also runs when Steam starts it outside the runtime. It is packed here rather than in the
     # release job because artifacts don't keep file permissions and a tarball does

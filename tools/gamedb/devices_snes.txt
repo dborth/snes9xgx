@@ -1,0 +1,112 @@
+# Curated SNES accessories. One game per line:  title | accessory | port
+#
+# title      No-Intro name without the "(Region)" part; every region and revision of it matches
+# accessory  mouse, scope, justifier or multitap
+# port       1 or 2 (multitap is always port 2)
+#
+# The entry names what is plugged in automatically when the game loads. A game with several
+# accessories gets one. Nothing goes in without a source for its port.
+
+# --- Super Scope (the twelve licensed titles, en.wikipedia.org/wiki/Super_Scope) ---
+# Lamborghini American Challenge is left out: the scope takes player 2's port for one optional mode.
+# Lemmings 2 is listed under the mouse: the scope is only an easter egg there.
+Battle Clash | scope | 2
+Space Bazooka | scope | 2
+Bazooka Blitzkrieg | scope | 2
+Hunt for Red October, The | scope | 2
+Red October | scope | 2
+Metal Combat - Falcon's Revenge | scope | 2
+Operation Thunderbolt | scope | 2
+Super Scope 6 | scope | 2
+Nintendo Scope 6 | scope | 2
+T2 - The Arcade Game | scope | 2
+Tin Star | scope | 2
+X Zone | scope | 2
+Yoshi's Safari | scope | 2
+Yoshi no Road Hunting | scope | 2
+
+# --- Justifier ---
+Lethal Enforcers | justifier | 2
+
+# --- Mouse ---
+# Ports from github.com/libretro/snes9x2010/issues/94 and nerdlypleasures.blogspot.com (2018-01).
+# Port 2 is chosen wherever a game takes it, so that the pad in port 1 keeps working.
+Mario Paint | mouse | 1
+Mario to Wario | mouse | 1
+ACME Animation Factory | mouse | 1
+Arkanoid - Doh It Again | mouse | 2
+Bishoujo Senshi Sailor Moon S - Kondo wa Puzzle de Oshioki yo!! | mouse | 2
+Cannon Fodder | mouse | 2
+Fun 'n Games | mouse | 2
+Jurassic Park | mouse | 2
+Lemmings 2 - The Tribes | mouse | 1
+Mega lo Mania | mouse | 2
+Mega-lo-Mania | mouse | 2
+Populous II - Trials of the Olympian Gods | mouse | 2
+PowerMonger | mouse | 1
+Shien's Revenge | mouse | 2
+SimAnt | mouse | 1
+SimAnt - The Electronic Ant Colony | mouse | 1
+Tokimeki Memorial - Densetsu no Ki no Shita de | mouse | 2
+Troddlers | mouse | 1
+Utopia - The Creation of a Nation | mouse | 1
+Vegas Stakes | mouse | 1
+Wolfenstein 3D | mouse | 2
+Wolfenstein 3-D | mouse | 2
+
+# --- Multitap ---
+# Never derived from the player count: many 3+ player games pass one pad around.
+Barkley Shut Up and Jam! | multitap | 2
+Barkley no Power Dunk | multitap | 2
+Battle Cross | multitap | 2
+Bill Walsh College Football | multitap | 2
+Capcom's Soccer Shootout | multitap | 2
+College Slam | multitap | 2
+College Football USA 97 | multitap | 2
+ESPN National Hockey Night | multitap | 2
+Elite Soccer | multitap | 2
+Emmitt Smith Football | multitap | 2
+FIFA International Soccer | multitap | 2
+FIFA Soccer 96 | multitap | 2
+FIFA Soccer 97 | multitap | 2
+FIFA 97 | multitap | 2
+Hammer Lock Wrestling | multitap | 2
+International Superstar Soccer Deluxe | multitap | 2
+J.League Excite Stage '94 | multitap | 2
+J.League Excite Stage '95 | multitap | 2
+J.League Excite Stage '96 | multitap | 2
+Looney Tunes B-Ball | multitap | 2
+Looney Tunes Basketball | multitap | 2
+Madden NFL '94 | multitap | 2
+Madden NFL 95 | multitap | 2
+Madden NFL 96 | multitap | 2
+Madden NFL 97 | multitap | 2
+Madden NFL 98 | multitap | 2
+Micro Machines 2 - Turbo Tournament | multitap | 2
+NBA Give 'n Go | multitap | 2
+NBA Jam | multitap | 2
+NBA Jam - Tournament Edition | multitap | 2
+NBA Live 95 | multitap | 2
+NBA Live 96 | multitap | 2
+NBA Live 97 | multitap | 2
+NFL Quarterback Club | multitap | 2
+NFL Quarterback Club 96 | multitap | 2
+NHL '94 | multitap | 2
+Peace Keepers, The | multitap | 2
+Rushing Beat Shura | multitap | 2
+Saturday Night Slam Masters | multitap | 2
+Secret of Mana | multitap | 2
+Seiken Densetsu 2 | multitap | 2
+Smash Tennis | multitap | 2
+Street Hockey '95 | multitap | 2
+Street Racer | multitap | 2
+Super Bomberman | multitap | 2
+Super Bomberman 2 | multitap | 2
+Super Bomberman 3 | multitap | 2
+Super Bomberman 4 | multitap | 2
+Super Bomberman 5 | multitap | 2
+Super Bomberman - Panic Bomber World | multitap | 2
+Super Formation Soccer II | multitap | 2
+Tiny Toon Adventures - Wild & Wacky Sports | multitap | 2
+Top Gear 3000 | multitap | 2
+WWF Raw | multitap | 2
