@@ -276,6 +276,7 @@ Every controller works in the menus and in games, and each kind has its own [but
 | **A single Joy-Con** (held sideways) | Its four face buttons are named by where they are: **right is A, bottom is B, top is X, left is Y**. SL and SR are **L** and **R**, and the stick moves the pointer in the menus and acts as the D-pad in games. |
 
 Up to four players can connect at once. The **controller status bar** in the menu footer shows what is connected to each player slot, with each controller's battery level beneath it.
+In a game's menu the strip is also the **Players** button: move each controller to a player, or set it to not play. The assignments last until another game is loaded.
 
 - **The touch screen** works in the menus: tap to click, and drag to scroll (see [Controls](#controls)). In games it aims the Super Scope, Justifier and SNES Mouse where your finger is, and a tap fires the Super Scope, pulls the Justifier's trigger or presses the Mouse's left button. Dragging only aims: it never holds a button down.
 - **A USB mouse** plugged into the dock moves the pointer in the menus and aims the Super Scope, Justifier and SNES Mouse in games: left click is **A**, right click is **B**, middle click is **X** (the Super Scope's middle click pauses). The touch screen takes the pointer over while it is touched, and the mouse gets it back when you move it.

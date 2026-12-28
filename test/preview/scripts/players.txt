@@ -1,0 +1,25 @@
+# Load the first game, then tour the Players button and panel with three controllers
+pads 3
+wait 90
+press down
+press a
+wait 90
+press home
+wait 60
+snap players-strip
+press down 2
+press left
+snap players-selected
+press a
+wait 40
+snap players-panel
+press right
+wait 10
+snap players-moved
+press down
+press right 4
+wait 10
+snap players-out
+press b
+wait 30
+snap players-closed

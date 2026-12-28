@@ -21,6 +21,7 @@
 #include "menu/menu.h"
 #include "video.h"
 #include "input.h"
+#include "playerseats.h"
 #include "libgui/Gui.h"
 
 #include "snes9x/snes9x.h"
@@ -618,8 +619,6 @@ static void decodepad (int chan, int emuChan)
 			pad.hw_stickX[hw], pad.hw_stickY[hw], pad.hw_substickX[hw], pad.hw_substickY[hw]) : 0;
 	}
 
-	if (chan == 0)
-		UpdateTouchFiring();
 	const bool touchFiring = touchFireFrames > 0 && emuChan == 0;
 
 	offset = ((emuChan + 1) << 4);
@@ -677,7 +676,7 @@ static void decodepad (int chan, int emuChan)
 			else S9xReportButton(offset + i, false);
 		}
 		offset = 0x80;
-		UpdateCursorPosition(emuChan, cursor_x[0], cursor_y[0]);
+		UpdateCursorPosition(chan, cursor_x[0], cursor_y[0]);
 		S9xReportPointer(offset, (uint16_t) cursor_x[0], (uint16_t) cursor_y[0]);
 	}
 	/*** Mouse ***/
@@ -697,7 +696,7 @@ static void decodepad (int chan, int emuChan)
 			S9xReportButton(offset + i, button_pressed);
 		}
 		offset = 0x81;
-		UpdateCursorPosition(emuChan, cursor_x[1 + emuChan], cursor_y[1 + emuChan]);
+		UpdateCursorPosition(chan, cursor_x[1 + emuChan], cursor_y[1 + emuChan]);
 		S9xReportPointer(offset + emuChan, (uint16_t) cursor_x[1 + emuChan], (uint16_t) cursor_y[1 + emuChan]);
 	}
 	/*** Justifier ***/
@@ -717,7 +716,7 @@ static void decodepad (int chan, int emuChan)
 			S9xReportButton(offset + i, button_pressed);
 		}
 		offset = 0x83;
-		UpdateCursorPosition(emuChan, cursor_x[3 + emuChan], cursor_y[3 + emuChan]);
+		UpdateCursorPosition(chan, cursor_x[3 + emuChan], cursor_y[3 + emuChan]);
 		S9xReportPointer(offset + emuChan, (uint16_t) cursor_x[3 + emuChan], (uint16_t) cursor_y[3 + emuChan]);
 	}
 }
@@ -817,8 +816,9 @@ bool isMenuRequested()
 
 bool IsTurboModeInputPressed()
 {
-	if (!controller[0]) return false;
-	const InputPadData& pad = controller[0]->getPadData();
+	const int first = PlayerSeats::ChannelFor(0); // fast forward is Player 1's
+	if (first < 0 || !controller[first]) return false;
+	const InputPadData& pad = controller[first]->getPadData();
 
 	switch(EmuSettings.turboModeButton)
 	{
@@ -914,9 +914,17 @@ void ReportButtons ()
 
 	int numControllers = (Settings.MultiPlayer5Master == true ? 4 : 2);
 
+	UpdateTouchFiring();
+
 	for (i = 0; i < 4; i++) {
-		if(playerMapping[i] < numControllers) {
-			decodepad (i, playerMapping[i]);
+		const int chan = i < numControllers ? PlayerSeats::ChannelFor(i) : -1;
+		if(chan >= 0) {
+			decodepad (chan, i);
+		}
+		else {
+			// nobody is this player: let go of whatever was last held
+			for (int button = 0; button < 12; button++)
+				S9xReportButton(((i + 1) << 4) + button, false);
 		}
 	}
 }

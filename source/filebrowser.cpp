@@ -17,6 +17,7 @@
 
 #include "snes9x/port.h"
 #include "snes9xgx.h"
+#include "gameprofile.h"
 #include "filebrowser.h"
 #include "menu/menu.h"
 #include "video.h"
@@ -848,6 +849,7 @@ int BrowserLoadFile()
 	if (SNESROMSize != 0)
 	{
 		platform->getAudio()->getEmulatorAudio()->resetAudio();
+		GameProfile_Load(Memory.ROMCRC32);
 		ClearPlayingFrom(); // a new game does not start from the last game's snapshot
 
 		AutoLoadOnGameOpen();

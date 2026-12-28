@@ -28,6 +28,9 @@
 #include "drivers/InputDriver.h"
 #include "drivers/VideoDriver.h"
 
+// controllers connected in the preview (the "pads" script command)
+static int padCount = 1;
+
 namespace {
 
 const char * Env(const char * name, const char * fallback)
@@ -298,6 +301,7 @@ void LoadScript(const char * path)
 		if(!(in >> cmd))
 			continue;
 		if(cmd == "wait") { int n = 1; in >> n; frames(n, 0); }
+		else if(cmd == "pads") { in >> padCount; frames(4, 0); }
 		else if(cmd == "press")
 		{
 			int times = 1;
@@ -446,7 +450,8 @@ class HostAudio : public AudioDriver
 		void setStreamVolume(int) override {}
 };
 
-// One pad on channel 0, driven by the script, through the real InputController
+// The pad on channel 0 is driven by the script, through the real InputController. "pads <n>" connects n - 1 idle ones
+// beside it
 class HostInput : public InputDriver
 {
 	public:
@@ -470,7 +475,17 @@ class HostInput : public InputDriver
 			data.cursor_y = current.y;
 			held = current.held;
 			for(int i = 0; i < 4; i++)
-				controller[i]->update(i == 0 ? data : InputPadData(), 1.0f / 60.0f);
+				{
+					InputPadData other;
+					if(i > 0 && i < padCount)
+					{
+						other.hw_connected[INPUT_HW_GAMEPAD] = true;
+#ifdef HOST_EMULATOR
+						other.external_pad = true;
+#endif
+					}
+					controller[i]->update(i == 0 ? data : other, 1.0f / 60.0f);
+				}
 		}
 		void setRumble(int, bool) override {}
 		void setGameRumble(int, int) {} // vbagx
