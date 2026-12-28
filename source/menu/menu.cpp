@@ -1888,7 +1888,9 @@ static int MenuGame()
 		(MenuLargeBtnW() + MENU_TILE_GAP) / 2, 280);
 
 	GuiImageData iconMainMenu(EmuSettings.autoloadGame ? icon_exit_png : icon_home_png);
-	MenuCompactButton mainmenuBtn(EmuSettings.autoloadGame ? "Exit" : "Main Menu", &iconMainMenu, ALIGN_H::CENTRE, ALIGN_V::BOTTOM, 0, MENU_SETTINGS_BTN_Y);
+	// on a 4:3 screen it makes way for the controller strip and its arrows
+	const int mainmenuX = platform->getVideo()->getScreenWidth() < 700 ? 16 : 0;
+	MenuCompactButton mainmenuBtn(EmuSettings.autoloadGame ? "Exit" : "Main Menu", &iconMainMenu, ALIGN_H::CENTRE, ALIGN_V::BOTTOM, mainmenuX, MENU_SETTINGS_BTN_Y);
 
 	GuiImageData iconClose(icon_close_png);
 	MenuCompactButton closeBtn("Close", &iconClose, ALIGN_H::RIGHT, ALIGN_V::TOP, -MENU_SETTINGS_EDGE, MENU_CLOSE_BTN_Y, &trigHome);
@@ -1908,7 +1910,7 @@ static int MenuGame()
 	w.append(&gameSettingsBtn);
 
 	#ifndef HW_DOL
-	controllerStatus.setPlaces(GameProfile_PlayersSetup().places);
+	controllerStatus.setSetup(GameProfile_PlayersSetup());
 	controllerStatus.update();
 	controllerStatus.appendTo(w);
 	#endif
@@ -1954,7 +1956,7 @@ static int MenuGame()
 		if(!UpdateGui()) return MENU_EXIT;
 
 		#ifndef HW_DOL
-		controllerStatus.setPlaces(GameProfile_PlayersSetup().places);
+		controllerStatus.setSetup(GameProfile_PlayersSetup());
 		controllerStatus.update();
 		#endif
 
@@ -2008,7 +2010,7 @@ static int MenuGame()
 		{
 			if(RunPlayersPanel(GameProfile_PlayersSetup(), controllerStatus))
 				GameProfile_ApplyAction();
-			controllerStatus.setPlaces(GameProfile_PlayersSetup().places);
+			controllerStatus.setSetup(GameProfile_PlayersSetup());
 			SelectButton(w, controllerStatus.button());
 		}
 #endif

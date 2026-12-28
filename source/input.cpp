@@ -22,6 +22,7 @@
 #include "video.h"
 #include "input.h"
 #include "playerseats.h"
+#include "gameprofile.h"
 #include "libgui/Gui.h"
 
 #include "snes9x/snes9x.h"
@@ -603,11 +604,47 @@ static void UpdateTouchFiring()
  * Reads the changes (buttons pressed, etc) from a controller and reports
  * these changes to Snes9x
  ***************************************************************************/
-static void decodepad (int chan, int emuChan)
+static void decodepad (int emuChan, int places)
 {
-	if (!controller[chan]) return;
+	// The hardware playing as this player, as a bit per profile on each channel. The pointer (and the stick that
+	// stands in for it) is read from the first of those channels that is pointing, else the first of them
+	uint32_t source[PlayerSeats::COUNT] = {};
+	int chan = -1;
+	bool pointing = false;
+	for (int c = 0; c < PlayerSeats::COUNT; c++)
+	{
+		if (!controller[c]) continue;
+		const InputPadData& data = controller[c]->getPadData();
+		for (uint32_t hw = 0; hw < INPUT_HW_MAX; hw++)
+			if (data.hw_connected[hw] && PlayerSeats::PlayerFor(c, hw == INPUT_HW_DRC, places) == emuChan)
+				source[c] |= 1u << hw;
+		if (!source[c]) continue;
+		const bool points = data.validPointer || controller[c]->touch().active || controller[c]->touch().ended;
+		if (chan < 0 || (points && !pointing))
+			chan = c;
+		pointing = pointing || points;
+	}
+
+	const int offsetPad = (emuChan + 1) << 4;
+	if (chan < 0)
+	{
+		// nobody is this player: let go of whatever was last held
+		for (int button = 0; button < 12; button++)
+			S9xReportButton(offsetPad + button, false);
+		return;
+	}
 	const InputPadData& pad = controller[chan]->getPadData();
 	int i, offset;
+
+	//!Whether any of this player's hardware has the button its own mapping gives entry i of `type`
+	auto held = [&source](int type, int button)
+	{
+		for (int c = 0; c < PlayerSeats::COUNT; c++)
+			for (uint32_t hw = 0; source[c] && hw < INPUT_HW_MAX; hw++)
+				if ((source[c] & (1u << hw)) && (controller[c]->getPadData().hw_buttons_h[hw] & btnmap[type][hw][button]))
+					return true;
+		return false;
+	};
 
 	// With the mouse in port 2, player 1 keeps the pad in port 1 and works the mouse too
 	const bool soloMouse = Settings.MouseMaster && EmuSettings.controller == CTRL_MOUSE_PORT2 && emuChan == 0;
@@ -615,39 +652,28 @@ static void decodepad (int chan, int emuChan)
 	const bool stickIsMouse = soloMouse && !pad.validPointer &&
 		!controller[chan]->touch().active && !controller[chan]->touch().ended;
 
-	// Each connected piece of hardware turns its own sticks into directions (and, optionally, ABXY),
-	// which are then looked up in that hardware's own mapping. Using one merged stick for all of them
-	// would let, say, a Nunchuk stick press whatever the Wiimote's mapping has on that direction.
-	uint32_t virtual_jp[INPUT_HW_MAX];
-	for (uint32_t hw = 0; hw < INPUT_HW_MAX; hw++)
-	{
-		virtual_jp[hw] = pad.hw_connected[hw] ? StickToVirtualButtons(
-			stickIsMouse ? 0.0f : pad.hw_stickX[hw], stickIsMouse ? 0.0f : pad.hw_stickY[hw],
-			pad.hw_substickX[hw], pad.hw_substickY[hw]) : 0;
-	}
-
 	const bool touchFiring = touchFireFrames > 0 && emuChan == 0;
 
-	offset = ((emuChan + 1) << 4);
-
 	/*** Report pressed buttons (gamepads) ***/
+	// Each piece of hardware turns its own sticks into directions (and, optionally, ABXY), which are then
+	// looked up in its own mapping. Using one merged stick for all of them would let, say, a Nunchuk stick
+	// press whatever the Wiimote's mapping has on that direction.
 	for (i = 0; i < 12; i++)
 	{
-		bool button_pressed = false;
-
-		// Check if ANY connected hardware matches the mapping
-		for (uint32_t hw = 0; hw < INPUT_HW_MAX; hw++)
+		bool button_pressed = held(CTRL_PAD, i);
+		for (int c = 0; c < PlayerSeats::COUNT && !button_pressed; c++)
 		{
-			if (!pad.hw_connected[hw]) continue;
-			uint32_t mapped_btn = btnmap[CTRL_PAD][hw][i];
-
-			if ((pad.hw_buttons_h[hw] & mapped_btn) || (virtual_jp[hw] & mapped_btn)) {
-				button_pressed = true;
-				break;
+			for (uint32_t hw = 0; source[c] && hw < INPUT_HW_MAX; hw++)
+			{
+				if (!(source[c] & (1u << hw))) continue;
+				const InputPadData& data = controller[c]->getPadData();
+				const bool mouse = stickIsMouse && c == chan;
+				if (StickToVirtualButtons(mouse ? 0.0f : data.hw_stickX[hw], mouse ? 0.0f : data.hw_stickY[hw],
+					data.hw_substickX[hw], data.hw_substickY[hw]) & btnmap[CTRL_PAD][hw][i])
+					button_pressed = true;
 			}
 		}
-
-		S9xReportButton(offset + i, button_pressed);
+		S9xReportButton(offsetPad + i, button_pressed);
 	}
 
 	/*** Superscope ***/
@@ -656,14 +682,7 @@ static void decodepad (int chan, int emuChan)
 		offset = 0x50;
 		for (i = 0; i < 6; i++)
 		{
-			bool button_pressed = false;
-			for (uint32_t hw = 0; hw < INPUT_HW_MAX; hw++) {
-				if (!pad.hw_connected[hw]) continue;
-				if (pad.hw_buttons_h[hw] & btnmap[CTRL_SCOPE][hw][i]) {
-					button_pressed = true;
-					break;
-				}
-			}
+			bool button_pressed = held(CTRL_SCOPE, i);
 
 			if (i == 0 && touchFiring) button_pressed = true; // Fire
 
@@ -693,13 +712,7 @@ static void decodepad (int chan, int emuChan)
 		offset = 0x60 + (2 * mouse);
 		for (i = 0; i < 2; i++)
 		{
-			bool button_pressed = false;
-			for (uint32_t hw = 0; hw < INPUT_HW_MAX; hw++) {
-				if (!pad.hw_connected[hw]) continue;
-				if (pad.hw_buttons_h[hw] & btnmap[CTRL_MOUSE][hw][i]) {
-					button_pressed = true; break;
-				}
-			}
+			bool button_pressed = held(CTRL_MOUSE, i);
 			if (i == 0 && touchFiring) button_pressed = true; // Left button
 			S9xReportButton(offset + i, button_pressed);
 		}
@@ -713,13 +726,7 @@ static void decodepad (int chan, int emuChan)
 		offset = 0x70 + (3 * emuChan);
 		for (i = 0; i < 3; i++)
 		{
-			bool button_pressed = false;
-			for (uint32_t hw = 0; hw < INPUT_HW_MAX; hw++) {
-				if (!pad.hw_connected[hw]) continue;
-				if (pad.hw_buttons_h[hw] & btnmap[CTRL_JUST][hw][i]) {
-					button_pressed = true; break;
-				}
-			}
+			bool button_pressed = held(CTRL_JUST, i);
 			if (i == 0 && touchFiring) button_pressed = true; // Trigger
 			S9xReportButton(offset + i, button_pressed);
 		}
@@ -822,12 +829,8 @@ bool isMenuRequested()
 	return false;
 }
 
-bool IsTurboModeInputPressed()
+static bool IsTurboPressedOn(const InputPadData& pad)
 {
-	const int first = PlayerSeats::ChannelFor(0); // fast forward is Player 1's
-	if (first < 0 || !controller[first]) return false;
-	const InputPadData& pad = controller[first]->getPadData();
-
 	switch(EmuSettings.turboModeButton)
 	{
 		case TURBO_BUTTON_RSTICK:
@@ -871,6 +874,29 @@ bool IsTurboModeInputPressed()
 		default:
 			return false;
 	}
+}
+
+bool IsTurboModeInputPressed()
+{
+	const int places = GameProfile_PlayersSetup().places;
+	for (int c = 0; c < PlayerSeats::COUNT; c++)
+	{
+		if (!controller[c]) continue;
+		const InputPadData& pad = controller[c]->getPadData();
+		if (PlayerSeats::PlayerFor(c, false, places) == 0)
+		{
+			if (IsTurboPressedOn(pad)) return true;
+		}
+		else if (pad.hw_connected[INPUT_HW_DRC])
+		{
+			// the GamePad is still Player 1 when the controller beside it is not
+			InputPadData drc;
+			drc.buttons_h = pad.hw_buttons_h[INPUT_HW_DRC];
+			drc.substickX = pad.hw_substickX[INPUT_HW_DRC];
+			if (IsTurboPressedOn(drc)) return true;
+		}
+	}
+	return false;
 }
 
 static bool buttonsReported = false;
@@ -924,13 +950,12 @@ void ReportButtons ()
 
 	UpdateTouchFiring();
 
+	const int places = GameProfile_PlayersSetup().places;
 	for (i = 0; i < 4; i++) {
-		const int chan = i < numControllers ? PlayerSeats::ChannelFor(i) : -1;
-		if(chan >= 0) {
-			decodepad (chan, i);
+		if(i < numControllers) {
+			decodepad (i, places);
 		}
 		else {
-			// nobody is this player: let go of whatever was last held
 			for (int button = 0; button < 12; button++)
 				S9xReportButton(((i + 1) << 4) + button, false);
 		}

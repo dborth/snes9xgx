@@ -1,9 +1,9 @@
 /****************************************************************************
  * playerspanel.h
  *
- * The Players panel of the game menu: one row per connected controller, one
- * column per place the game has, and "Not playing". The same file in all
- * three emulators.
+ * The Players panel of the game menu: a card for each player the game has,
+ * with the controller playing as them. The GamePad is not listed: it is
+ * always Player 1. The same file in all three emulators.
  ***************************************************************************/
 #pragma once
 

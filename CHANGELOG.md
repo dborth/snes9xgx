@@ -5,7 +5,7 @@ All notable changes to Snes9x GX are recorded here, newest first. For the curren
 ## Unreleased
 * **The right controller for each game, automatically.** Loading a game plugs in the Super Scope, Justifier, SNES Mouse or Multitap it takes, when the game is in the built-in list, and the Players screen shows only the places it has. **Automatic** in the Controller menu shows the choice; picking another lasts until a game is loaded again
 * With the SNES Mouse in port 2, one player now works both the mouse and the pad. Without a pointer, the left stick moves the mouse and the D-pad stays with the pad
-* **Players** screen in the in-game menu, replacing the one-controller-at-a-time player mapping windows. The controller strip in the footer is now a button: it opens one screen where every connected controller can be moved between players or set to not play, and two controllers swap rather than doubling up. Only as many places as the current setup takes are shown
+* **Players** screen in the in-game menu, replacing the one-controller-at-a-time player mapping windows. In a game for two or more, arrows beside the controller strip open one screen where each controller moves between players, and two controllers swap rather than doubling up. The Wii U GamePad is always Player 1. In a single-player game every controller is Player 1. The strip no longer has P1 to P4 labels
 * Player assignments now start over each time a game is loaded, and fast forward follows Player 1
 * The Controller setting now starts over at the default each time a game is loaded
 * Fixed the Mouse, Super Scope and Justifier cursor being read from the wrong controller after players were reassigned
