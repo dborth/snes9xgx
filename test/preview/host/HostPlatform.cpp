@@ -31,6 +31,7 @@
 
 // controllers connected in the preview (the "pads" script command)
 static int padCount = 1;
+static uint32_t padBattery = 0; // percent, from the "battery" command; 0 reports none
 
 namespace {
 
@@ -303,6 +304,7 @@ void LoadScript(const char * path)
 			continue;
 		if(cmd == "wait") { int n = 1; in >> n; frames(n, 0); }
 		else if(cmd == "pads") { in >> padCount; frames(4, 0); }
+		else if(cmd == "battery") { in >> padBattery; frames(4, 0); }
 		else if(cmd == "press")
 		{
 			int times = 1;
@@ -471,6 +473,7 @@ class HostInput : public InputDriver
 #endif
 			data.stickX = data.hw_stickX[hw] = current.stickX;
 			data.stickY = data.hw_stickY[hw] = current.stickY;
+			data.hw_battery_level[hw] = padBattery;
 			data.validPointer = current.pointer;
 			data.cursor_x = current.x;
 			data.cursor_y = current.y;
@@ -481,6 +484,7 @@ class HostInput : public InputDriver
 					if(i > 0 && i < padCount)
 					{
 						other.hw_connected[INPUT_HW_GAMEPAD] = true;
+						other.hw_battery_level[INPUT_HW_GAMEPAD] = padBattery;
 #ifdef HOST_EMULATOR
 						other.external_pad = true;
 #endif

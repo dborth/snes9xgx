@@ -68,6 +68,16 @@ class VideoDriver
 
 		//!\return where the canvas sits on the main render target
 		const ViewTransform& getView() const { return view; }
+		//!The UI reaches getOutputCount() outputs, each with its own pixel grid: the Wii U's TV and
+		//!GamePad, one everywhere else. Something that has to land on whole pixels draws itself once per
+		//!output, between setDrawOutput(i) and setDrawOutput(ALL_OUTPUTS), placed by getOutputView(i).
+		static const int ALL_OUTPUTS = -1;
+		virtual int getOutputCount() const { return 1; }
+		//!\return where the canvas sits on that output
+		virtual const ViewTransform& getOutputView(int output) const { (void)output; return view; }
+		//!Sends the UI draws that follow to one output only, or back to all of them
+		virtual void setDrawOutput(int output) { (void)output; }
+
 		//!\return target pixels per design unit that text should be rasterized at, horizontally.
 		//!Differs from getTextScaleY() where pixels are not square (Wii/GameCube on 16:9)
 		float getTextScaleX() const { return textScaleX; }

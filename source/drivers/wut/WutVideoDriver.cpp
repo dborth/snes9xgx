@@ -279,6 +279,7 @@ void WutVideoDriver::queueDraw(const WutDrawCmd& cmd)
 		flushDrawQueue();
 
 	drawQueue.push_back(cmd);
+	drawQueue.back().outputs = (uint8_t)drawOutputs;
 }
 
 void WutVideoDriver::queueMesh(const MeshVertex* vertices, size_t count)
@@ -377,7 +378,7 @@ void WutVideoDriver::freeRetiredMeshes()
 	}
 }
 
-void WutVideoDriver::replayDrawQueue() const
+void WutVideoDriver::replayDrawQueue(OutputTarget target) const
 {
 	Texture2DShader * textureShader = Texture2DShader::instance();
 	ColorShader * colorShader = ColorShader::instance();
@@ -394,6 +395,9 @@ void WutVideoDriver::replayDrawQueue() const
 
 	for(const WutDrawCmd& cmd : drawQueue)
 	{
+		if(!(cmd.outputs & (1u << (unsigned)target)))
+			continue;
+
 		if(cmd.kind == WutDrawCmd::Kind::MeshInstance)
 		{
 			if(bound != BoundShader::Color)
@@ -510,11 +514,11 @@ void WutVideoDriver::flushDrawQueue()
 
 	WHBGfxBeginRenderTV();
 	setCanvasViewport(OutputTarget::TV);
-	replayDrawQueue();
+	replayDrawQueue(OutputTarget::TV);
 	setFullViewport(OutputTarget::TV); // the context keeps it, and direct GX2 drawing expects the whole target
 	WHBGfxBeginRenderDRC();
 	setCanvasViewport(OutputTarget::DRC);
-	replayDrawQueue();
+	replayDrawQueue(OutputTarget::DRC);
 	setFullViewport(OutputTarget::DRC); // the context keeps it, and direct GX2 drawing expects the whole target
 
 	drawQueue.clear();

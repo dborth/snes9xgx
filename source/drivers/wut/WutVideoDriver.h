@@ -54,6 +54,7 @@ struct WutDrawCmd
 	};
 
 	Kind kind;
+	uint8_t outputs;              //!<a bit per OutputTarget this draw goes to; set by queueDraw()
 	uint32_t slot;                //!<TextureRotated only: slot from Texture2DShader::uploadRotatedQuad()
 	const GX2Texture * texture;   //!<Texture/TextureRotated only
 	const GX2Sampler * sampler;   //!<Texture/TextureRotated only
@@ -101,6 +102,10 @@ class WutVideoDriver : public VideoDriver
 		//!\return where the design canvas sits on that output. The canvas has the TV's shape,
 		//!so the GamePad shows bars at the sides when the TV is 4:3
 		const ViewTransform& getTargetView(OutputTarget target) const { return targetView[(int)target]; }
+
+		int getOutputCount() const override { return OUTPUT_TARGET_COUNT; }
+		const ViewTransform& getOutputView(int output) const override { return targetView[output]; }
+		void setDrawOutput(int output) override { drawOutputs = output == ALL_OUTPUTS ? (1u << OUTPUT_TARGET_COUNT) - 1 : 1u << output; }
 
 		ImageRenderer* getImageRenderer() override { return imageRenderer; }
 		GlyphRenderer* getGlyphRenderer() override { return glyphRenderer; }
@@ -176,7 +181,8 @@ class WutVideoDriver : public VideoDriver
 		Mutex * retireLock = nullptr;
 		WutMesh * retiredMeshes = nullptr;
 		void freeRetiredMeshes();
-		void replayDrawQueue() const; // draws drawQueue into whichever context is currently bound
+		void replayDrawQueue(OutputTarget target) const; // draws target's part of drawQueue into the bound context
+		unsigned drawOutputs = (1u << OUTPUT_TARGET_COUNT) - 1; // see setDrawOutput()
 
 		bool gpuFramesInFlight = false;   // a pipelined frame was submitted and not yet retired/drained
 		OSTime lastSubmitTimeStamp = 0;   // GX2 timestamp of that submit

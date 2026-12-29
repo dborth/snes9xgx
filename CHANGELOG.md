@@ -3,6 +3,7 @@
 All notable changes to Snes9x GX are recorded here, newest first. For the current features and setup instructions, see [README.md](README.md).
 
 ## Unreleased
+* Fixed uneven gaps between the bars of the controller battery icons, on TVs most of all
 * **The right controller for each game, automatically.** Loading a game plugs in the Super Scope, Justifier, SNES Mouse or Multitap it takes, when the game is in the built-in list, and the Players screen shows only the places it has. **Automatic** in the Controller menu shows the choice; picking another lasts until a game is loaded again. Choosing SNES Controllers or a mouse in both ports yourself gives a second player a place, even in a game the list has as single-player
 * With the SNES Mouse in port 2, one player now works both the mouse and the pad. Without a pointer, the left stick moves the mouse and the D-pad stays with the pad
 * **Players** screen in the in-game menu, replacing the one-controller-at-a-time player mapping windows. In a game for two or more, arrows beside the controller strip open one screen where each controller moves between players, and two controllers swap rather than doubling up. The Wii U GamePad is always Player 1. In a single-player game every controller is Player 1. The strip no longer has P1 to P4 labels
