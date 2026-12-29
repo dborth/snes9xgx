@@ -34,34 +34,69 @@ PixelColor PlayerColor(int p, int a = 255)
 	return MenuRGBA(c[p][0], c[p][1], c[p][2], a);
 }
 
-//!A "<" or ">" with a 3 unit stroke
+//!A "<" or ">" with a 3 unit stroke: one anti-aliased outline, mitred at the tip and round at the ends
 class Chevron : public GuiElement
 {
 	public:
-		Chevron(int d) : dir(d) { width = 10; height = 20; }
+		Chevron(int d) : dir(d), meshFeather(-1.0f) { width = 10; height = 20; }
 		void draw() override
 		{
 			if(!isVisible())
 				return;
-			PixelColor c = MenuRGBA(0, 0, 0, getAlpha());
-			const float tipX = getLeft() + (dir > 0 ? 8.5f : 1.5f);
-			const float endX = getLeft() + (dir > 0 ? 1.5f : 8.5f);
-			for(int half = -1; half <= 1; half += 2)
+			const float scale = platform->getVideo()->getUIScale();
+			const float feather = scale > 0.0f ? 1.0f / scale : 1.0f;
+			if(feather != meshFeather)
+				build(feather);
+
+			const float ox = getLeft(), oy = getTop();
+			const int a = getAlpha();
+			scratch = mesh.vertices();
+			for(MeshVertex& v : scratch)
 			{
-				const float ex = endX, ey = getTop() + 10 + half * 8.5f;
-				const float tx = tipX, ty = getTop() + 10;
-				const float len = sqrtf((tx - ex) * (tx - ex) + (ty - ey) * (ty - ey));
-				const float nx = -(ty - ey) / len * 1.6f, ny = (tx - ex) / len * 1.6f;
-				const MeshVertex v[6] = {
-					{ex + nx, ey + ny, c}, {tx + nx, ty + ny, c}, {tx - nx, ty - ny, c},
-					{ex + nx, ey + ny, c}, {tx - nx, ty - ny, c}, {ex - nx, ey - ny, c}
-				};
-				platform->getVideo()->getImageRenderer()->drawMesh(v, 6);
+				v.x += ox;
+				v.y += oy;
+				v.c.a = (uint8_t)((v.c.a * a + 127) / 255);
 			}
+			platform->getVideo()->getImageRenderer()->drawMesh(scratch.data(), scratch.size());
 			updateEffects();
 		}
 	private:
+		void build(float feather)
+		{
+			const float half = 1.6f, endX = 1.5f, tipX = 8.5f, top = 1.5f, mid = 10.0f, bottom = 18.5f;
+			const float run = tipX - endX, rise = mid - top;
+			const float len = sqrtf(run * run + rise * rise);
+			const float out = atan2f(-run / len, rise / len);	// the upper arm's outer normal
+			const float miter = half * len / rise;				// from the tip to the outline's two corners
+			const float pi = 3.14159265f;
+			const int steps = 8;
+
+			std::vector<GuiPoint> pts;
+			for(int k = 0; k <= steps; k++)	// round cap on the upper end
+			{
+				const float t = out - pi + pi * k / steps;
+				pts.push_back(GuiPoint{ endX + half * cosf(t), top + half * sinf(t) });
+			}
+			pts.push_back(GuiPoint{ tipX + miter, mid });
+			for(int k = 0; k <= steps; k++)	// and on the lower end
+			{
+				const float t = -out + pi * k / steps;
+				pts.push_back(GuiPoint{ endX + half * cosf(t), bottom + half * sinf(t) });
+			}
+			pts.push_back(GuiPoint{ tipX - miter, mid });
+			if(dir < 0)
+				for(GuiPoint& p : pts)
+					p.x = width - p.x;
+
+			mesh = GuiMesh(feather);
+			mesh.addPolygon(pts, GuiFill::solid(MenuRGBA(0, 0, 0)));
+			meshFeather = feather;
+		}
+
 		int dir;
+		float meshFeather;
+		GuiMesh mesh;
+		std::vector<MeshVertex> scratch;
 };
 
 class PlayersView : public GuiPopover
@@ -94,7 +129,10 @@ class PlayersView : public GuiPopover
 			GuiLabel& title = ui.label("Players").fontSize(24);
 			title.setColor(MenuRGBA(255, 255, 255));
 			GuiLayout& bar = ui.row().size(panelW, kHeadH).pad(20, 0).align(LAYOUT_ALIGN::CENTRE);
-			bar.add(title);
+			// centred on the capital, not on the descender of the "y": the gap moves it down by half
+			GuiLayout& heading = ui.column();
+			heading.addGap(4).add(title);
+			bar.add(heading);
 			bar.addSpace();
 			done = &button("Done", 120, [this]{ dismiss(); });
 			bar.add(*done);
@@ -288,10 +326,10 @@ class PlayersView : public GuiPopover
 #endif
 		}
 
-		//!A controller without a place: left joins it
+		//!A controller without a place: its icon over its channel. Left, or a click, joins it
 		GuiCard& spare(const PlayerController& pc)
 		{
-			const int w = 104, h = 50;
+			const int w = 64, h = 56;
 			GuiCard& box = ui.card().selectable(false).style(GuiShapeStyle()).size(w, h);
 			GuiShape& tint = ui.make<GuiShape>(w, h);
 			tint.setShape(SHAPE::RECTANGLE);
@@ -299,22 +337,15 @@ class PlayersView : public GuiPopover
 			box.add(tint);
 			tiles.push_back({ &tint, pc.channel, -1, pc.pressed });
 
-			GuiLayout& row = ui.row().size(w, h).pad(8, 0).gap(8).align(LAYOUT_ALIGN::CENTRE);
-			// the arrow's place is kept either way, so the icons line up
-			GuiCard& arrow = ui.card().selectable(false).style(GuiShapeStyle()).size(20, h);
-			if(status.stepTarget(pc.channel, -1) >= 0)
-			{
-				arrow.add(ui.make<Chevron>(-1), GuiItem().at(LAYOUT_ALIGN::CENTRE, LAYOUT_ALIGN::CENTRE));
-				arrows.push_back({ &arrow, pc.channel, -1 });
-			}
-			row.add(arrow);
+			GuiLayout& column = ui.column().size(w, h).gap(6).align(LAYOUT_ALIGN::CENTRE);
+			GuiCard& icon = ui.card().selectable(false).style(GuiShapeStyle()).size(w, 36);
 			if(pc.icon)
-				row.add(ui.make<GuiImage>(pc.icon));
-			GuiLayout& about = ui.column().gap(3).align(LAYOUT_ALIGN::CENTRE);
-			about.add(battery(pc));
-			about.add(lights(pc.channel, MenuRGBA(85, 85, 85)));
-			row.add(about);
-			box.add(row);
+				icon.add(ui.make<GuiImage>(pc.icon), GuiItem().at(LAYOUT_ALIGN::CENTRE, LAYOUT_ALIGN::CENTRE));
+			column.add(icon);
+			column.add(lights(pc.channel, MenuRGBA(85, 85, 85)));
+			box.add(column);
+			if(status.stepTarget(pc.channel, -1) >= 0)
+				arrows.push_back({ &box, pc.channel, -1 });
 			return box;
 		}
 

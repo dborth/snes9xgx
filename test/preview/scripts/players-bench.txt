@@ -1,0 +1,12 @@
+# Four controllers and a two player game: the extra two sit in the Players panel's "Not playing" strip.
+# The player strip is anchored left, so one click position serves 4:3 and 16:9
+pads 4
+wait 90
+press down
+press a
+wait 90
+press home
+wait 60
+click 207 407
+wait 40
+snap bench
