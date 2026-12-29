@@ -48,6 +48,7 @@
 #define MENU_BTN_COMPACT_LABEL_Y	2		// and sits this far low, so the tops and bottoms of its capitals (not its descenders) are centred
 #define MENU_BTN_COMPACT_LABEL_X	(MENU_BTN_COMPACT_ICON_X + MENU_BTN_COMPACT_ICON_W + MENU_BTN_COMPACT_ICON_GAP)	// the label starts here
 #define MENU_BTN_COMPACT_TEXT_ROOM	(MENU_BTN_COMPACT_LABEL_X + MENU_BTN_COMPACT_PAD)	// a label's width plus this is the button's width
+#define MENU_BTN_OUTLINE		2	// the dark edge around a button: it blends into the bars, the face is what shows
 #define MENU_BTN_COMPACT_H		40
 #define MENU_BTN_COMPACT_RADIUS	20.0f
 #define MENU_BTN_COMPACT_LABEL_INSET	18
@@ -147,16 +148,20 @@
 // the settings pages (Settings and the pages in it) share the bars and buttons of the game list page; their content
 // card takes the game list card's place (same top edge, same height) and the logo ends where it does
 #define MENU_SETTINGS_TITLE_X		50
-#define MENU_SETTINGS_TITLE_CENTRE_Y	(MENU_GAMELIST_TABS_Y + 19 + 2)	// the middle of the game list's tab track, and a bit more: the line box of a font has room below for descenders
+#define MENU_SETTINGS_TITLE_CENTRE_Y	(MENU_GAMELIST_TABS_Y + 19 + 3)	// the middle of the game list's tab track, and a bit more: the line box of a font has room below for descenders
 #define MENU_SETTINGS_LIST_Y		MENU_GAMELIST_Y
 #define MENU_SETTINGS_LIST_H		MENU_GAMELIST_H
 #define MENU_SETTINGS_EDGE			MENU_PAGE_MARGIN	// the card's left and right edges (the options card is 552 wide)
-#define MENU_SETTINGS_BTN_Y			(-MENU_LIST_SAFE_BOTTOM - 4)
+#define MENU_SETTINGS_BTN_Y			(-MENU_LIST_SAFE_BOTTOM - 2)
 #define MENU_CLOSE_BTN_Y			28		// a COMPACT button centred on the page title in the header bar
 
 #define MENU_GAMELIST_TABS_X	MENU_GAMELIST_X	// the tabs start where the list does
-#define MENU_GAMELIST_LOGO_RIGHT	MENU_SETTINGS_EDGE	// the logo ends where the Exit / Reset Settings button does, on this page and on the settings pages
-#define MENU_GAMELIST_TABS_Y	27
+// the logo (see Menu in menu.cpp). Its art ends MENU_LOGO_INSET inside the image at the right and at the bottom
+#define MENU_LOGO_INSET				4
+#define MENU_LOGO_RIGHT				(MENU_SETTINGS_EDGE - MENU_LOGO_INSET)	// the art ends where the Close and Exit buttons do
+#define MENU_VERSION_Y_SD			4	// the version number, from the top of the logo: a little clear of the art under it
+#define MENU_VERSION_Y_HD			8
+#define MENU_GAMELIST_TABS_Y	26
 
 // option browser
 #define MENU_OPTIONS_W		552
@@ -202,7 +207,7 @@ static inline GuiShapeStyle MenuButtonStyle(bool compact = false)
 
 	GuiPaint rest = GuiPaint()
 		.gradient(p.surfaceRaised, MenuMix(p.surface, p.outline, 0.45f))
-		.stroke(2.0f, p.chromeDark)
+		.stroke(MENU_BTN_OUTLINE, p.chromeDark)
 		.shadow(compact ? 4.0f : 8.0f, MenuRGBA(0, 0, 0, compact ? 80 : 100), 0.0f, compact ? 1.0f : 2.0f);
 
 	return GuiShapeStyle(rest).onFocus(MenuButtonLitPaint()).onPress(MenuButtonPressedPaint());

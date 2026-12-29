@@ -1,0 +1,9 @@
+# Where the logo sits: the game list, then the in-game menu. Run with and without SD=1 and WIDE=1.
+wait 90
+snap game-list
+press down
+press a
+wait 90
+press home
+wait 60
+snap game-menu

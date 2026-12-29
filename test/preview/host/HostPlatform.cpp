@@ -6,6 +6,7 @@
  *   PREVIEW_SCRIPT  script to run (see README.md)
  *   PREVIEW_OUT     folder for the PNGs (default "out")
  *   PREVIEW_SCALE   pixels per design unit (default 1.5)
+ *   PREVIEW_SD      1: the art is the SD set, one pixel per design unit (make SD=1)
  *   PREVIEW_WIDE    1 for a 16:9 screen
  ***************************************************************************/
 #include <png.h>
@@ -500,6 +501,8 @@ class HostInput : public InputDriver
 void HostPlatform::init(const PlatformConfig& config)
 {
 	this->config = config;
+	if(atoi(Env("PREVIEW_SD", "0")))
+		this->config.assetScale = 1.0f;
 	mkdir(Env("PREVIEW_OUT", "out"), 0777);
 	signal(SIGALRM, Watchdog);
 	alarm(20);

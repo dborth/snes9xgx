@@ -7,7 +7,7 @@
 #include "modetabs.h"
 #include "menustyle.h"
 
-#define TRACK_H			38		// the recessed track
+#define TRACK_H			MODE_TABS_H	// the recessed track
 #define TRACK_PAD		4		// track edge to the tabs
 #define TAB_H			30
 #define TAB_PAD_X		14		// tab edge to its label

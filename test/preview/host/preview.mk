@@ -5,14 +5,19 @@
 #   make                        run every script in scripts/ at 4:3  -> out/<script>/*.png
 #   make WIDE=1                 the same at 16:9                     -> out-wide/<script>/*.png
 #   make shots SCRIPT=name      just scripts/name.txt
+#   make SD=1                   the SD art of GameCube and Wii -> out-sd[-wide]/<script>/*.png
 #   make SAN=1                  build with address and undefined-behaviour sanitizers
 CC ?= gcc
 CXX ?= g++
 SCALE ?= 1.5
 WIDE ?= 0
 SAN ?= 0
-BUILD := build$(if $(filter 1,$(SAN)),-san)
-OUT := out$(if $(filter 1,$(WIDE)),-wide)
+SD ?= 0
+BUILD := build$(if $(filter 1,$(SD)),-sd)$(if $(filter 1,$(SAN)),-san)
+OUT := out$(if $(filter 1,$(SD)),-sd)$(if $(filter 1,$(WIDE)),-wide)
+ifeq ($(SD),1)
+DATA := $(patsubst data/images_hd,data/images,$(DATA))
+endif
 HOST := host
 
 PKGS := freetype2 libpng zlib
@@ -58,10 +63,10 @@ run shots: $(BUILD)/preview
 		rm -rf $(BUILD)/home $(OUT)/$$n; mkdir -p $(BUILD)/home $(OUT)/$$n; \
 		[ ! -d fixtures/home ] || cp -r fixtures/home/. $(BUILD)/home/; \
 		env -u XDG_DATA_HOME -u XDG_CONFIG_HOME HOME=$(CURDIR)/$(BUILD)/home ASAN_OPTIONS=detect_leaks=0 \
-		PREVIEW_SCRIPT=$$s PREVIEW_OUT=$(OUT)/$$n PREVIEW_SCALE=$(SCALE) PREVIEW_WIDE=$(WIDE) $(BUILD)/preview; done
+		PREVIEW_SCRIPT=$$s PREVIEW_OUT=$(OUT)/$$n PREVIEW_SCALE=$(SCALE) PREVIEW_WIDE=$(WIDE) PREVIEW_SD=$(SD) $(BUILD)/preview; done
 
 clean:
-	rm -rf build build-san out out-wide
+	rm -rf build build-san build-sd build-sd-san out out-wide out-sd out-sd-wide
 
 -include $(wildcard $(BUILD)/*.d)
 .PHONY: all run shots clean

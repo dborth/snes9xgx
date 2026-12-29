@@ -13,6 +13,7 @@
 #include "listcontrols.h"
 
 #define MODE_TAB_COUNT 3
+#define MODE_TABS_H		38	// the height of the whole bar
 
 class GuiModeTabs : public GuiElement
 {
