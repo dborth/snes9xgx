@@ -25,8 +25,16 @@ const int kHeadH = 64;
 const int kNoticeH = 50;
 const int kColW = 144;
 const int kColH = 164;
-const int kBenchH = 70;
-const int kBenchPad = 8;	// extra room above the spare controllers
+const int kSparePad = 8;
+const int kSpareGap = 6;	// icon to lights
+const int kLightsW = 42;
+#ifdef __linux__
+const int kLightsH = 16;	// a number
+#else
+const int kLightsH = 6;		// four dots
+#endif
+const int kSpareH = 40 + kSpareGap + kLightsH + 2 * kSparePad;	// 40: the tallest icon
+const int kBenchH = kSpareH + 2 * kSparePad;
 
 //!The colors of the four pointer hands
 PixelColor PlayerColor(int p, int a = 255)
@@ -229,12 +237,12 @@ class PlayersView : public GuiPopover
 				bench.add(fill);
 				bench.add(rule, GuiItem().at(LAYOUT_ALIGN::CENTRE, LAYOUT_ALIGN::START));
 
-				GuiLayout& row = ui.row().size(panelW, kBenchH - kBenchPad).pad(20, 0).gap(8).align(LAYOUT_ALIGN::CENTRE);
+				GuiLayout& row = ui.row().size(panelW, kBenchH).pad(20, 0).gap(8).align(LAYOUT_ALIGN::CENTRE);
 				row.add(ui.label("Not playing").fontSize(UI_FONT_SMALL).muted());
 				row.addSpace();
 				for(const PlayerController * pc : spares)
 					row.add(spare(*pc));
-				bench.add(row, GuiItem().at(LAYOUT_ALIGN::CENTRE, LAYOUT_ALIGN::END));
+				bench.add(row, GuiItem().at(LAYOUT_ALIGN::CENTRE, LAYOUT_ALIGN::CENTRE));
 				content.addGap(kPad).add(bench);
 			}
 
@@ -330,7 +338,12 @@ class PlayersView : public GuiPopover
 		//!A controller without a place: its icon over its channel. Left, or a click, joins it
 		GuiCard& spare(const PlayerController& pc)
 		{
-			const int w = 64, h = 56;
+			// the highlight is as far from the icon and lights at the sides as above and below
+			GuiImage * image = pc.icon ? &ui.make<GuiImage>(pc.icon) : nullptr;
+			const int iconW = image ? image->getWidth() : 0, iconH = image ? image->getHeight() : 40;
+			const int contentH = iconH + kSpareGap + kLightsH;
+			const int w = std::max(iconW, kLightsW) + kSpareH - contentH, h = kSpareH;
+
 			GuiCard& box = ui.card().selectable(false).style(GuiShapeStyle()).size(w, h);
 			GuiShape& tint = ui.make<GuiShape>(w, h);
 			tint.setShape(SHAPE::RECTANGLE);
@@ -338,13 +351,15 @@ class PlayersView : public GuiPopover
 			box.add(tint);
 			tiles.push_back({ &tint, pc.channel, -1, pc.pressed });
 
-			GuiLayout& column = ui.column().size(w, h).gap(6).align(LAYOUT_ALIGN::CENTRE);
-			GuiCard& icon = ui.card().selectable(false).style(GuiShapeStyle()).size(w, 36);
-			if(pc.icon)
-				icon.add(ui.make<GuiImage>(pc.icon), GuiItem().at(LAYOUT_ALIGN::CENTRE, LAYOUT_ALIGN::CENTRE));
+			GuiLayout& column = ui.column().size(w, contentH).gap(kSpareGap).align(LAYOUT_ALIGN::CENTRE);
+			GuiCard& icon = ui.card().selectable(false).style(GuiShapeStyle()).size(w, iconH);
+			if(image)
+				icon.add(*image, GuiItem().at(LAYOUT_ALIGN::CENTRE, LAYOUT_ALIGN::CENTRE));
 			column.add(icon);
-			column.add(lights(pc.channel, MenuRGBA(85, 85, 85)));
-			box.add(column);
+			GuiCard& mark = ui.card().selectable(false).style(GuiShapeStyle()).pad(0, 0).size(w, kLightsH);
+			mark.add(lights(pc.channel, MenuRGBA(85, 85, 85)), GuiItem().at(LAYOUT_ALIGN::CENTRE, LAYOUT_ALIGN::CENTRE));
+			column.add(mark);
+			box.add(column, GuiItem().at(LAYOUT_ALIGN::CENTRE, LAYOUT_ALIGN::CENTRE));
 			if(status.stepTarget(pc.channel, -1) >= 0)
 				arrows.push_back({ &box, pc.channel, -1 });
 			return box;
