@@ -1329,3 +1329,30 @@ msgstr "Te weinig geheugen!"
 
 msgid "Unsupported file size!"
 msgstr "Bestandsgrootte niet ondersteund!"
+
+msgid "Players"
+msgstr "Spelers"
+
+msgid "Done"
+msgstr "Gereed"
+
+msgid "Player 1"
+msgstr "Speler 1"
+
+msgid "Player 2"
+msgstr "Speler 2"
+
+msgid "Player 3"
+msgstr "Speler 3"
+
+msgid "Player 4"
+msgstr "Speler 4"
+
+msgid "Not playing"
+msgstr "Speelt niet mee"
+
+msgid "Players 3 and 4 need the Multitap."
+msgstr "Voor spelers 3 en 4 is de Multitap nodig."
+
+msgid "Turn on"
+msgstr "Inschakelen"

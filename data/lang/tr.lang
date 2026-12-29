@@ -1329,3 +1329,30 @@ msgstr "Bellek yetersiz!"
 
 msgid "Unsupported file size!"
 msgstr "Desteklenmeyen dosya boyutu!"
+
+msgid "Players"
+msgstr "Oyuncular"
+
+msgid "Done"
+msgstr "Tamam"
+
+msgid "Player 1"
+msgstr "Oyuncu 1"
+
+msgid "Player 2"
+msgstr "Oyuncu 2"
+
+msgid "Player 3"
+msgstr "Oyuncu 3"
+
+msgid "Player 4"
+msgstr "Oyuncu 4"
+
+msgid "Not playing"
+msgstr "Oynamıyor"
+
+msgid "Players 3 and 4 need the Multitap."
+msgstr "3. ve 4. oyuncular için Multitap gerekir."
+
+msgid "Turn on"
+msgstr "Aç"

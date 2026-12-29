@@ -596,7 +596,7 @@ msgid "Buttons"
 msgstr "Botons"
 
 msgid "CONTROLLER"
-msgstr ""
+msgstr "COMANDAMENT"
 
 msgid "Cancelling..."
 msgstr "Cancel·lant..."
@@ -1329,3 +1329,30 @@ msgstr "Memòria insuficient!"
 
 msgid "Unsupported file size!"
 msgstr "Mida de fitxer no suportada!"
+
+msgid "Players"
+msgstr "Jugadors"
+
+msgid "Done"
+msgstr "Fet"
+
+msgid "Player 1"
+msgstr "Jugador 1"
+
+msgid "Player 2"
+msgstr "Jugador 2"
+
+msgid "Player 3"
+msgstr "Jugador 3"
+
+msgid "Player 4"
+msgstr "Jugador 4"
+
+msgid "Not playing"
+msgstr "No juguen"
+
+msgid "Players 3 and 4 need the Multitap."
+msgstr "Els jugadors 3 i 4 necessiten el Multitap."
+
+msgid "Turn on"
+msgstr "Activa"

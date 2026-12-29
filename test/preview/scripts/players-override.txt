@@ -1,0 +1,22 @@
+# Choose SNES Controllers (2) from the Controller menu: a game the list says is for one player
+# (PREVIEW_CRC=B141EA99, Super Scope 6) then has two places, and the Players button appears
+pads 2
+wait 90
+press down
+press a
+wait 90
+press home
+wait 60
+click 207 300
+wait 30
+snap override-menu
+click 207 196
+wait 30
+nopoint
+wait 10
+snap override-chosen
+click 207 407
+wait 40
+nopoint
+wait 10
+snap override-panel

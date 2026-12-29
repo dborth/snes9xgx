@@ -326,6 +326,10 @@ MappingView::MappingView(int ctrl, int hw) :
 
 	// ---- header: the page name with the hint under it, and the two chips
 	GuiLabel& title = ui.label(Tr("Button Mappings")).fontSize(UI_FONT_TITLE - 2).textColor(MenuChromeText());
+	// a long translation is set smaller rather than run under the chips
+	const int titleW = 176 + MenuExtraWidth() / 2;
+	for(int px = UI_FONT_TITLE - 3; px >= 18 && title.getTextWidth() > titleW; px--)
+		title.fontSize(px);
 	GuiLabel& hint = ui.label().fontSize(UI_FONT_SMALL + 2).textColor(MenuChromeTextMuted()).bind([this](UiText& t){ t.set(status.c_str()); });
 	hint.setMaxWidth(176 + MenuExtraWidth() / 2);
 	hint.setScroll(SCROLL::HORIZONTAL);

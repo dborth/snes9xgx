@@ -631,6 +631,13 @@ static void decodepad (int emuChan, int places)
 		// nobody is this player: let go of whatever was last held
 		for (int button = 0; button < 12; button++)
 			S9xReportButton(offsetPad + button, false);
+		// and of a gun or mouse of their own. With the mouse in port 2, the second one is Player 1's
+		if (Settings.MouseMaster && emuChan < 2 && EmuSettings.controller != CTRL_MOUSE_PORT2)
+			for (int button = 0; button < 2; button++)
+				S9xReportButton(0x60 + (2 * emuChan) + button, false);
+		if (Settings.JustifierMaster && emuChan < 2)
+			for (int button = 0; button < 3; button++)
+				S9xReportButton(0x70 + (3 * emuChan) + button, false);
 		return;
 	}
 	const InputPadData& pad = controller[chan]->getPadData();

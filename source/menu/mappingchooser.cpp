@@ -132,7 +132,7 @@ void ChooserView::selectKind()
 
 ChooserView::ChooserView(const char * rowName, int hw, uint32_t now, uint32_t defaultButton, const GuiPopover::Anchor& anchor) :
 	GuiPopover(anchor, MenuPopover_Insets()),
-	hardware(hw), current(now), shown(KIND_PRESS), armed(false), ready(false), done(false), picked(0), panelWidth(372), panelHeight(0)
+	hardware(hw), current(now), shown(KIND_PRESS), armed(false), ready(false), done(false), picked(0), panelWidth(420), panelHeight(0)
 {
 	hintText = defaultHint();
 
@@ -140,7 +140,8 @@ ChooserView::ChooserView(const char * rowName, int hw, uint32_t now, uint32_t de
 	const std::string rowLabel = Tr(rowName);
 
 	const int pad = 10, inner = panelWidth - 2 * pad;
-	const int leftW = 112, gap = 8, rightW = inner - leftW - gap;
+	const int leftW = 160, gap = 8,	// (wide enough for "Pressed button" in every language)
+			 rightW = inner - leftW - gap;
 	const int rowH = 26, rowGap = 2, kindH = 30;
 
 	// a translucent veil over what cannot be used right now (shown only while it is listening)

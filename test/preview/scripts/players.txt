@@ -10,13 +10,13 @@ snap players-one
 pads 2
 wait 30
 snap players-two
-press down
-press down
-press left
+point 207 407
 wait 10
 snap players-selected
 press a
 wait 40
+nopoint
+wait 10
 snap players-panel
 press right
 wait 40

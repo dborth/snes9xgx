@@ -1329,3 +1329,30 @@ msgstr "Nicht genug Speicher!"
 
 msgid "Unsupported file size!"
 msgstr "Nicht unterstützte Dateigröße!"
+
+msgid "Players"
+msgstr "Spieler"
+
+msgid "Done"
+msgstr "Fertig"
+
+msgid "Player 1"
+msgstr "Spieler 1"
+
+msgid "Player 2"
+msgstr "Spieler 2"
+
+msgid "Player 3"
+msgstr "Spieler 3"
+
+msgid "Player 4"
+msgstr "Spieler 4"
+
+msgid "Not playing"
+msgstr "Spielt nicht mit"
+
+msgid "Players 3 and 4 need the Multitap."
+msgstr "Für Spieler 3 und 4 wird der Multitap benötigt."
+
+msgid "Turn on"
+msgstr "Einschalten"

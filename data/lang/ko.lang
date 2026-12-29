@@ -1329,3 +1329,30 @@ msgstr "메모리 부족!"
 
 msgid "Unsupported file size!"
 msgstr "지원되지 않는 파일 크기입니다!"
+
+msgid "Players"
+msgstr "플레이어"
+
+msgid "Done"
+msgstr "완료"
+
+msgid "Player 1"
+msgstr "플레이어 1"
+
+msgid "Player 2"
+msgstr "플레이어 2"
+
+msgid "Player 3"
+msgstr "플레이어 3"
+
+msgid "Player 4"
+msgstr "플레이어 4"
+
+msgid "Not playing"
+msgstr "참여 안 함"
+
+msgid "Players 3 and 4 need the Multitap."
+msgstr "플레이어 3과 4는 멀티탭이 필요합니다."
+
+msgid "Turn on"
+msgstr "켜기"

@@ -1329,3 +1329,30 @@ msgstr "内存不足！"
 
 msgid "Unsupported file size!"
 msgstr "不支持的文件大小！"
+
+msgid "Players"
+msgstr "玩家"
+
+msgid "Done"
+msgstr "完成"
+
+msgid "Player 1"
+msgstr "玩家 1"
+
+msgid "Player 2"
+msgstr "玩家 2"
+
+msgid "Player 3"
+msgstr "玩家 3"
+
+msgid "Player 4"
+msgstr "玩家 4"
+
+msgid "Not playing"
+msgstr "未参与"
+
+msgid "Players 3 and 4 need the Multitap."
+msgstr "玩家 3 和 4 需要 Multitap。"
+
+msgid "Turn on"
+msgstr "开启"

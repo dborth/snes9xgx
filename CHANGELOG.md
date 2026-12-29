@@ -3,7 +3,7 @@
 All notable changes to Snes9x GX are recorded here, newest first. For the current features and setup instructions, see [README.md](README.md).
 
 ## Unreleased
-* **The right controller for each game, automatically.** Loading a game plugs in the Super Scope, Justifier, SNES Mouse or Multitap it takes, when the game is in the built-in list, and the Players screen shows only the places it has. **Automatic** in the Controller menu shows the choice; picking another lasts until a game is loaded again
+* **The right controller for each game, automatically.** Loading a game plugs in the Super Scope, Justifier, SNES Mouse or Multitap it takes, when the game is in the built-in list, and the Players screen shows only the places it has. **Automatic** in the Controller menu shows the choice; picking another lasts until a game is loaded again. Choosing SNES Controllers or a mouse in both ports yourself gives a second player a place, even in a game the list has as single-player
 * With the SNES Mouse in port 2, one player now works both the mouse and the pad. Without a pointer, the left stick moves the mouse and the D-pad stays with the pad
 * **Players** screen in the in-game menu, replacing the one-controller-at-a-time player mapping windows. In a game for two or more, arrows beside the controller strip open one screen where each controller moves between players, and two controllers swap rather than doubling up. The Wii U GamePad is always Player 1. In a single-player game every controller is Player 1. The strip no longer has P1 to P4 labels
 * Player assignments now start over each time a game is loaded, and fast forward follows Player 1
@@ -14,6 +14,9 @@ All notable changes to Snes9x GX are recorded here, newest first. For the curren
 * A D-pad press now puts the left stick's pointer away at once, instead of appearing to do nothing for a few seconds
 * Fixed the buttons under the in-game menu's tiles crowding each other when one is selected
 * The menu pointers take about a quarter of the memory they did
+* Fixed a mouse or Justifier button staying held when its player's controller went away mid-game
+* The Players screen is translated, and Italian no longer labels SNES Controllers (2) as (4)
+* Fixed longer translations being cut off or overlapping in the Controller menu, the button chooser and the Button Mappings heading
 
 ## 5.1.0 - December 24, 2026
 * **Nintendo Switch.** A native build for Switch, run from the Homebrew Menu, with the menus, sound, picture, storage (SD, USB, SMB) and touch screen working, plus the **ScaleFX** and **Sharp Bilinear** upscalers and scanlines. Pro Controller, Joy-Con pairs, handheld mode and a single sideways Joy-Con each have their own button mappings. Controller battery levels show in the menu's controller status bar. A USB mouse moves the pointer in the menus and aims the Super Scope, Justifier and SNES Mouse. See [README.md](https://github.com/dborth/snes9xgx#switch).

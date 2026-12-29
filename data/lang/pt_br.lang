@@ -635,7 +635,7 @@ msgid "Buttons"
 msgstr "Botões"
 
 msgid "CONTROLLER"
-msgstr ""
+msgstr "CONTROLE"
 
 msgid "Cancelling..."
 msgstr "Cancelando..."
@@ -1329,3 +1329,30 @@ msgstr "Memória insuficiente!"
 
 msgid "Unsupported file size!"
 msgstr "Tamanho de arquivo não suportado!"
+
+msgid "Players"
+msgstr "Jogadores"
+
+msgid "Done"
+msgstr "Concluído"
+
+msgid "Player 1"
+msgstr "Jogador 1"
+
+msgid "Player 2"
+msgstr "Jogador 2"
+
+msgid "Player 3"
+msgstr "Jogador 3"
+
+msgid "Player 4"
+msgstr "Jogador 4"
+
+msgid "Not playing"
+msgstr "Sem jogar"
+
+msgid "Players 3 and 4 need the Multitap."
+msgstr "Os jogadores 3 e 4 precisam do Multitap."
+
+msgid "Turn on"
+msgstr "Ativar"
