@@ -264,7 +264,7 @@ struct Menu {
 		logoTxt.setAlignment(ALIGN_H::RIGHT, ALIGN_V::TOP); // above the "GX"
 
 		btnLogo.setAlignment(ALIGN_H::RIGHT, ALIGN_V::TOP);
-		btnLogo.setPosition(-48, logoY(24));
+		btnLogo.setPosition(-48, listLogoY());
 		btnLogo.setImage(&logoImg);
 		btnLogo.setImageOver(&logoImgOver);
 		btnLogo.setLabel(&logoTxt);
@@ -276,8 +276,23 @@ struct Menu {
 		mainWindow.append(&btnLogo);
 	}
 
-	//!The top of the logo, given where a 52 tall one goes. The SD art is shorter than that: it keeps the same centre
-	int logoY(int y) { return y + (52 - logoImg.getHeight()) / 2; }
+	//!The top of the logo that centres it on a line this far down the screen. The HD art is drawn pixel for pixel
+	//!only on a multiple of 4 (9 pixels at 1080p), so there it takes the nearest one above
+	int logoTop(int centre)
+	{
+		int y = centre - logoImg.getHeight() / 2;
+		return platform->getConfig().assetScale > 1.0f ? y & ~3 : y;
+	}
+
+	//!Main menu pages: centred in the game list's header bar
+	int listLogoY() { return logoTop(MENU_LIST_BAR_TOP_H / 2); }
+
+	//!Game menu pages, from the bottom edge (ALIGN_V::BOTTOM): centred in the footer bar
+	int gameLogoOffsetY()
+	{
+		const int screenH = platform->getVideo()->getScreenHeight();
+		return logoTop(screenH - MENU_BAR_BOTTOM_H / 2) - (screenH - logoImg.getHeight());
+	}
 };
 
 void ProgressOverlayState::update() {
@@ -1324,7 +1339,7 @@ struct ListPageLayout
 	{
 		menu->bgTopImg.setBarHeight(MENU_LIST_BAR_TOP_H, true);
 		menu->bgBottomImg.setBarHeight(MENU_LIST_BAR_BOTTOM_H, true);
-		menu->btnLogo.setPosition(-logoRight, menu->logoY(MENU_GAMELIST_LOGO_Y));
+		menu->btnLogo.setPosition(-logoRight, menu->listLogoY());
 	}
 
 	~ListPageLayout()
@@ -1332,7 +1347,7 @@ struct ListPageLayout
 		if(!menu) return;
 		menu->bgTopImg.setBarHeight(MENU_BAR_TOP_H, false);
 		menu->bgBottomImg.setBarHeight(MENU_BAR_BOTTOM_H, false);
-		menu->btnLogo.setPosition(-48, menu->logoY(24));
+		menu->btnLogo.setPosition(-48, menu->listLogoY());
 	}
 };
 
@@ -1465,7 +1480,7 @@ static int MenuGameSelection()
 #endif
 
 	menu->btnLogo.setAlignment(ALIGN_H::RIGHT, ALIGN_V::TOP);
-	menu->btnLogo.setPosition(-MENU_GAMELIST_LOGO_RIGHT, menu->logoY(MENU_GAMELIST_LOGO_Y));
+	menu->btnLogo.setPosition(-MENU_GAMELIST_LOGO_RIGHT, menu->listLogoY());
 	menu->mainWindow.appendWithAutoRemove(&tabs);
 	menu->mainWindow.appendWithAutoRemove(&gameBrowser);
 	menu->mainWindow.appendWithAutoRemove(&emptyFavorites);
@@ -1844,7 +1859,7 @@ static int MenuGame()
 	{
 		enterSound->play();
 		menu->btnLogo.setAlignment(ALIGN_H::RIGHT, ALIGN_V::BOTTOM);
-		menu->btnLogo.setPosition(-48, -40 - menu->logoY(0));
+		menu->btnLogo.setPosition(-48, menu->gameLogoOffsetY());
 		menu->bgTopImg.setEffect(EFFECT::SLIDE_TOP | EFFECT::SLIDE_IN, 35);
 		menu->bgBottomImg.setEffect(EFFECT::SLIDE_BOTTOM | EFFECT::SLIDE_IN, 35);
 		menu->btnLogo.setEffect(EFFECT::SLIDE_BOTTOM | EFFECT::SLIDE_IN, 35);
@@ -1924,7 +1939,7 @@ static int MenuGame()
 	ui.attachTo(w);
 
 	menu->btnLogo.setAlignment(ALIGN_H::RIGHT, ALIGN_V::BOTTOM);
-	menu->btnLogo.setPosition(-48, -40 - menu->logoY(0));
+	menu->btnLogo.setPosition(-48, menu->gameLogoOffsetY());
 	menu->mainWindow.appendWithAutoRemove(&w);
 
 	// Opening from the game: Saves, the usual reason to open this menu. Coming back from one of its pages:
