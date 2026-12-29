@@ -247,10 +247,6 @@ struct Menu {
 	GuiImage logoImg;
 	GuiImageData logoOver;
 	GuiImage logoImgOver;
-	GuiImageData logoSmall;
-	GuiImage logoImgSmall;
-	GuiImageData logoSmallOver;
-	GuiImage logoImgSmallOver;
 	GuiText logoTxt;
 	GuiButton btnLogo;
 
@@ -262,15 +258,13 @@ struct Menu {
 		bgBottomImg(MenuBarShape::BOTTOM),
 		logo(logo_png), logoImg(&logo),
 		logoOver(logo_over_png), logoImgOver(&logoOver),
-		logoSmall(logo_small_png), logoImgSmall(&logoSmall),
-		logoSmallOver(logo_small_over_png), logoImgSmallOver(&logoSmallOver),
 		logoTxt(APPVERSION, 18, (PixelColor){255, 255, 255, 255}),
 		btnLogo(logoImg.getWidth(), logoImg.getHeight())
 	{
 		logoTxt.setAlignment(ALIGN_H::RIGHT, ALIGN_V::TOP); // above the "GX"
 
 		btnLogo.setAlignment(ALIGN_H::RIGHT, ALIGN_V::TOP);
-		btnLogo.setPosition(-50, 24);
+		btnLogo.setPosition(-50, logoY(24));
 		btnLogo.setImage(&logoImg);
 		btnLogo.setImageOver(&logoImgOver);
 		btnLogo.setLabel(&logoTxt);
@@ -282,15 +276,8 @@ struct Menu {
 		mainWindow.append(&btnLogo);
 	}
 
-	//!The in-game pages have less room beside their footer buttons on a 4:3 screen, so the logo is smaller there
-	void setSmallLogo(bool small)
-	{
-		GuiImage & img = small ? logoImgSmall : logoImg;
-		btnLogo.setSize(img.getWidth(), img.getHeight());
-		btnLogo.setImage(&img);
-		btnLogo.setImageOver(small ? &logoImgSmallOver : &logoImgOver);
-		logoTxt.setFontSize(small ? 14 : 18);
-	}
+	//!The top of the logo, given where a 52 tall one goes. The SD art is shorter than that: it keeps the same centre
+	int logoY(int y) { return y + (52 - logoImg.getHeight()) / 2; }
 };
 
 void ProgressOverlayState::update() {
@@ -1337,7 +1324,7 @@ struct ListPageLayout
 	{
 		menu->bgTopImg.setBarHeight(MENU_LIST_BAR_TOP_H, true);
 		menu->bgBottomImg.setBarHeight(MENU_LIST_BAR_BOTTOM_H, true);
-		menu->btnLogo.setPosition(-logoRight, MENU_GAMELIST_LOGO_Y);
+		menu->btnLogo.setPosition(-logoRight, menu->logoY(MENU_GAMELIST_LOGO_Y));
 	}
 
 	~ListPageLayout()
@@ -1345,7 +1332,7 @@ struct ListPageLayout
 		if(!menu) return;
 		menu->bgTopImg.setBarHeight(MENU_BAR_TOP_H, false);
 		menu->bgBottomImg.setBarHeight(MENU_BAR_BOTTOM_H, false);
-		menu->btnLogo.setPosition(-50, 24);
+		menu->btnLogo.setPosition(-50, menu->logoY(24));
 	}
 };
 
@@ -1478,7 +1465,7 @@ static int MenuGameSelection()
 #endif
 
 	menu->btnLogo.setAlignment(ALIGN_H::RIGHT, ALIGN_V::TOP);
-	menu->btnLogo.setPosition(-MENU_GAMELIST_LOGO_RIGHT, MENU_GAMELIST_LOGO_Y);
+	menu->btnLogo.setPosition(-MENU_GAMELIST_LOGO_RIGHT, menu->logoY(MENU_GAMELIST_LOGO_Y));
 	menu->mainWindow.appendWithAutoRemove(&tabs);
 	menu->mainWindow.appendWithAutoRemove(&gameBrowser);
 	menu->mainWindow.appendWithAutoRemove(&emptyFavorites);
@@ -1857,7 +1844,7 @@ static int MenuGame()
 	{
 		enterSound->play();
 		menu->btnLogo.setAlignment(ALIGN_H::RIGHT, ALIGN_V::BOTTOM);
-		menu->btnLogo.setPosition(-50, -40);
+		menu->btnLogo.setPosition(-50, -40 - menu->logoY(0));
 		menu->bgTopImg.setEffect(EFFECT::SLIDE_TOP | EFFECT::SLIDE_IN, 35);
 		menu->bgBottomImg.setEffect(EFFECT::SLIDE_BOTTOM | EFFECT::SLIDE_IN, 35);
 		menu->btnLogo.setEffect(EFFECT::SLIDE_BOTTOM | EFFECT::SLIDE_IN, 35);
@@ -1937,7 +1924,7 @@ static int MenuGame()
 	ui.attachTo(w);
 
 	menu->btnLogo.setAlignment(ALIGN_H::RIGHT, ALIGN_V::BOTTOM);
-	menu->btnLogo.setPosition(-50, -40);
+	menu->btnLogo.setPosition(-50, -40 - menu->logoY(0));
 	menu->mainWindow.appendWithAutoRemove(&w);
 
 	// Opening from the game: Saves, the usual reason to open this menu. Coming back from one of its pages:
@@ -5135,9 +5122,6 @@ void MainMenu (int selection)
 	while(currentMenu != MENU_EXIT || SNESROMSize <= 0)
 	{
 		const int pageRun = currentMenu;
-		menu->setSmallLogo(platform->getVideo()->getScreenWidth() < 700
-			&& currentMenu >= MENU_GAME && currentMenu <= MENU_GAMESETTINGS_MAPPINGS_GENERAL);
-
 		switch (currentMenu)
 		{
 			case MENU_GAMESELECTION:
