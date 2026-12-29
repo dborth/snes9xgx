@@ -25,7 +25,8 @@ const int kHeadH = 64;
 const int kNoticeH = 50;
 const int kColW = 144;
 const int kColH = 164;
-const int kBenchH = 62;
+const int kBenchH = 70;
+const int kBenchPad = 8;	// extra room above the spare controllers
 
 //!The colors of the four pointer hands
 PixelColor PlayerColor(int p, int a = 255)
@@ -228,12 +229,12 @@ class PlayersView : public GuiPopover
 				bench.add(fill);
 				bench.add(rule, GuiItem().at(LAYOUT_ALIGN::CENTRE, LAYOUT_ALIGN::START));
 
-				GuiLayout& row = ui.row().size(panelW, kBenchH).pad(20, 0).gap(8).align(LAYOUT_ALIGN::CENTRE);
+				GuiLayout& row = ui.row().size(panelW, kBenchH - kBenchPad).pad(20, 0).gap(8).align(LAYOUT_ALIGN::CENTRE);
 				row.add(ui.label("Not playing").fontSize(UI_FONT_SMALL).muted());
 				row.addSpace();
 				for(const PlayerController * pc : spares)
 					row.add(spare(*pc));
-				bench.add(row);
+				bench.add(row, GuiItem().at(LAYOUT_ALIGN::CENTRE, LAYOUT_ALIGN::END));
 				content.addGap(kPad).add(bench);
 			}
 

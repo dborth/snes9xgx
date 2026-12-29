@@ -117,6 +117,58 @@ struct PlayerController
 	bool pressed;			//!< a button other than a direction is down
 };
 
+//!The arrows button's icon: one arrow each way, anti-aliased, centered in the box it is given
+class SwapArrows : public GuiElement
+{
+	public:
+		SwapArrows(int size) : color{255, 255, 255, 255}, meshFeather(-1.0f) { width = size; height = size; }
+		void setColor(PixelColor c) { color = c; }
+
+		void draw() override
+		{
+			if(!isVisible())
+				return;
+			const float scale = platform->getVideo()->getUIScale();
+			const float feather = scale > 0.0f ? 1.0f / scale : 1.0f;
+			if(feather != meshFeather)
+				build(feather);
+
+			const float cx = getLeft() + width / 2.0f, cy = getTop() + height / 2.0f;
+			const int a = getAlpha() * color.a / 255;
+			scratch = mesh.vertices();
+			for(MeshVertex& v : scratch)
+			{
+				v.x += cx;
+				v.y += cy;
+				// the mesh is white: its alpha is the anti-aliasing
+				v.c = PixelColor{ color.r, color.g, color.b, (uint8_t)((v.c.a * a + 127) / 255) };
+			}
+			platform->getVideo()->getImageRenderer()->drawMesh(scratch.data(), scratch.size());
+			updateEffects();
+		}
+
+	private:
+		void build(float feather)
+		{
+			// the upper arrow, pointing right, around the center; the lower one is it turned half way round
+			static const float arrow[7][2] = { {-9, -6}, {2, -6}, {2, -8.5f}, {9, -4.5f}, {2, -0.5f}, {2, -3}, {-9, -3} };
+			mesh = GuiMesh(feather);
+			for(int turn = 1; turn >= -1; turn -= 2)
+			{
+				std::vector<GuiPoint> pts;
+				for(int i = 0; i < 7; i++)
+					pts.push_back(GuiPoint{ arrow[i][0] * turn, arrow[i][1] * turn });
+				mesh.addPolygon(pts, GuiFill::solid(PixelColor{ 255, 255, 255, 255 }));
+			}
+			meshFeather = feather;
+		}
+
+		PixelColor color;
+		float meshFeather;
+		GuiMesh mesh;
+		std::vector<MeshVertex> scratch;
+};
+
 class ControllerStatus
 {
 	public:
@@ -152,24 +204,16 @@ class ControllerStatus
 			gamePad(false),
 			swapBtn(SWAP, SWAP),
 			disc(SWAP, SWAP),
-			line{{12, 3}, {12, 3}},
-			head{{7, 10}, {7, 10}}
+			arrows(SWAP)
 		{
 			// badge[0] is the left slot (GamePad or USB controller), badge[1..4] are players 1 to 4
 			for(int i = 0; i <= SLOTS; i++)
 				badge[numBadges++] = new Badge(screenW);
 			disc.setShape(SHAPE::ELLIPSE);
 			swapBtn.setImage(&disc);
+			swapBtn.setIcon(&arrows);
 			swapBtn.setTrigger(trig);
 			swapBtn.setAlignment(ALIGN_H::LEFT, ALIGN_V::BOTTOM);
-			for(int i = 0; i < 2; i++)
-			{
-				line[i].setAlignment(ALIGN_H::LEFT, ALIGN_V::BOTTOM);
-				head[i].setAlignment(ALIGN_H::LEFT, ALIGN_V::BOTTOM);
-			}
-			head[0].setShape(SHAPE::TRIANGLE_RIGHT);
-			head[1].setShape(SHAPE::TRIANGLE_LEFT);
-
 			divider = new GuiShape(1, DIVIDER_H);
 			divider->setPaint(GuiPaint().color(MenuRGBA(255, 255, 255, 80)));
 			divider->setAlignment(ALIGN_H::CENTRE, ALIGN_V::BOTTOM);
@@ -207,11 +251,6 @@ class ControllerStatus
 			for(int i = 0; i < numBadges; i++)
 				badge[i]->appendTo(w);
 			w.append(&swapBtn);
-			for(int i = 0; i < 2; i++)
-			{
-				w.append(&line[i]);
-				w.append(&head[i]);
-			}
 		}
 
 		//!Applies an effect (slide in/out) to every part
@@ -221,11 +260,6 @@ class ControllerStatus
 			for(int i = 0; i < numBadges; i++)
 				badge[i]->setEffect(effect, amount);
 			swapBtn.setEffect(effect, amount);
-			for(int i = 0; i < 2; i++)
-			{
-				line[i].setEffect(effect, amount);
-				head[i].setEffect(effect, amount);
-			}
 		}
 
 		//!The player the controller on `channel` would become, one step left or right; -1 if it cannot
@@ -420,7 +454,7 @@ enum Kind { NONE, GAMEPAD, WIIMOTE, NUNCHUK, CLASSIC, PRO, GAMECUBE, DUALSHOCK4,
 		static const int BATTERY_CY = 44;		// battery's vertical center
 		static const int DIVIDER_H = 64;
 		static const int DIVIDER_BOTTOM = 22;
-		static const int SWAP = 26, SWAP_CY = 73;	// the arrows button
+		static const int SWAP = 34, SWAP_CY = 73;	// the arrows button
 
 		// Battery (see BatteryGlyph)
 		static const int BODY_W = BatteryGlyph::BODY_W, BODY_H = BatteryGlyph::BODY_H;
@@ -577,20 +611,17 @@ enum Kind { NONE, GAMEPAD, WIIMOTE, NUNCHUK, CLASSIC, PRO, GAMECUBE, DUALSHOCK4,
 		{
 			leftColumn = left;
 			// On a 640 wide canvas the extra column would push P4 into the Main Menu button, so tighten up
-			const int pitch = (left && screenW < 700) ? 38 : PITCH;
-			int x = LEFT_MARGIN;
+			const bool tight = left && screenW < 700;
+			const int pitch = tight ? 38 : PITCH;
+			int x = tight ? LEFT_MARGIN - 6 : LEFT_MARGIN;
 			badge[0]->setCenter(x + pitch / 2);
 			if(left)
 				x += pitch + GAP;
 			for(int i = 0; i < SLOTS; i++)
 				badge[1 + i]->setCenter(x + pitch / 2 + i * pitch);
 			// the arrows button follows the last column
-			const int sx = x + SLOTS * pitch, mid = sx + SWAP / 2;
-			swapBtn.setPosition(sx, -(SWAP_CY - SWAP / 2));
-			line[0].setPosition(mid - 8, -(SWAP_CY + 4));
-			head[0].setPosition(mid + 3, -(SWAP_CY + 1));
-			line[1].setPosition(mid - 4, -(SWAP_CY - 6));
-			head[1].setPosition(mid - 10, -(SWAP_CY - 9));
+			// (2 in from the column's edge: icons seldom fill it, and Main Menu is close on a 640 wide canvas)
+			swapBtn.setPosition(x + SLOTS * pitch - 2, -(SWAP_CY - SWAP / 2));
 			divider->setVisible(left);
 			divider->setPosition(x - GAP / 2 - screenW / 2, -DIVIDER_BOTTOM);
 			for(int i = 0; i < numBadges; i++)	// everything moved: have apply() redo it all
@@ -608,14 +639,7 @@ enum Kind { NONE, GAMEPAD, WIIMOTE, NUNCHUK, CLASSIC, PRO, GAMECUBE, DUALSHOCK4,
 			const STATE state = swapBtn.getState();
 			const bool lit = state == STATE::SELECTED || state == STATE::HELD;
 			disc.setPaint(GuiPaint().color(White(lit ? 255 : 0)));
-			const PixelColor c = lit ? MenuPaletteCurrent().accent : White();
-			for(int i = 0; i < 2; i++)
-			{
-				line[i].setPaint(GuiPaint().color(c));
-				head[i].setPaint(GuiPaint().color(c));
-				line[i].setVisible(visible);
-				head[i].setVisible(visible);
-			}
+			arrows.setColor(lit ? MenuPaletteCurrent().accent : White());
 		}
 
 		//!Puts each controller in its player's column; in a single-player game, in its channel's
@@ -720,7 +744,7 @@ enum Kind { NONE, GAMEPAD, WIIMOTE, NUNCHUK, CLASSIC, PRO, GAMECUBE, DUALSHOCK4,
 		bool notice, gamePad;
 		GuiButton swapBtn;
 		GuiShape disc;
-		GuiShape line[2], head[2];
+		SwapArrows arrows;
 		Slot slots[SLOTS];		// by channel
 		Slot leftSlot;
 };
