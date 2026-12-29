@@ -247,6 +247,10 @@ struct Menu {
 	GuiImage logoImg;
 	GuiImageData logoOver;
 	GuiImage logoImgOver;
+	GuiImageData logoSmall;
+	GuiImage logoImgSmall;
+	GuiImageData logoSmallOver;
+	GuiImage logoImgSmallOver;
 	GuiText logoTxt;
 	GuiButton btnLogo;
 
@@ -258,10 +262,12 @@ struct Menu {
 		bgBottomImg(MenuBarShape::BOTTOM),
 		logo(logo_png), logoImg(&logo),
 		logoOver(logo_over_png), logoImgOver(&logoOver),
+		logoSmall(logo_small_png), logoImgSmall(&logoSmall),
+		logoSmallOver(logo_small_over_png), logoImgSmallOver(&logoSmallOver),
 		logoTxt(APPVERSION, 18, (PixelColor){255, 255, 255, 255}),
 		btnLogo(logoImg.getWidth(), logoImg.getHeight())
 	{
-		logoTxt.setAlignment(ALIGN_H::LEFT, ALIGN_V::TOP);
+		logoTxt.setAlignment(ALIGN_H::RIGHT, ALIGN_V::TOP); // above the "GX"
 
 		btnLogo.setAlignment(ALIGN_H::RIGHT, ALIGN_V::TOP);
 		btnLogo.setPosition(-50, 24);
@@ -274,6 +280,16 @@ struct Menu {
 		mainWindow.append(&bgTopImg);
 		mainWindow.append(&bgBottomImg);
 		mainWindow.append(&btnLogo);
+	}
+
+	//!The in-game pages have less room beside their footer buttons on a 4:3 screen, so the logo is smaller there
+	void setSmallLogo(bool small)
+	{
+		GuiImage & img = small ? logoImgSmall : logoImg;
+		btnLogo.setSize(img.getWidth(), img.getHeight());
+		btnLogo.setImage(&img);
+		btnLogo.setImageOver(small ? &logoImgSmallOver : &logoImgOver);
+		logoTxt.setFontSize(small ? 14 : 18);
 	}
 };
 
@@ -5119,6 +5135,9 @@ void MainMenu (int selection)
 	while(currentMenu != MENU_EXIT || SNESROMSize <= 0)
 	{
 		const int pageRun = currentMenu;
+		menu->setSmallLogo(platform->getVideo()->getScreenWidth() < 700
+			&& currentMenu >= MENU_GAME && currentMenu <= MENU_GAMESETTINGS_MAPPINGS_GENERAL);
+
 		switch (currentMenu)
 		{
 			case MENU_GAMESELECTION:

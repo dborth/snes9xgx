@@ -43,6 +43,8 @@
 // Graphics
 #include "logo_png.h"
 #include "logo_over_png.h"
+#include "logo_small_png.h"
+#include "logo_small_over_png.h"
 #include "icon_settings_png.h"
 #include "icon_home_png.h"
 #include "icon_back_png.h"
