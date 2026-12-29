@@ -264,7 +264,7 @@ struct Menu {
 		logoTxt.setAlignment(ALIGN_H::RIGHT, ALIGN_V::TOP); // above the "GX"
 
 		btnLogo.setAlignment(ALIGN_H::RIGHT, ALIGN_V::TOP);
-		btnLogo.setPosition(-50, logoY(24));
+		btnLogo.setPosition(-48, logoY(24));
 		btnLogo.setImage(&logoImg);
 		btnLogo.setImageOver(&logoImgOver);
 		btnLogo.setLabel(&logoTxt);
@@ -1332,7 +1332,7 @@ struct ListPageLayout
 		if(!menu) return;
 		menu->bgTopImg.setBarHeight(MENU_BAR_TOP_H, false);
 		menu->bgBottomImg.setBarHeight(MENU_BAR_BOTTOM_H, false);
-		menu->btnLogo.setPosition(-50, menu->logoY(24));
+		menu->btnLogo.setPosition(-48, menu->logoY(24));
 	}
 };
 
@@ -1844,7 +1844,7 @@ static int MenuGame()
 	{
 		enterSound->play();
 		menu->btnLogo.setAlignment(ALIGN_H::RIGHT, ALIGN_V::BOTTOM);
-		menu->btnLogo.setPosition(-50, -40 - menu->logoY(0));
+		menu->btnLogo.setPosition(-48, -40 - menu->logoY(0));
 		menu->bgTopImg.setEffect(EFFECT::SLIDE_TOP | EFFECT::SLIDE_IN, 35);
 		menu->bgBottomImg.setEffect(EFFECT::SLIDE_BOTTOM | EFFECT::SLIDE_IN, 35);
 		menu->btnLogo.setEffect(EFFECT::SLIDE_BOTTOM | EFFECT::SLIDE_IN, 35);
@@ -1924,7 +1924,7 @@ static int MenuGame()
 	ui.attachTo(w);
 
 	menu->btnLogo.setAlignment(ALIGN_H::RIGHT, ALIGN_V::BOTTOM);
-	menu->btnLogo.setPosition(-50, -40 - menu->logoY(0));
+	menu->btnLogo.setPosition(-48, -40 - menu->logoY(0));
 	menu->mainWindow.appendWithAutoRemove(&w);
 
 	// Opening from the game: Saves, the usual reason to open this menu. Coming back from one of its pages:
