@@ -84,7 +84,27 @@ uint32 S9xFreezeSize() { return 0; }
 bool8 S9xFreezeGameMem(uint8 *, uint32) { return FALSE; }
 void S9xFreezeToStream(Stream *) {}
 int S9xUnfreezeFromStream(Stream *) { return 0; }
-Stream * openStreamFromFSTREAM(const char *, const char *) { return nullptr; }
+Stream::Stream() {}
+Stream::~Stream() {}
+char * Stream::getline() { return nullptr; }
+std::string Stream::getline(bool &) { return std::string(); }
+
+// Saving a Snapshot succeeds and writes nothing, so the Saves screen can show its note
+namespace {
+class NullStream : public Stream
+{
+	public:
+		int get_char() override { return -1; }
+		char * gets(char *, size_t) override { return nullptr; }
+		size_t read(void *, size_t) override { return 0; }
+		size_t write(void *, size_t size) override { return size; }
+		size_t pos() override { return 0; }
+		size_t size() override { return 0; }
+		int revert(uint8, int32) override { return 0; }
+		void closeStream() override {}
+};
+}
+Stream * openStreamFromFSTREAM(const char *, const char * mode) { return mode[0] == 'w' ? new NullStream : nullptr; }
 s9xcommand_t S9xGetCommandT(const char *) { s9xcommand_t c; memset(&c, 0, sizeof(c)); return c; }
 bool S9xMapButton(uint32, s9xcommand_t, bool) { return true; }
 bool S9xMapPointer(uint32, s9xcommand_t, bool) { return true; }

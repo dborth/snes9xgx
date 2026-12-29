@@ -517,7 +517,7 @@ class MenuSpinner : public GuiElement
 class MenuCheckIcon : public GuiElement
 {
 	public:
-		MenuCheckIcon(int size, PixelColor discColor, PixelColor markColor) : disc(size, size), count(0)
+		MenuCheckIcon(int size, PixelColor discColor, PixelColor markColor) : disc(size, size), mark(markColor), meshFeather(-1.0f)
 		{
 			width = size;
 			height = size;
@@ -525,27 +525,6 @@ class MenuCheckIcon : public GuiElement
 			disc.setShape(SHAPE::ELLIPSE);
 			disc.setPaint(GuiPaint().color(discColor));
 			disc.setAlignment(ALIGN_H::CENTRE, ALIGN_V::MIDDLE);
-
-			// the two strokes of the mark, drawn for a 20 pixel disc and scaled to this one
-			const float s = size / 20.0f;
-			const float pts[3][2] = { { -4.5f, 0.5f }, { -1.5f, 3.5f }, { 5.0f, -3.5f } };
-			for(int seg = 0; seg < 2; seg++)
-			{
-				const float x0 = pts[seg][0] * s, y0 = pts[seg][1] * s;
-				const float x1 = pts[seg + 1][0] * s, y1 = pts[seg + 1][1] * s;
-				const int steps = std::max(1, (int)(hypotf(x1 - x0, y1 - y0) + 0.5f));
-				for(int k = (seg == 0 ? 0 : 1); k <= steps && count < MAX_DOTS; k++, count++)
-				{
-					const float t = (float)k / steps;
-					GuiShape & dot = dots[count];
-					dot.setParent(this);
-					dot.setShape(SHAPE::ELLIPSE);
-					dot.setSize(3, 3);
-					dot.setPaint(GuiPaint().color(markColor));
-					dot.setAlignment(ALIGN_H::CENTRE, ALIGN_V::MIDDLE);
-					dot.setPosition((int)lroundf(x0 + (x1 - x0) * t), (int)lroundf(y0 + (y1 - y0) * t));
-				}
-			}
 		}
 
 		void draw() override
@@ -553,16 +532,65 @@ class MenuCheckIcon : public GuiElement
 			if(!this->isVisible())
 				return;
 			disc.draw();
-			for(int i = 0; i < count; i++)
-				dots[i].draw();
+
+			const float scale = platform->getVideo()->getUIScale();
+			const float feather = scale > 0.0f ? 1.0f / scale : 1.0f;
+			if(feather != meshFeather)
+				build(feather);
+
+			const float cx = this->getLeft() + width / 2.0f, cy = this->getTop() + height / 2.0f;
+			const int a = this->getAlpha();
+			scratch = mesh.vertices();
+			for(MeshVertex& v : scratch)
+			{
+				v.x += cx;
+				v.y += cy;
+				v.c.a = (uint8_t)((v.c.a * a + 127) / 255);
+			}
+			platform->getVideo()->getImageRenderer()->drawMesh(scratch.data(), scratch.size());
 			this->updateEffects();
 		}
 
 	private:
-		enum { MAX_DOTS = 24 };
+		//!The mark as one anti-aliased outline around the disc's center: round at the ends and at the outside of the bend
+		void build(float feather)
+		{
+			// drawn for a 20 pixel disc and scaled to this one
+			const float s = width / 20.0f, half = 1.5f * s;
+			const GuiPoint a = { -4.5f * s, 0.5f * s }, b = { -1.5f * s, 3.5f * s }, c = { 5.0f * s, -3.5f * s };
+			const float first = atan2f(b.y - a.y, b.x - a.x), second = atan2f(c.y - b.y, c.x - b.x);
+			const float pi = 3.14159265f, quarter = pi / 2.0f;
+
+			std::vector<GuiPoint> pts;
+			auto arc = [&](GuiPoint o, float from, float to)
+			{
+				const int steps = 8;
+				for(int k = 0; k <= steps; k++)
+				{
+					const float t = from + (to - from) * k / steps;
+					pts.push_back(GuiPoint{ o.x + half * cosf(t), o.y + half * sinf(t) });
+				}
+			};
+			arc(a, first - quarter, first - 3.0f * quarter);	// the short end
+			arc(b, first + quarter, second + quarter);			// the outside of the bend
+			arc(c, second + quarter, second - quarter);			// the long end
+
+			// the inside of the bend: where the two inner edges meet
+			const float ax = cosf(first + quarter), ay = sinf(first + quarter);
+			const float bx = cosf(second + quarter), by = sinf(second + quarter);
+			const float miter = half / (1.0f + ax * bx + ay * by);
+			pts.push_back(GuiPoint{ b.x - (ax + bx) * miter, b.y - (ay + by) * miter });
+
+			mesh = GuiMesh(feather);
+			mesh.addPolygon(pts, GuiFill::solid(mark));
+			meshFeather = feather;
+		}
+
 		GuiShape disc;
-		GuiShape dots[MAX_DOTS];
-		int count;
+		PixelColor mark;
+		float meshFeather;
+		GuiMesh mesh;
+		std::vector<MeshVertex> scratch;
 };
 
 //!The window behind the on-screen keyboard: a card with a chrome band holding the text

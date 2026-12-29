@@ -1,0 +1,12 @@
+# Make a Snapshot from the Saves screen and catch the note that says it was saved
+wait 90
+press down
+press a
+wait 90
+press home
+wait 60
+click c+0 193        # Saves
+wait 40
+click c113 151       # Manual Snapshot
+wait 30
+snap toast
