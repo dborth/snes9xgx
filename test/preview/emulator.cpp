@@ -80,8 +80,8 @@ void S9xMSU1Resume() {}
 void S9xDeleteCheats() {}
 void S9xDisableCheatGroup(uint32) {}
 void S9xEnableCheatGroup(uint32) {}
-uint32 S9xFreezeSize() { return 0; }
-bool8 S9xFreezeGameMem(uint8 *, uint32) { return FALSE; }
+uint32 S9xFreezeSize() { return 16; }
+bool8 S9xFreezeGameMem(uint8 * data, uint32 size) { memset(data, 0, size); return TRUE; }
 void S9xFreezeToStream(Stream *) {}
 int S9xUnfreezeFromStream(Stream *) { return 0; }
 Stream::Stream() {}
@@ -89,7 +89,7 @@ Stream::~Stream() {}
 char * Stream::getline() { return nullptr; }
 std::string Stream::getline(bool &) { return std::string(); }
 
-// Saving a Snapshot succeeds and writes nothing, so the Saves screen can show its note
+// Saving a Snapshot succeeds and writes no data, so the Saves screen can show its note
 namespace {
 class NullStream : public Stream
 {
@@ -104,7 +104,15 @@ class NullStream : public Stream
 		void closeStream() override {}
 };
 }
-Stream * openStreamFromFSTREAM(const char *, const char * mode) { return mode[0] == 'w' ? new NullStream : nullptr; }
+// An empty file is left behind, so the save is listed like any other
+Stream * openStreamFromFSTREAM(const char * path, const char * mode)
+{
+	FILE * file = mode[0] == 'w' ? fopen(path, "wb") : nullptr;
+	if(!file)
+		return nullptr;
+	fclose(file);
+	return new NullStream;
+}
 s9xcommand_t S9xGetCommandT(const char *) { s9xcommand_t c; memset(&c, 0, sizeof(c)); return c; }
 bool S9xMapButton(uint32, s9xcommand_t, bool) { return true; }
 bool S9xMapPointer(uint32, s9xcommand_t, bool) { return true; }

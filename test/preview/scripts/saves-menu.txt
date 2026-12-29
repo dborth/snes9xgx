@@ -1,0 +1,14 @@
+# Leaving the game writes an Auto Snapshot: open its menu on the Saves screen. The cards are anchored left
+wait 90
+press down
+press a
+wait 90
+press home
+wait 90
+click c+0 193        # Saves
+wait 40
+click 173 151        # the Auto Snapshot
+wait 30
+point 480 251        # Delete
+wait 20
+snap delete

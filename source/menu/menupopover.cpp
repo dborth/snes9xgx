@@ -192,7 +192,7 @@ PickerView::PickerView(const char * title, const std::vector<PickerItem>& itemLi
 	std::vector<std::string> footLines;
 	if(options && !options->footnote.empty())
 		MenuPopover_Wrap(footLines, options->footnote, MenuPopover_HintChars(innerW - 8));
-	const int footH = footLines.empty() ? 0 : kPopoverDividerH + 4 + (int)footLines.size() * kHintedLineH + 4;
+	const int footH = footLines.empty() ? 0 : kPopoverRowGap + kPopoverDividerH + 4 + (int)footLines.size() * kHintedLineH + 4;
 	const int n = (int)items.size();
 	int dividers = 0;
 	for(size_t i = 0; i < items.size(); i++)
@@ -203,7 +203,9 @@ PickerView::PickerView(const char * title, const std::vector<PickerItem>& itemLi
 	const bool titled = title != nullptr && title[0] != 0;
 	const int headingH = titled ? kPopoverTitleH + 7 : 0;	// the heading, the rule under it and the gap after
 	const int fixedH = 2 * kPopoverPad + headingH + (hinted ? 0 : 8) + captionH + footH;
-	const int spare = maxPanelHeight() - fixedH - dividers * kPopoverDividerH - std::max(0, n - 1) * kPopoverRowGap;
+	// a rule in the list is an item of its own, with a row gap on each side of it
+	const int rulesH = dividers * (kPopoverDividerH + kPopoverRowGap);
+	const int spare = maxPanelHeight() - fixedH - rulesH - std::max(0, n - 1) * kPopoverRowGap;
 	if(hinted)
 	{
 		const int wanted = kHintedRowH + (hintLinesMax - 1) * kHintedLineH;
@@ -211,7 +213,7 @@ PickerView::PickerView(const char * title, const std::vector<PickerItem>& itemLi
 	}
 	else
 		rowHeight = std::max(28, std::min(36, n > 0 ? spare / n : 36));
-	const int listH = n * rowHeight + std::max(0, n - 1) * kPopoverRowGap + dividers * kPopoverDividerH;
+	const int listH = n * rowHeight + std::max(0, n - 1) * kPopoverRowGap + rulesH;
 	panelHeight = fixedH + listH;
 
 	// the list: plain rows, a dot on the one in use, the highlight tint on the one under the cursor
@@ -240,6 +242,8 @@ PickerView::PickerView(const char * title, const std::vector<PickerItem>& itemLi
 	content.add(list);
 	if(!footLines.empty())
 	{
+		// the same room above this rule as above one inside the list
+		content.addGap(kPopoverRowGap);
 		content.add(ui.row().size(innerW, kPopoverDividerH).align(LAYOUT_ALIGN::CENTRE).add(MenuPopover_Divider(ui, innerW))).addGap(4);
 		for(size_t k = 0; k < footLines.size(); k++)
 		{
