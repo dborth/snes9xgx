@@ -192,10 +192,10 @@ jobs:
       run: |
         out=dist/linux/snes9xgx
         mkdir -p $out/lib
-        cp snes9xgx-linux $out/
+        cp executables/snes9xgx-linux $out/
         ldconfig
         for lib in libSDL3.so.0 libvorbisidec.so.1 libmxml.so.1; do
-          path=$(ldd snes9xgx-linux | awk -v lib="$lib" '$1 == lib { print $3 }')
+          path=$(ldd executables/snes9xgx-linux | awk -v lib="$lib" '$1 == lib { print $3 }')
           [ -f "$path" ] || { echo "::error::$lib not found"; exit 1; }
           cp -L "$path" $out/lib/$lib
         done

@@ -667,8 +667,8 @@ If your distribution has no `libsdl3-dev` package, leave it out and build SDL3 f
 ```sh
 git clone https://github.com/dborth/snes9xgx.git
 cd snes9xgx
-make linux -j3   # Linux    -> snes9xgx-linux
-./snes9xgx-linux
+make linux -j3   # Linux    -> executables/snes9xgx-linux
+./executables/snes9xgx-linux
 ```
 
 The released Linux build is made in the Steam Linux Runtime 4.0 SDK container, with SDL3, Tremor and mxml packaged in `lib/` beside the binary.

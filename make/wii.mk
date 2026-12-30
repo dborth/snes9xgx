@@ -19,7 +19,7 @@ export	FREETYPE_LIBS		:=	`$(DEVKITPRO)/portlibs/ppc/bin/powerpc-eabi-pkg-config 
 #---------------------------------------------------------------------------------
 TARGET		:=	snes9xgx-wii
 TARGETDIR	:=	executables
-BUILD		:=	build_wii
+BUILD		:=	build/wii
 CORE_SOURCES	:=	source/snes9x source/snes9x/apu
 SOURCES		:=	source source/menu source/libgui source/widgets source/coverflow source/utils source/utils/sz \
 				source/drivers source/drivers/ogc source/drivers/ogc/wii source/drivers/ogc/wii/input \
@@ -67,7 +67,7 @@ LIBDIRS	:= $(PORTLIBS)
 # no real need to edit anything past this point unless you need to add additional
 # rules for different file extensions
 #---------------------------------------------------------------------------------
-ifneq ($(BUILD),$(notdir $(CURDIR)))
+ifeq ($(filter %/$(BUILD),$(CURDIR)),)
 #---------------------------------------------------------------------------------
 
 export OUTPUT	:=	$(CURDIR)/$(TARGETDIR)/$(TARGET)

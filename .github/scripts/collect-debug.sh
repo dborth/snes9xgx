@@ -11,11 +11,11 @@ PLATFORM="${1:?usage: collect-debug.sh <Wii|GameCube|WiiU|Switch|Linux> [output-
 OUT="${2:-debug}"
 
 case "$PLATFORM" in
-  Wii)      SUFFIX=wii;  BUILD=build_wii  ;;
-  GameCube) SUFFIX=gc;   BUILD=build_gc   ;;
-  WiiU)     SUFFIX=wiiu; BUILD=build_wiiu ;;
-  Switch)   SUFFIX=switch; BUILD=build_switch ;;
-  Linux)    SUFFIX=linux; BUILD=build_linux ;;
+  Wii)      SUFFIX=wii;  BUILD=build/wii  ;;
+  GameCube) SUFFIX=gc;   BUILD=build/gc   ;;
+  WiiU)     SUFFIX=wiiu; BUILD=build/wiiu ;;
+  Switch)   SUFFIX=switch; BUILD=build/switch ;;
+  Linux)    SUFFIX=linux; BUILD=build/linux ;;
   *) echo "unknown platform: $PLATFORM" >&2; exit 1 ;;
 esac
 
@@ -33,7 +33,7 @@ ELF="$(ls executables/*-"$SUFFIX".elf 2>/dev/null | head -1)"
 MAP="$(find "$BUILD" -name '*.elf.map' 2>/dev/null | head -1)"
 if [ "$SUFFIX" = linux ]; then
   # the build's own binary has the symbols; the packaged one is stripped
-  ELF="$(ls snes9xgx-linux 2>/dev/null)"
+  ELF="$(ls executables/snes9xgx-linux 2>/dev/null)"
   BINS="$(ls dist/linux/*/snes9xgx-linux 2>/dev/null)"
 elif [ "$SUFFIX" = wiiu ]; then
   BINS="$(ls executables/*-wiiu.rpx executables/*-wiiu.wuhb 2>/dev/null)"

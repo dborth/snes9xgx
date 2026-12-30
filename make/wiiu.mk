@@ -23,7 +23,7 @@ export TOPDIR
 # INCLUDES is a list of directories containing extra header files
 #---------------------------------------------------------------------------------
 TARGET		:=	snes9xgx-wiiu
-BUILD		:=	build_wiiu
+BUILD		:=	build/wiiu
 EXECUTABLES	:=	executables
 
 CORE_SOURCES	:=	source/snes9x source/snes9x/apu
@@ -70,7 +70,7 @@ LIBDIRS	:= $(PORTLIBS) $(WUT_ROOT) $(WUT_ROOT)/usr
 # no real need to edit anything past this point unless you need to add additional
 # rules for different file extensions
 #---------------------------------------------------------------------------------
-ifneq ($(BUILD),$(notdir $(CURDIR)))
+ifeq ($(filter %/$(BUILD),$(CURDIR)),)
 #---------------------------------------------------------------------------------
 
 export VPATH	:=	$(foreach dir,$(SOURCES),$(TOPDIR)/$(dir)) \
@@ -131,7 +131,7 @@ $(BUILD):
 #---------------------------------------------------------------------------------
 clean:
 	@echo clean ...
-	@rm -fr $(BUILD) $(EXECUTABLES)
+	@rm -fr $(BUILD) $(OUTPUT).elf $(OUTPUT).rpx $(OUTPUT).wuhb
 
 #---------------------------------------------------------------------------------
 else
