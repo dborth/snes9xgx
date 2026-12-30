@@ -1,4 +1,4 @@
-# Snes9x GX
+<h1 align="center"><img src="doc/logo.svg" alt="Snes9x GX" width="380"></h1>
 
 [github.com/dborth/snes9xgx](https://github.com/dborth/snes9xgx) — GPL licensed
 
@@ -6,9 +6,31 @@ Snes9x GX is a Super Nintendo / Super Famicom emulator for the **Nintendo GameCu
 
 Snes9x GX is homebrew — it isn't signed by Nintendo, so your console needs to be set up to run unsigned code first. If you haven't done that yet, jump to **[Installation](#installation)** below; it links to a step-by-step guide for whichever console you have.
 
+## Nightly Builds
+
+Every push builds automatically. Grab the latest continuous-integration build:
+
+| Platform                    | Status                             | Download                                      |
+|-----------------------------|------------------------------------|-----------------------------------------------|
+| Wii / vWii                  | [![Build Status][Build]][Actions]  | [![Download][Download]][snes9xgx-wii]         |
+| GameCube                    | [![Build Status][Build]][Actions]  | [![Download][Download]][snes9xgx-gamecube]    |
+| Wii U                       | [![Build Status][Build]][Actions]  | [![Download][Download]][snes9xgx-wiiu]        |
+| Switch                      | [![Build Status][Build]][Actions]  | [![Download][Download]][snes9xgx-switch]      |
+| Linux (SteamOS)             | [![Build Status][Build]][Actions]  | [![Download][Download]][snes9xgx-linux]       |
+
+[Actions]: https://github.com/dborth/snes9xgx/actions/workflows/build.yml
+[Build]: https://github.com/dborth/snes9xgx/actions/workflows/build.yml/badge.svg
+[Download]: https://img.shields.io/badge/Download-blue
+[snes9xgx-wii]: https://github.com/dborth/snes9xgx/releases/download/Pre-release/Snes9xGX-Wii.zip
+[snes9xgx-gamecube]: https://github.com/dborth/snes9xgx/releases/download/Pre-release/Snes9xGX-GameCube.zip
+[snes9xgx-wiiu]: https://github.com/dborth/snes9xgx/releases/download/Pre-release/Snes9xGX-WiiU.zip
+[snes9xgx-switch]: https://github.com/dborth/snes9xgx/releases/download/Pre-release/Snes9xGX-Switch.zip
+[snes9xgx-linux]: https://github.com/dborth/snes9xgx/releases/download/Pre-release/Snes9xGX-Linux.tar.gz
+
+> The Wii build also runs unmodified in **vWii** (the Wii U's built-in Wii-compatibility mode), including via Virtual Console-style injection. The Wii U build is a separate, **native** Wii U (Aroma) application — see [Wii U](#wii-u) below for how the three options compare.
+
 ## Table of Contents
 
-- [Nightly Builds](#nightly-builds)
 - [Features](#features)
 - [Installation](#installation)
   - [All Platforms: SD Card & Folder Layout](#all-platforms-sd-card--folder-layout)
@@ -45,31 +67,6 @@ Snes9x GX is homebrew — it isn't signed by Nintendo, so your console needs to 
 - [Links](#links)
 
 > 📜 Looking for version notes? They're in the **[CHANGELOG.md](CHANGELOG.md)**.
-
----
-
-## Nightly Builds
-
-Every push builds automatically. Grab the latest continuous-integration build:
-
-| Platform                    | Status                             | Download                                      |
-|-----------------------------|------------------------------------|-----------------------------------------------|
-| Wii / vWii                  | [![Build Status][Build]][Actions]  | [![Download][Download]][snes9xgx-wii]         |
-| GameCube                    | [![Build Status][Build]][Actions]  | [![Download][Download]][snes9xgx-gamecube]    |
-| Wii U                       | [![Build Status][Build]][Actions]  | [![Download][Download]][snes9xgx-wiiu]        |
-| Switch                      | [![Build Status][Build]][Actions]  | [![Download][Download]][snes9xgx-switch]      |
-| Linux (SteamOS)             | [![Build Status][Build]][Actions]  | [![Download][Download]][snes9xgx-linux]       |
-
-[Actions]: https://github.com/dborth/snes9xgx/actions/workflows/build.yml
-[Build]: https://github.com/dborth/snes9xgx/actions/workflows/build.yml/badge.svg
-[Download]: https://img.shields.io/badge/Download-blue
-[snes9xgx-wii]: https://github.com/dborth/snes9xgx/releases/download/Pre-release/Snes9xGX-Wii.zip
-[snes9xgx-gamecube]: https://github.com/dborth/snes9xgx/releases/download/Pre-release/Snes9xGX-GameCube.zip
-[snes9xgx-wiiu]: https://github.com/dborth/snes9xgx/releases/download/Pre-release/Snes9xGX-WiiU.zip
-[snes9xgx-switch]: https://github.com/dborth/snes9xgx/releases/download/Pre-release/Snes9xGX-Switch.zip
-[snes9xgx-linux]: https://github.com/dborth/snes9xgx/releases/download/Pre-release/Snes9xGX-Linux.tar.gz
-
-> The Wii build also runs unmodified in **vWii** (the Wii U's built-in Wii-compatibility mode), including via Virtual Console-style injection. The Wii U build is a separate, **native** Wii U (Aroma) application — see [Wii U](#wii-u) below for how the three options compare.
 
 ---
 
