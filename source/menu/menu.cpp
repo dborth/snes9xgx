@@ -1899,8 +1899,12 @@ static int MenuGame()
 		(MenuLargeBtnW() + MENU_TILE_GAP) / 2, 280);
 
 	GuiImageData iconMainMenu(EmuSettings.autoloadGame ? icon_exit_png : icon_home_png);
+	#ifdef HW_DOL
+	const int mainmenuX = 0; // no controller strip to make way for
+	#else
 	// on a 4:3 screen it makes way for the controller strip and its arrows
 	const int mainmenuX = platform->getVideo()->getScreenWidth() < 700 ? 16 : 0;
+	#endif
 	MenuCompactButton mainmenuBtn(EmuSettings.autoloadGame ? "Exit" : "Main Menu", &iconMainMenu, ALIGN_H::CENTRE, ALIGN_V::BOTTOM, mainmenuX, MENU_SETTINGS_BTN_Y);
 
 	GuiImageData iconClose(icon_close_png);
