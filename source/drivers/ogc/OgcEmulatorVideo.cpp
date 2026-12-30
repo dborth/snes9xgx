@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <math.h>
 #include <ogc/machine/processor.h>
 
 #include "OgcEmulatorVideo.h"
@@ -27,6 +28,64 @@
 #include "snes9x/ppu.h"
 
 extern void UpdatePlaybackRate(void);
+
+/****************************************************************************
+ * IsWideTV
+ *
+ * The Wii has a system setting for the TV's shape; a GameCube has to be told
+ ***************************************************************************/
+static bool IsWideTV()
+{
+#ifdef HW_RVL
+	return CONF_GetAspectRatio() == CONF_ASPECT_16_9;
+#else
+	return EmuSettings.tvShape == TV_SHAPE_16_9;
+#endif
+}
+
+/****************************************************************************
+ * DisplayPixelAspect
+ *
+ * How wide one horizontal drawing unit is, relative to the height of one
+ * vertical unit, as the TV shows them. VI resamples the frame buffer to
+ * viWidth samples, and those are not square: a 4:3 picture is about 704 of
+ * them on a 480-line signal (702 on a 576-line one). TVs and video adapters
+ * vary, so this is close rather than exact.
+ ***************************************************************************/
+static float DisplayPixelAspect(const GXRModeObj *mode, float unitsW, float unitsH)
+{
+	const float sampleAspect = (mode->viTVMode >> 2) == VI_PAL ? 59.0f / 54.0f : 10.0f / 11.0f;
+	const float frameLines = mode->viHeight < 300 ? mode->viHeight * 2.0f : (float)mode->viHeight;
+	const float aspect = (mode->viWidth / unitsW) * sampleAspect / (frameLines / unitsH);
+	return IsWideTV() ? aspect * 4.0f / 3.0f : aspect;
+}
+
+/****************************************************************************
+ * FitPicture
+ *
+ * Half-extents of a picture of the given shape (width / height), halfHeight
+ * units tall, made smaller if that would not fit across the frame buffer.
+ * A width within 3% of the source's own is snapped to it, which gives each
+ * source column the same number of screen samples and avoids shimmer.
+ ***************************************************************************/
+static void FitPicture(const GXRModeObj *mode, float shape, float halfHeight, int sourceWidth, int *xscale, int *yscale)
+{
+	float width = halfHeight * shape / DisplayPixelAspect(mode, mode->fbWidth, mode->efbHeight);
+	const float maxWidth = mode->fbWidth / 2.0f;
+
+	if (width > maxWidth)
+	{
+		halfHeight *= maxWidth / width;
+		width = maxWidth;
+	}
+	else if (fabsf(width - sourceWidth) <= sourceWidth * 0.03f)
+	{
+		width = sourceWidth;
+	}
+
+	*xscale = (int)(width + 0.5f);
+	*yscale = (int)(halfHeight + 0.5f);
+}
 
 /*** GX ***/
 #define TEX_WIDTH 512
@@ -530,7 +589,7 @@ void OgcEmulatorVideo::resetVideo()
 	}
 	else
 	{
-		if (EmuSettings.videoAspectRatioCorrection != VIDEO_ASPECT_RATIO_CORRECTION_NONE)
+		if (EmuSettings.videoAspectRatioCorrection != VIDEO_ASPECT_RATIO_STRETCH)
 			resetFbWidth(640, rmode);
 		else
 			resetFbWidth(512, rmode);
@@ -801,40 +860,25 @@ void OgcEmulatorVideo::presentFrame(int width, int height)
 				yscale = vheight / 2;
 			}
 
-			// Original Mode 16:9 corrections
-			if (EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_CORRECTION_16_9 || EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_CORRECTION_16_9_FIXED) {
+			// These modes have the original console's shape on a 4:3 TV
+			if (EmuSettings.videoAspectRatioCorrection != VIDEO_ASPECT_RATIO_STRETCH && IsWideTV()) {
 				xscale = (3*xscale)/4;
 			}
 		}
 		else
 		{
-			if (EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_CORRECTION_16_9) {
-				// Determine the raw height of the SNES signal
-				float base_height = (vheight == 224 || vheight == 448) ? 224.0f : 239.0f;
+			const int lines = (vheight == 224 || vheight == 448) ? 224 : 239;
 
-				// Calculate the uniform scale required to make the height fill the 480 screen
-				float scale_factor = (vmode->efbHeight / 2.0f) / base_height;
-
-				// Apply the exact same scale factor to both the width and the height
-				xscale = (256.0f * scale_factor * 15) / 16; // Mathematically perfect compensation for the 640 widescreen EFB
-				yscale = vmode->efbHeight / 2;
+			if (EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_STRETCH) {
+				xscale = 256;
+				yscale = lines;
 			}
-			else if (EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_CORRECTION_16_9_FIXED) {
-				if(vheight == 224 || vheight == 448) {
-					xscale = 224;
-					yscale = 224;
-				} else {
-					xscale = 239;
-					yscale = 239;
-				}
+			else if (EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_4_3) {
+				FitPicture(vmode, 4.0f / 3.0f, vmode->efbHeight / 2.0f, SNES_WIDTH, &xscale, &yscale);
 			}
 			else {
-				xscale = 256;
-
-				if(vheight == 224 || vheight == 448)
-					yscale = 224;
-				else
-					yscale = 239;
+				// Square pixels, two lines of the screen for each line of the game
+				FitPicture(vmode, (float)SNES_WIDTH / lines, lines, SNES_WIDTH, &xscale, &yscale);
 			}
 		}
 

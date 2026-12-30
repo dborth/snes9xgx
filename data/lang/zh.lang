@@ -679,8 +679,8 @@ msgstr "%s 将不执行任何操作"
 msgid "%s will do nothing."
 msgstr "%s 将不执行任何操作。"
 
-msgid "16:9 (Fixed Pixel Ratio)"
-msgstr "16:9（固定像素比例）"
+msgid "Pixel Perfect"
+msgstr "完美像素"
 
 msgid "2xBR"
 msgstr ""
@@ -727,8 +727,8 @@ msgstr "全部 99 个快照位置均已占用。请删除一个以腾出空间�
 msgid "Archive contains too many files."
 msgstr "压缩文件中的文件过多。"
 
-msgid "Aspect Ratio Correction"
-msgstr "宽高比例校正"
+msgid "Aspect Ratio"
+msgstr "宽高比例"
 
 msgid "Audio Interpolation"
 msgstr "音频插值"
@@ -1356,3 +1356,15 @@ msgstr "玩家 3 和 4 需要 Multitap。"
 
 msgid "Turn on"
 msgstr "开启"
+
+msgid "Stretch to Fit"
+msgstr "适当的伸缩"
+
+msgid "Square Pixels"
+msgstr "方形像素"
+
+msgid "Original"
+msgstr "原始"
+
+msgid "TV Shape"
+msgstr "电视比例"

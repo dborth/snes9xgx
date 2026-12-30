@@ -1,5 +1,5 @@
-msgid "16:9 (Fixed Pixel Ratio)"
-msgstr "16:9 (고정 픽셀 비율)"
+msgid "Pixel Perfect"
+msgstr "픽셀 퍼펙트"
 
 msgid "Additional improvements"
 msgstr "추가 개선 사항"
@@ -670,8 +670,8 @@ msgstr "SNES 고해상도 모드"
 msgid "Sprites Per-Line Limit"
 msgstr "라인당 스프라이트 제한"
 
-msgid "Aspect Ratio Correction"
-msgstr "화면비 보정"
+msgid "Aspect Ratio"
+msgstr "화면비"
 
 msgid "Bilinear Filtering"
 msgstr "선형 필터링"
@@ -1356,3 +1356,15 @@ msgstr "플레이어 3과 4는 멀티탭이 필요합니다."
 
 msgid "Turn on"
 msgstr "켜기"
+
+msgid "Stretch to Fit"
+msgstr "화면에 맞춤"
+
+msgid "Square Pixels"
+msgstr "정사각형 픽셀"
+
+msgid "Original"
+msgstr "원본"
+
+msgid "TV Shape"
+msgstr "TV 화면비"

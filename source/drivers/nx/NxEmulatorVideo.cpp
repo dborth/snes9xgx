@@ -28,10 +28,6 @@ namespace
 	const float SHIFT_UNITS_X = 640.0f;
 	const float SHIFT_UNITS_Y = 480.0f;
 
-	// "16:9" correction: picture aspect for a 240-line frame
-	const float PICTURE_ASPECT_240 = 4.0f / 3.0f;
-	const float PICTURE_LINES = 240.0f;
-
 	struct FrameFill { int width, height; };
 
 	// Expands the emulator's raw 15-bit RGB555 framebuffer (bit 15 unused) straight into the upload memory
@@ -119,7 +115,7 @@ void NxEmulatorVideo::resetVideo()
 	float w, h;
 	bool pixelExact = false;
 
-	if (EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_CORRECTION_16_9_FIXED)
+	if (EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_PIXEL_PERFECT)
 	{
 		// Largest whole scale that fits both axes (never below 1x)
 		const float scale = std::max(1.0f,
@@ -130,10 +126,11 @@ void NxEmulatorVideo::resetVideo()
 	}
 	else
 	{
-		if (EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_CORRECTION_16_9)
+		if (EmuSettings.videoAspectRatioCorrection != VIDEO_ASPECT_RATIO_STRETCH)
 		{
 			// Fit the picture inside the screen at its own aspect ratio
-			const float pictureAspect = PICTURE_ASPECT_240 * (PICTURE_LINES / baseHeight);
+			const float pictureAspect = EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_4_3
+				? 4.0f / 3.0f : (float)SNES_WIDTH / baseHeight; // otherwise square pixels
 			const float targetAspect = targetW / targetH;
 			if (targetAspect > pictureAspect)
 			{
@@ -148,7 +145,7 @@ void NxEmulatorVideo::resetVideo()
 		}
 		else
 		{
-			// No correction: the picture fills the whole screen
+			// Stretch to Fit: the picture fills the whole screen
 			w = targetW;
 			h = targetH;
 		}

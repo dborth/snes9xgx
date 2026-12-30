@@ -538,8 +538,8 @@ msgstr "%s hiçbir şey yapmayacak"
 msgid "%s will do nothing."
 msgstr "%s hiçbir şey yapmayacak."
 
-msgid "16:9 (Fixed Pixel Ratio)"
-msgstr "16:9 (Sabit Piksel Oranı)"
+msgid "Pixel Perfect"
+msgstr "Piksel Mükemmel"
 
 msgid "2xBR"
 msgstr ""
@@ -595,8 +595,8 @@ msgstr "Görseller"
 msgid "Artwork Folder"
 msgstr "Görsel Dizini"
 
-msgid "Aspect Ratio Correction"
-msgstr "En-Boy Oranı Düzeltmesi"
+msgid "Aspect Ratio"
+msgstr "En-Boy Oranı"
 
 msgid "Audio Interpolation"
 msgstr "Ses Enterpolasyonu"
@@ -1356,3 +1356,15 @@ msgstr "3. ve 4. oyuncular için Multitap gerekir."
 
 msgid "Turn on"
 msgstr "Aç"
+
+msgid "Stretch to Fit"
+msgstr "Uzat"
+
+msgid "Square Pixels"
+msgstr "Kare Pikseller"
+
+msgid "Original"
+msgstr "Orijinal"
+
+msgid "TV Shape"
+msgstr "TV Biçimi"

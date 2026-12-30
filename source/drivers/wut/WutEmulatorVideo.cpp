@@ -40,14 +40,8 @@ namespace
 	const float SHIFT_UNITS_X = 640.0f;
 	const float SHIFT_UNITS_Y = 480.0f;
 
-	// 16:9 (Fixed Pixel Ratio) is for pixel-perfect scaling: the largest whole
-	// number N such that (256 * N) x (lines * N) fits the target, drawn
-	// unfiltered-square in the middle with bars around it. Same shape as on
-	// GC/Wii (2x = 512x448 on a 480-line screen), with N growing on bigger targets.
-
-	// "16:9" correction: picture aspect for a 240-line frame
-	const float PICTURE_ASPECT_240 = 4.0f / 3.0f;
-	const float PICTURE_LINES = 240.0f;
+	// Pixel Perfect: the largest whole number N such that (256 * N) x (lines * N)
+	// fits the target, drawn in the middle with bars around it
 
 	void PixelRectToNdc(float x, float y, float w, float h, int designWidth, int designHeight, float offset[3], float scale[3])
 	{
@@ -130,7 +124,7 @@ void WutEmulatorVideo::resetVideo()
 		float w, h;
 		bool pixelExact = false;
 
-		if (EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_CORRECTION_16_9_FIXED)
+		if (EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_PIXEL_PERFECT)
 		{
 			// Largest whole scale that fits both axes (never below 1x)
 			const float scale = std::max(1.0f,
@@ -141,10 +135,11 @@ void WutEmulatorVideo::resetVideo()
 		}
 		else
 		{
-			if (EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_CORRECTION_16_9)
+			if (EmuSettings.videoAspectRatioCorrection != VIDEO_ASPECT_RATIO_STRETCH)
 			{
 				// Fit the picture inside the target at its own aspect ratio
-				const float pictureAspect = PICTURE_ASPECT_240 * (PICTURE_LINES / baseHeight);
+				const float pictureAspect = EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_4_3
+					? 4.0f / 3.0f : (float)SNES_WIDTH / baseHeight; // otherwise square pixels
 				const float targetAspect = targetW / targetH;
 
 				if (targetAspect > pictureAspect)
@@ -160,7 +155,7 @@ void WutEmulatorVideo::resetVideo()
 			}
 			else
 			{
-				// No correction: the picture fills the whole target
+				// Stretch to Fit: the picture fills the whole target
 				w = targetW;
 				h = targetH;
 			}

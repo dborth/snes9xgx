@@ -223,7 +223,8 @@ preparePrefsData ()
 	createXMLSection("Video", "Video Settings");
 
 	createXMLSetting("videoMode", "Output Mode", toStr(EmuSettings.videoMode));
-	createXMLSetting("videoAspectRatioCorrection", "Aspect Ratio Correction", toStr(EmuSettings.videoAspectRatioCorrection));
+	createXMLSetting("videoAspectRatioCorrection", "Aspect Ratio", toStr(EmuSettings.videoAspectRatioCorrection));
+	createXMLSetting("tvShape", "TV Shape", toStr(EmuSettings.tvShape));
 	createXMLSetting("videoBilinearFilter", "Bilinear Filtering", BtoStr(EmuSettings.videoBilinearFilter));
 	createXMLSetting("videoHardwareSoften", "Hardware Soften", toStr(EmuSettings.videoHardwareSoften));
 	createXMLSetting("videoScanlines", "Scanlines", BtoStr(EmuSettings.videoScanlines));
@@ -436,6 +437,17 @@ decodePrefsData ()
 
 	loadXMLSetting(&EmuSettings.videoMode, "videoMode");
 	loadXMLSetting(&EmuSettings.videoAspectRatioCorrection, "videoAspectRatioCorrection");
+	EmuSettings.tvShape = -1;
+	loadXMLSetting(&EmuSettings.tvShape, "tvShape");
+	if (EmuSettings.tvShape < 0 || EmuSettings.tvShape >= TV_SHAPE_LENGTH)
+	{
+		EmuSettings.tvShape = TV_SHAPE_4_3;
+#ifdef HW_DOL
+		// Older settings files said "widescreen TV" by turning aspect correction on
+		if (EmuSettings.videoAspectRatioCorrection != VIDEO_ASPECT_RATIO_STRETCH)
+			EmuSettings.tvShape = TV_SHAPE_16_9;
+#endif
+	}
 	loadXMLSetting(&EmuSettings.videoBilinearFilter, "videoBilinearFilter");
 	loadXMLSetting(&EmuSettings.videoHardwareSoften, "videoHardwareSoften");
 	loadXMLSetting(&EmuSettings.videoUpscalingFilter, "videoUpscalingFilter");
@@ -524,8 +536,8 @@ void FixInvalidSettings()
 		EmuSettings.controller = CTRL_PAD2;
 	if(!(EmuSettings.videoHardwareSoften >= VIDEO_HW_SOFTEN_OFF && EmuSettings.videoHardwareSoften < VIDEO_HW_SOFTEN_LENGTH))
 		EmuSettings.videoHardwareSoften = VIDEO_HW_SOFTEN_AUTO;
-	if(!(EmuSettings.videoAspectRatioCorrection >= VIDEO_ASPECT_RATIO_CORRECTION_NONE && EmuSettings.videoAspectRatioCorrection < VIDEO_ASPECT_RATIO_CORRECTION_LENGTH))
-		EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_CORRECTION_NONE;
+	if(!(EmuSettings.videoAspectRatioCorrection >= VIDEO_ASPECT_RATIO_STRETCH && EmuSettings.videoAspectRatioCorrection < VIDEO_ASPECT_RATIO_LENGTH))
+		EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_STRETCH;
 	if(!(EmuSettings.videoMode >= VIDEOMODE_AUTO && EmuSettings.videoMode < VIDEOMODE_LENGTH))
 		EmuSettings.videoMode = VIDEOMODE_AUTO;
 #if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__) || defined(__SWITCH__) || defined(__linux__)
@@ -623,6 +635,7 @@ void DefaultSettings()
 	GameProfile_UseDetected(); // follows the game that is loaded
 
 	EmuSettings.videoMode = VIDEOMODE_AUTO;
+	EmuSettings.tvShape = TV_SHAPE_4_3;
 	EmuSettings.videoBilinearFilter = false;
 	EmuSettings.videoHardwareSoften = VIDEO_HW_SOFTEN_SHARP;
 	EmuSettings.videoScanlines = false;
@@ -636,19 +649,19 @@ void DefaultSettings()
 
 #ifdef HW_RVL
 	if (CONF_GetAspectRatio() == CONF_ASPECT_16_9)
-		EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_CORRECTION_16_9;
+		EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_4_3;
 	else
-		EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_CORRECTION_NONE;
+		EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_STRETCH;
 #elif HW_DOL
-	EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_CORRECTION_NONE;
+	EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_STRETCH;
 #elif defined(__WIIU__)
 	if (GX2GetSystemTVAspectRatio() == GX2_ASPECT_RATIO_16_9)
-		EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_CORRECTION_16_9;
+		EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_4_3;
 	else
-		EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_CORRECTION_NONE;
+		EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_STRETCH;
 #elif defined(__SWITCH__) || defined(__linux__)
 	// The picture is shown on a 16:9 screen: the Switch's, and the handhelds and TVs SteamOS runs on
-	EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_CORRECTION_16_9;
+	EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_4_3;
 #endif
 
 	EmuSettings.videoZoomHor = 1.0; // horizontal zoom level

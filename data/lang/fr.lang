@@ -526,8 +526,8 @@ msgstr "%s ne fera rien"
 msgid "%s will do nothing."
 msgstr "%s ne fera rien."
 
-msgid "16:9 (Fixed Pixel Ratio)"
-msgstr "16:9 (ratio de pixels fixe)"
+msgid "Pixel Perfect"
+msgstr "Pixel parfait"
 
 msgid "2xBR"
 msgstr ""
@@ -562,8 +562,8 @@ msgstr ""
 msgid "All 99 snapshot slots are in use. Delete one to make room."
 msgstr "Les 99 emplacements de sauvegarde d'état sont utilisés. Supprimez-en un pour faire de la place."
 
-msgid "Aspect Ratio Correction"
-msgstr "Correction du format d'image"
+msgid "Aspect Ratio"
+msgstr "Format d'image"
 
 msgid "Audio Interpolation"
 msgstr "Interpolation audio"
@@ -1356,3 +1356,15 @@ msgstr "Les joueurs 3 et 4 ont besoin du Multitap."
 
 msgid "Turn on"
 msgstr "Activer"
+
+msgid "Stretch to Fit"
+msgstr "Étirer au ratio de l'écran"
+
+msgid "Square Pixels"
+msgstr "Pixels carrés"
+
+msgid "Original"
+msgstr "Original"
+
+msgid "TV Shape"
+msgstr "Format du téléviseur"

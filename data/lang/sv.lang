@@ -532,8 +532,8 @@ msgstr "%s gör ingenting"
 msgid "%s will do nothing."
 msgstr "%s gör ingenting."
 
-msgid "16:9 (Fixed Pixel Ratio)"
-msgstr "16:9 (fast pixelförhållande)"
+msgid "Pixel Perfect"
+msgstr "Pixelperfekt"
 
 msgid "2xBR"
 msgstr ""
@@ -580,8 +580,8 @@ msgstr "Alla 99 platser för ögonblicksbilder är upptagna. Radera en för att 
 msgid "Archive contains too many files."
 msgstr "Arkivet innehåller för många filer."
 
-msgid "Aspect Ratio Correction"
-msgstr "Korrigering av bildformat"
+msgid "Aspect Ratio"
+msgstr "Bildformat"
 
 msgid "Audio Interpolation"
 msgstr "Ljudinterpolering"
@@ -1356,3 +1356,15 @@ msgstr "Spelare 3 och 4 kräver Multitap."
 
 msgid "Turn on"
 msgstr "Slå på"
+
+msgid "Stretch to Fit"
+msgstr "Sträck ut bild för att matcha skärm"
+
+msgid "Square Pixels"
+msgstr "Kvadratiska pixlar"
+
+msgid "Original"
+msgstr "Original"
+
+msgid "TV Shape"
+msgstr "TV-format"

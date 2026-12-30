@@ -517,8 +517,8 @@ msgstr "%s non farà nulla"
 msgid "%s will do nothing."
 msgstr "%s non farà nulla."
 
-msgid "16:9 (Fixed Pixel Ratio)"
-msgstr "16:9 (rapporto pixel fisso)"
+msgid "Pixel Perfect"
+msgstr "Pixel perfetto"
 
 msgid "2xBR"
 msgstr ""
@@ -562,8 +562,8 @@ msgstr ""
 msgid "Artwork Folder"
 msgstr "Cartella Artwork"
 
-msgid "Aspect Ratio Correction"
-msgstr "Correzione proporzioni"
+msgid "Aspect Ratio"
+msgstr "Proporzioni"
 
 msgid "Audio Interpolation"
 msgstr "Interpolazione audio"
@@ -1356,3 +1356,15 @@ msgstr "I giocatori 3 e 4 richiedono il Multitap."
 
 msgid "Turn on"
 msgstr "Attiva"
+
+msgid "Stretch to Fit"
+msgstr "Allunga per Adattare"
+
+msgid "Square Pixels"
+msgstr "Pixel quadrati"
+
+msgid "Original"
+msgstr "Originale"
+
+msgid "TV Shape"
+msgstr "Formato TV"

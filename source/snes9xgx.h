@@ -89,10 +89,19 @@ enum {
 };
 
 enum {
-	VIDEO_ASPECT_RATIO_CORRECTION_NONE = 0,
-	VIDEO_ASPECT_RATIO_CORRECTION_16_9,
-	VIDEO_ASPECT_RATIO_CORRECTION_16_9_FIXED,
-	VIDEO_ASPECT_RATIO_CORRECTION_LENGTH
+	// Stored in the settings file, so the values must not change. The menu has its own order
+	VIDEO_ASPECT_RATIO_STRETCH = 0,
+	VIDEO_ASPECT_RATIO_4_3,
+	VIDEO_ASPECT_RATIO_PIXEL_PERFECT, // GameCube / Wii treat this as Square Pixels
+	VIDEO_ASPECT_RATIO_SQUARE,
+	VIDEO_ASPECT_RATIO_LENGTH
+};
+
+// The shape of the TV, which only a GameCube has to be told
+enum {
+	TV_SHAPE_4_3 = 0,
+	TV_SHAPE_16_9,
+	TV_SHAPE_LENGTH
 };
 
 enum {
@@ -219,6 +228,7 @@ struct SEmuSettings{
 
 	int		videoMode;
 	int		videoAspectRatioCorrection;
+	int		tvShape; // GameCube only
 	bool	videoBilinearFilter;
 	int		videoHardwareSoften;
 	bool	videoScanlines;

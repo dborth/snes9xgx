@@ -502,8 +502,8 @@ msgstr "%s doet niets"
 msgid "%s will do nothing."
 msgstr "%s doet niets."
 
-msgid "16:9 (Fixed Pixel Ratio)"
-msgstr "16:9 (vaste pixelverhouding)"
+msgid "Pixel Perfect"
+msgstr "Pixelperfect"
 
 msgid "2xBR"
 msgstr ""
@@ -559,8 +559,8 @@ msgstr "Artwork"
 msgid "Artwork Folder"
 msgstr "Artwork-map"
 
-msgid "Aspect Ratio Correction"
-msgstr "Correctie beeldverhouding"
+msgid "Aspect Ratio"
+msgstr "Beeldverhouding"
 
 msgid "Audio Interpolation"
 msgstr "Audio-interpolatie"
@@ -1356,3 +1356,15 @@ msgstr "Voor spelers 3 en 4 is de Multitap nodig."
 
 msgid "Turn on"
 msgstr "Inschakelen"
+
+msgid "Stretch to Fit"
+msgstr "Uitrekken tot passend"
+
+msgid "Square Pixels"
+msgstr "Vierkante pixels"
+
+msgid "Original"
+msgstr "Origineel"
+
+msgid "TV Shape"
+msgstr "Tv-formaat"

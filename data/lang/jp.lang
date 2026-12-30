@@ -538,8 +538,8 @@ msgstr "%sは何もしません"
 msgid "%s will do nothing."
 msgstr "%sは何もしません。"
 
-msgid "16:9 (Fixed Pixel Ratio)"
-msgstr "16:9 (ピクセル比固定)"
+msgid "Pixel Perfect"
+msgstr "ピクセルパーフェクト"
 
 msgid "2xBR"
 msgstr ""
@@ -595,8 +595,8 @@ msgstr "アートワーク"
 msgid "Artwork Folder"
 msgstr "アートワークフォルダ"
 
-msgid "Aspect Ratio Correction"
-msgstr "アスペクト比補正"
+msgid "Aspect Ratio"
+msgstr "アスペクト比"
 
 msgid "Audio Interpolation"
 msgstr "オーディオ補間"
@@ -1356,3 +1356,15 @@ msgstr "プレイヤー3と4にはマルチタップが必要です。"
 
 msgid "Turn on"
 msgstr "オンにする"
+
+msgid "Stretch to Fit"
+msgstr "適するよう伸縮"
+
+msgid "Square Pixels"
+msgstr "正方形ピクセル"
+
+msgid "Original"
+msgstr "オリジナル"
+
+msgid "TV Shape"
+msgstr "テレビの形"
