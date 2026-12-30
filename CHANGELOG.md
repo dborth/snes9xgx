@@ -6,7 +6,7 @@ All notable changes to Snes9x GX are recorded here, newest first. For the curren
 * **Aspect Ratio** replaces Aspect Ratio Correction, with choices named for what you see: **Stretch to Fit**, **4:3**, **Square Pixels** (new) and **Pixel Perfect** (Wii U, Switch and Linux)
 * GameCube / Wii: **4:3 (2x)** replaces 16:9 (Fixed Pixel Ratio), drawing 4:3 at exactly twice the console’s height. Saved settings carry over
 * **4:3** is now exactly 4:3. On Wii U, Switch and Linux the picture is about 7% narrower than the old 16:9 setting
-* GameCube / Wii: the picture’s shape now allows for how the video hardware scales it horizontally. GameCube has a new **TV Shape** setting for widescreen TVs
+* GameCube has a new **TV Shape** setting for widescreen TVs
 * Fixed uneven gaps between the bars of the controller battery icons, on TVs most of all
 * **The right controller for each game, automatically.** Loading a game plugs in the Super Scope, Justifier, SNES Mouse or Multitap it takes, when the game is in the built-in list, and the Players screen shows only the places it has. **Automatic** in the Controller menu shows the choice; picking another lasts until a game is loaded again. Choosing SNES Controllers or a mouse in both ports yourself gives a second player a place, even in a game the list has as single-player
 * With the SNES Mouse in port 2, one player now works both the mouse and the pad. Without a pointer, the left stick moves the mouse and the D-pad stays with the pad
