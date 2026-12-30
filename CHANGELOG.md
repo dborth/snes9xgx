@@ -4,6 +4,7 @@ All notable changes to Snes9x GX are recorded here, newest first. For the curren
 
 ## Unreleased
 * **Aspect Ratio** replaces Aspect Ratio Correction, with choices named for what you see: **Stretch to Fit**, **4:3**, **Square Pixels** (new) and **Pixel Perfect** (Wii U, Switch and Linux)
+* GameCube / Wii: **4:3 (2x)** replaces 16:9 (Fixed Pixel Ratio), drawing 4:3 at exactly twice the console’s height. Saved settings carry over
 * **4:3** is now exactly 4:3. On Wii U, Switch and Linux the picture is about 7% narrower than the old 16:9 setting
 * GameCube / Wii: the picture’s shape now allows for how the video hardware scales it horizontally. GameCube has a new **TV Shape** setting for widescreen TVs
 * Fixed uneven gaps between the bars of the controller battery icons, on TVs most of all

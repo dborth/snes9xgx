@@ -3517,9 +3517,6 @@ static int ShownAspectRatio()
 	// 240p only has the original picture or a stretched one
 	if (EmuSettings.videoMode == VIDEOMODE_ORIGINAL_240P)
 		return value == VIDEO_ASPECT_RATIO_STRETCH ? value : VIDEO_ASPECT_RATIO_4_3;
-	// VI resamples horizontally, so there is no pixel-perfect output
-	if (value == VIDEO_ASPECT_RATIO_PIXEL_PERFECT)
-		return VIDEO_ASPECT_RATIO_SQUARE;
 #endif
 	return value;
 }
@@ -3527,11 +3524,13 @@ static int ShownAspectRatio()
 static void StepAspectRatio(int dir)
 {
 	// The order the choices are offered in, which is not the order of their stored values
+#if defined(HW_RVL) || defined(HW_DOL)
+	static const int order[] = { VIDEO_ASPECT_RATIO_STRETCH, VIDEO_ASPECT_RATIO_4_3,
+		VIDEO_ASPECT_RATIO_4_3_2X, VIDEO_ASPECT_RATIO_SQUARE };
+	const int count = EmuSettings.videoMode == VIDEOMODE_ORIGINAL_240P ? 2 : 4;
+#else
 	static const int order[] = { VIDEO_ASPECT_RATIO_STRETCH, VIDEO_ASPECT_RATIO_4_3,
 		VIDEO_ASPECT_RATIO_SQUARE, VIDEO_ASPECT_RATIO_PIXEL_PERFECT };
-#if defined(HW_RVL) || defined(HW_DOL)
-	const int count = EmuSettings.videoMode == VIDEOMODE_ORIGINAL_240P ? 2 : 3;
-#else
 	const int count = 4;
 #endif
 
@@ -4003,7 +4002,11 @@ static int MenuSettingsVideo()
 				case VIDEO_ASPECT_RATIO_SQUARE:
 					sprintf (options.value[1], "Square Pixels"); break;
 				case VIDEO_ASPECT_RATIO_PIXEL_PERFECT:
+#if defined(HW_RVL) || defined(HW_DOL)
+					sprintf (options.value[1], "4:3 (2x)"); break;
+#else
 					sprintf (options.value[1], "Pixel Perfect"); break;
+#endif
 			}
 
 #ifdef HW_DOL

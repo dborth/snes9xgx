@@ -876,6 +876,13 @@ void OgcEmulatorVideo::presentFrame(int width, int height)
 			else if (EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_4_3) {
 				FitPicture(vmode, 4.0f / 3.0f, vmode->efbHeight / 2.0f, SNES_WIDTH, &xscale, &yscale);
 			}
+			else if (EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_4_3_2X) {
+				// 4:3 with two lines of the screen for each line of the game, bars all round.
+				// Where the width does not fit (GameCube on a 4:3 TV), the height still stays 2x
+				const float width = lines * (4.0f / 3.0f) / DisplayPixelAspect(vmode, vmode->fbWidth, vmode->efbHeight);
+				xscale = (int)(fminf(width, vmode->fbWidth / 2.0f) + 0.5f);
+				yscale = lines;
+			}
 			else {
 				// Square pixels, two lines of the screen for each line of the game
 				FitPicture(vmode, (float)SNES_WIDTH / lines, lines, SNES_WIDTH, &xscale, &yscale);

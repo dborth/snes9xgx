@@ -427,7 +427,7 @@ The **General Mappings** screen (reached from Button Mappings) also lets you con
 | Setting | Options |
 |---|---|
 | **Output Mode** *(GameCube/Wii only)* | Automatic (recommended), NTSC (480i), Progressive (480p), PAL (50Hz), PAL (60Hz), Progressive (576p), Original (240p) |
-| **Aspect Ratio** | **Stretch to Fit** fills the screen. **4:3** is the shape of a TV of the time. **Square Pixels** keeps every pixel square at full height. **Pixel Perfect** (Wii U, Switch and Linux) uses the largest whole-number scale. In Original (240p) the choices are **Original** and **Stretch to Fit** |
+| **Aspect Ratio** | **Stretch to Fit** fills the screen. **4:3** is the shape of a TV of the time. **4:3 (2x)** (GameCube and Wii) is 4:3 at exactly twice the console’s height, with bars all round. **Square Pixels** keeps every pixel square at full height. **Pixel Perfect** (Wii U, Switch and Linux) uses the largest whole-number scale. In Original (240p) the choices are **Original** and **Stretch to Fit** |
 | **TV Shape** *(GameCube only)* | 4:3 or 16:9. Tells the emulator which TV it is drawing on; the Wii, Wii U, Switch and Linux detect it |
 | **Bilinear Filtering** | On/Off — has no effect when Sharp Bilinear is selected as the Wii U, Switch or Linux upscaling filter, since that filter does its own filtering |
 | **Hardware Softening** *(GameCube/Wii only)* | Off, Auto, Sharp, Soft |

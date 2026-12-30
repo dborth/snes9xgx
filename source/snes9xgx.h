@@ -92,10 +92,14 @@ enum {
 	// Stored in the settings file, so the values must not change. The menu has its own order
 	VIDEO_ASPECT_RATIO_STRETCH = 0,
 	VIDEO_ASPECT_RATIO_4_3,
-	VIDEO_ASPECT_RATIO_PIXEL_PERFECT, // GameCube / Wii treat this as Square Pixels
+	VIDEO_ASPECT_RATIO_PIXEL_PERFECT,
 	VIDEO_ASPECT_RATIO_SQUARE,
 	VIDEO_ASPECT_RATIO_LENGTH
 };
+
+// GameCube / Wii cannot do Pixel Perfect (VI resamples horizontally), and offer 4:3 at
+// exactly 2x height in its place. It is the old "16:9 (Fixed Pixel Ratio)" value
+const int VIDEO_ASPECT_RATIO_4_3_2X = VIDEO_ASPECT_RATIO_PIXEL_PERFECT;
 
 // The shape of the TV, which only a GameCube has to be told
 enum {
