@@ -50,15 +50,15 @@ jobs:
         # ---- 1. The version must be the same everywhere it is written ----
         version=$(sed -n 's/^#define APPVERSION[[:space:]]*"\([^"]*\)".*/\1/p' "source/$repo.h")
         [ -n "$version" ] || fail "No APPVERSION in source/$repo.h"
-        grep -q "<version>$version</version>" hbc/meta.xml || fail "hbc/meta.xml is not at $version"
+        grep -q "<version>$version</version>" data/hbc/meta.xml || fail "data/hbc/meta.xml is not at $version"
         heading=$(grep -m1 '^## ' CHANGELOG.md | tr -d '\r')
         [[ $heading == "## $version - "* ]] || fail "Top of CHANGELOG.md is '$heading', expected '## $version - <date>'"
 
         # ...and so must the date (meta.xml release_date vs the changelog heading)
         cl_date=${heading#"## $version - "}
         cl_ymd=$(date -d "$cl_date" +%Y%m%d 2>/dev/null) || fail "Can't read the date in the changelog heading: '$cl_date'"
-        grep -q "<release_date>$cl_ymd</release_date>" hbc/meta.xml \
-          || fail "hbc/meta.xml release_date does not match the changelog date ($cl_ymd)"
+        grep -q "<release_date>$cl_ymd</release_date>" data/hbc/meta.xml \
+          || fail "data/hbc/meta.xml release_date does not match the changelog date ($cl_ymd)"
 
         # A version that is already released means the bump was not made (or not pushed)
         if git rev-parse -q --verify "refs/tags/$version" >/dev/null \

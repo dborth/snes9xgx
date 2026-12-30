@@ -92,7 +92,7 @@ export INCLUDE			:=	$(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) -I$(CURDIR)/$(
 
 $(BUILD):
 	@[ -d $@ ] || mkdir -p $@
-	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile.linux
+	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/make/linux.mk
 
 clean:
 	@echo clean ...

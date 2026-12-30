@@ -9,8 +9,8 @@ executables
 .cproject
 
 # the Wii U autoboot kit: CI adds these
-wiiu-autoboot/snes9xgx-wiiu.rpx
-wiiu-autoboot/meta/
-wiiu-autoboot/tools/wuhbtool
-wiiu-autoboot/*.wuhb
+tools/wiiu-autoboot/snes9xgx-wiiu.rpx
+tools/wiiu-autoboot/meta/
+tools/wiiu-autoboot/tools/wuhbtool
+tools/wiiu-autoboot/*.wuhb
 /snes9xgx-linux

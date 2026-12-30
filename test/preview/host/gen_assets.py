@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Turns data files into assembler (.incbin) and headers, as Makefile.linux's bin2o does.
+# Turns data files into assembler (.incbin) and headers, as make/linux.mk's bin2o does.
 # usage: gen_assets.py <out dir> <data dir>...
 import glob, os, re, subprocess, sys
 

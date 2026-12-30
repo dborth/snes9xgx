@@ -37,7 +37,7 @@ DATA		:=	data/images_hd data/sounds data/fonts data/lang source/drivers/nx/shade
 APP_TITLE	:=	Snes9x GX
 APP_AUTHOR	:=	dborth
 APP_VERSION	:=	$(shell grep -m1 "define APPVERSION" source/snes9xgx.h 2>/dev/null | sed 's/.*"\(.*\)".*/\1/')
-APP_ICON	:=	$(TOPDIR)/meta/icon_switch.jpg
+APP_ICON	:=	$(TOPDIR)/data/meta/icon_switch.jpg
 
 #---------------------------------------------------------------------------------
 # options for code generation
@@ -144,7 +144,7 @@ export OUTPUT	:=	$(TOPDIR)/$(EXECUTABLES)/$(TARGET)
 $(BUILD):
 	@[ -d $@ ] || mkdir -p $@
 	@[ -d $(TOPDIR)/$(EXECUTABLES) ] || mkdir -p $(TOPDIR)/$(EXECUTABLES)
-	@$(MAKE) --no-print-directory -C $(BUILD) -f $(TOPDIR)/Makefile.switch
+	@$(MAKE) --no-print-directory -C $(BUILD) -f $(TOPDIR)/make/switch.mk
 	
 #---------------------------------------------------------------------------------
 clean:

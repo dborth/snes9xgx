@@ -1,4 +1,4 @@
-<h1 align="center"><img src="doc/logo.svg" alt="Snes9x GX" width="380"></h1>
+<h1 align="center"><img src="data/svg/logo/logo.svg" alt="Snes9x GX" width="380"></h1>
 
 [github.com/dborth/snes9xgx](https://github.com/dborth/snes9xgx) — GPL licensed
 
@@ -483,7 +483,7 @@ Which saves are written and loaded for you automatically is set by the **Save Mo
 
 Set the menu language under **Settings → Menu → Language**. Supported: English, Japanese, German, French, Spanish, Italian, Dutch, Chinese (Simplified), Korean, Portuguese, Brazilian Portuguese, Catalan, Turkish, and Swedish. On Wii U and Switch the menu starts in the console's own system language; on Linux it starts in English.
 
-The built-in font only covers Latin-script languages. For **Japanese, Korean, or Chinese**, you also need to supply a matching font file yourself — this repository ships them in the [`fonts/`](https://github.com/dborth/snes9xgx/tree/master/fonts) folder:
+The built-in font only covers Latin-script languages. For **Japanese, Korean, or Chinese**, you also need to supply a matching font file yourself — this repository ships them in the [`data/fonts/extra/`](https://github.com/dborth/snes9xgx/tree/master/data/fonts/extra) folder:
 
 | Language | Font file |
 |---|---|
@@ -638,10 +638,10 @@ Follow it through to the end of the dependency steps, then:
 ```sh
 git clone https://github.com/dborth/snes9xgx.git
 cd snes9xgx
-make -f Makefile.wii -j3     # Wii      -> executables/snes9xgx-wii.dol
-make -f Makefile.gc -j3      # GameCube -> executables/snes9xgx-gc.dol
-make -f Makefile.wiiu -j3    # Wii U    -> executables/snes9xgx-wiiu.wuhb
-make -f Makefile.switch -j3  # Switch   -> executables/snes9xgx-switch.nro
+make wii -j3     # Wii      -> executables/snes9xgx-wii.dol
+make gc -j3      # GameCube -> executables/snes9xgx-gc.dol
+make wiiu -j3    # Wii U    -> executables/snes9xgx-wiiu.wuhb
+make switch -j3  # Switch   -> executables/snes9xgx-switch.nro
 ```
 
 Besides the libgui dependencies, Snes9x GX also needs `mxml`. On GameCube, Wii
@@ -667,7 +667,7 @@ If your distribution has no `libsdl3-dev` package, leave it out and build SDL3 f
 ```sh
 git clone https://github.com/dborth/snes9xgx.git
 cd snes9xgx
-make -f Makefile.linux -j3   # Linux    -> snes9xgx-linux
+make linux -j3   # Linux    -> snes9xgx-linux
 ./snes9xgx-linux
 ```
 

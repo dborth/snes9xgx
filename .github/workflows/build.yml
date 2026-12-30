@@ -110,7 +110,7 @@ jobs:
     - name: Build Wii
       if: ${{ matrix.image == 'Wii' }}
       run: |
-        make -f Makefile.wii -j3
+        make wii -j3
 
     - name: Copy Wii artifacts
       if: ${{ matrix.image == 'Wii' }}
@@ -122,7 +122,7 @@ jobs:
         touch dist/Snes9xGX-Wii/snes9xgx/roms/romsdir
         touch dist/Snes9xGX-Wii/snes9xgx/cheats/cheatsdir
         touch dist/Snes9xGX-Wii/snes9xgx/saves/savesdir
-        cp hbc/* dist/Snes9xGX-Wii/apps/snes9xgx/
+        cp data/hbc/* dist/Snes9xGX-Wii/apps/snes9xgx/
         cp executables/snes9xgx-wii.dol dist/Snes9xGX-Wii/apps/snes9xgx/boot.dol
 
     - name: Upload Wii artifacts
@@ -136,7 +136,7 @@ jobs:
     - name: Build GameCube
       if: ${{ matrix.image == 'GameCube' }}
       run: |
-        make -f Makefile.gc -j3
+        make gc -j3
 
     - name: Copy GameCube artifact
       if: ${{ matrix.image == 'GameCube' }}
@@ -155,7 +155,7 @@ jobs:
     - name: Build Wii U
       if: ${{ matrix.image == 'WiiU' }}
       run: |
-        make -f Makefile.wiiu -j3
+        make wiiu -j3
 
     - name: Copy Wii U artifact
       if: ${{ matrix.image == 'WiiU' }}
@@ -174,11 +174,11 @@ jobs:
     - name: Build Switch
       if: ${{ matrix.image == 'Switch' }}
       run: |
-        make -f Makefile.switch -j3
+        make switch -j3
 
     - name: Build Linux
       if: ${{ matrix.image == 'Linux' }}
-      run: make -f Makefile.linux -j3
+      run: make linux -j3
 
     - name: Unit tests
       if: ${{ matrix.image == 'Linux' }}
@@ -226,15 +226,15 @@ jobs:
         path: |
           dist/Snes9xGX-Switch/
 
-    # The autoboot kit: the template (wiiu-autoboot/) with the app's .rpx, the images and wuhbtool added.
+    # The autoboot kit: the template (tools/wiiu-autoboot/) with the app's .rpx, the images and wuhbtool added.
     - name: Make Wii U autoboot kit
       if: ${{ matrix.image == 'WiiU' }}
       run: |
         kit=dist/Snes9xGX-WiiU-Autoboot/Snes9xGX-WiiU-Autoboot-Kit
         mkdir -p $kit
-        cp -r wiiu-autoboot/. $kit/
+        cp -r tools/wiiu-autoboot/. $kit/
         cp executables/snes9xgx-wiiu.rpx $kit/
-        mkdir -p $kit/meta && cp meta/icon.png meta/tv_splash.png meta/drc_splash.png $kit/meta/
+        mkdir -p $kit/meta && cp data/meta/icon.png data/meta/tv_splash.png data/meta/drc_splash.png $kit/meta/
         mkdir -p $kit/tools && cp $DEVKITPRO/tools/bin/wuhbtool $kit/tools/wuhbtool
         # the kit must build as it is shipped, once it has a game (a stand-in file; nothing of it is kept)
         echo test > $kit/content/CI.sfc
