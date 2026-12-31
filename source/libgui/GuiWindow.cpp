@@ -137,6 +137,10 @@ void GuiWindow::draw()
 	if(washPending)
 		drawWash();
 
+	// over everything on the screen
+	if(!parentElement)
+		GuiTooltip::drawPending();
+
 	this->updateEffects();
 }
 

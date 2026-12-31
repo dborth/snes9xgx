@@ -136,6 +136,8 @@ class GuiTextButton : public GuiButton
 		GuiTextButton& onClick(UiCallback fn);
 		//!Called when the button becomes selected (by the pointer or the D-pad)
 		GuiTextButton& onFocus(UiCallback fn);
+		//!Gives the button a tooltip, owned by the scope
+		GuiTextButton& tooltip(const char * text);
 		//!Replaces the look (default: GuiTheme::buttonStyle())
 		GuiTextButton& style(const GuiShapeStyle& s);
 		//!Squarer corners instead of a capsule
@@ -164,6 +166,7 @@ class GuiTextButton : public GuiButton
 		GuiLabel textLit;
 		UiCallback clickCb;
 		UiCallback focusCb;
+		GuiTooltip * tip = nullptr;
 		bool wasSelected;
 		int fitMinW = 0;		//!< fitText(): 0 = not fitted
 		int fitPadX = 0;

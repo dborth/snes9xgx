@@ -67,6 +67,9 @@ class GuiButton : public GuiElement
 		//!Sets the sound to play on click
 		//!\param s Pointer to GuiSound object
 		void setSoundClick(GuiSound * s);
+		//!Sets the tooltip shown while the button is pointed at or highlighted
+		//!\param t Pointer to GuiTooltip object, or nullptr for none. The button does not own it.
+		void setTooltip(GuiTooltip * t) { tooltip = t; }
 		//!Constantly called to draw the GuiButton
 		void draw() override;
 		//!Resets the text for all contained elements
@@ -96,6 +99,7 @@ class GuiButton : public GuiElement
 		};
 		void fitToLabel();
 		int getFitRoom(int baseW);
+		GuiTooltip * tooltip = nullptr; //!< Shown while the button is SELECTED or HELD
 		bool autoFit = true;		//!< Whether to stretch to fit the label
 		int fitBaseW = -1;			//!< The designed width, noted at the first fit
 		int fitBaseFont = 0;		//!< The label's font size before any shrinking

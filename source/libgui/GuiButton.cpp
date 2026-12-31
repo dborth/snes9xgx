@@ -283,6 +283,15 @@ void GuiButton::draw()
 	if(autoFit)
 		fitToLabel();
 
+	// Undo the on-over effect once nothing has the button. Checked here, not where a pointer leaves, because the
+	// D-pad and the application can move the highlight away too.
+	if(state == STATE::DEFAULT && effectsOver && effectTarget == effectTargetOver && effectAmount == effectAmountOver)
+	{
+		effects = effectsOver;
+		effectAmount = -effectAmountOver;
+		effectTarget = 100;
+	}
+
 	if(state == STATE::SELECTED || state == STATE::HELD)
 	{
 		if(imageOver)
@@ -315,6 +324,9 @@ void GuiButton::draw()
 		}
 	}
 
+	if(tooltip)
+		tooltip->track(*this, state == STATE::SELECTED || state == STATE::HELD);
+
 	this->updateEffects();
 }
 
@@ -327,6 +339,8 @@ void GuiButton::resetText()
 		if(labelOver[i])
 			labelOver[i]->resetText();
 	}
+	if(tooltip)
+		tooltip->resetText();
 }
 
 void GuiButton::update(InputController * controller)
@@ -368,15 +382,6 @@ void GuiButton::update(InputController * controller)
 		{
 			if(state == STATE::SELECTED && (stateChan == currentChan || stateChan == -1))
 				this->resetState();
-
-			// only once nothing has it: another controller's pointer may still be on it
-			if(state != STATE::SELECTED && effectTarget == effectTargetOver && effectAmount == effectAmountOver)
-			{
-				// initiate effects (in reverse)
-				effects = effectsOver;
-				effectAmount = -effectAmountOver;
-				effectTarget = 100;
-			}
 		}
 	}
 	else if(controller->touch().pointerLost && state == STATE::SELECTED && (stateChan == currentChan || stateChan == -1))

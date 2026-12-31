@@ -345,6 +345,16 @@ GuiTextButton& GuiTextButton::onClick(UiCallback fn)
 	return *this;
 }
 
+GuiTextButton& GuiTextButton::tooltip(const char * t)
+{
+	if(tip)
+		tip->setText(t);
+	else
+		tip = &ui.own<GuiTooltip>(t);
+	setTooltip(tip);
+	return *this;
+}
+
 GuiTextButton& GuiTextButton::onFocus(UiCallback fn)
 {
 	focusCb = fn;

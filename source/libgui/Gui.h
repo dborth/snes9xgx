@@ -58,6 +58,7 @@ enum class SCROLL {
 #include "GuiShape.h"
 #include "GuiLayout.h"
 #include "GuiGlyph.h"
+#include "GuiTooltip.h"
 #include "GuiButton.h"
 #include "GuiScrollTouch.h"
 #include "GuiUi.h"

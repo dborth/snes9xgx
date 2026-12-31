@@ -25,6 +25,7 @@ All notable changes to Snes9x GX are recorded here, newest first. For the curren
 * GameCube: the picture is now as wide on screen as on the Wii, with narrower borders at the sides
 * GameCube / Wii: **Output Mode** now applies only to the game. The menu always uses the console’s preferred video mode
 * GameCube: **TV Shape** also applies to the menu, and is in **Settings - Menu** as well as the game’s video settings
+* Fixed a button staying enlarged when the D-pad moved the highlight off it after a pointer had been over it
 
 ## 5.1.0 - December 24, 2026
 * **Nintendo Switch.** A native build for Switch, run from the Homebrew Menu, with the menus, sound, picture, storage (SD, USB, SMB) and touch screen working, plus the **ScaleFX** and **Sharp Bilinear** upscalers and scanlines. Pro Controller, Joy-Con pairs, handheld mode and a single sideways Joy-Con each have their own button mappings. Controller battery levels show in the menu's controller status bar. A USB mouse moves the pointer in the menus and aims the Super Scope, Justifier and SNES Mouse. See [README.md](https://github.com/dborth/snes9xgx#switch).
