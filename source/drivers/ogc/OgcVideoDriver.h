@@ -40,6 +40,9 @@ class OgcVideoDriver : public VideoDriver
 
 		GXRModeObj* getVideoMode() const { return videoMode; };
 		GXRModeObj* findVideoMode();
+		GXRModeObj* findMenuMode();
+		void setTiming(const GXRModeObj * mode);
+		void fitToTv(GXRModeObj * mode);
 		void setupVideoMode(GXRModeObj* mode);
 		void waitForBufferReady();
 		void presentBuffer();

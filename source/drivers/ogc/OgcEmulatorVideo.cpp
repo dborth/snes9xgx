@@ -271,6 +271,12 @@ static GXRModeObj *tvmodes[4] = {
 	&TV_224p, &TV_448i,			/* SNES NTSC video modes */
 };
 
+// Lines that fill the screen
+static float ScreenLines(const GXRModeObj *mode)
+{
+	return (mode->viTVMode >> 2) == VI_PAL ? 576.0f : 480.0f;
+}
+
 /****************************************************************************
  * configureOriginalModeTables
  *
@@ -765,6 +771,7 @@ void OgcEmulatorVideo::init(VideoDriver* driver)
 void OgcEmulatorVideo::forceVideoUpdate()
 {
 	CheckVideo = 2;
+	videoDriver->findVideoMode(); // setFrameTimerMethod() needs the game's refresh rate
 	prevRenderedFrameCount = IPPU.RenderedFramesCount;
 }
 
@@ -876,11 +883,13 @@ void OgcEmulatorVideo::presentFrame(int width, int height)
 
 		DCFlushRange (square, 32); // update memory BEFORE the GPU accesses it!
 
-		GXRModeObj *menu_vmode = videoDriver->findVideoMode();
+		GXRModeObj *menu_vmode = videoDriver->findMenuMode();
 
 		// 1. Compensate for progressive/interlaced physical line density
 		float viHeightAdjusted = (vmode->viHeight < 300) ? (vmode->viHeight * 2.0f) : (float)vmode->viHeight;
 		float menuViHeightAdjusted = (menu_vmode->viHeight < 300) ? (menu_vmode->viHeight * 2.0f) : (float)menu_vmode->viHeight;
+		// PAL has more lines to the screen than NTSC: count the game's in the menu's terms
+		viHeightAdjusted *= ScreenLines(menu_vmode) / ScreenLines(vmode);
 
 		// 2. Calculate physical fraction of the TV screen the hardware is utilizing
 		float physical_width_ratio = (float)vmode->viWidth / (float)menu_vmode->viWidth;

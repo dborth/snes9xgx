@@ -216,9 +216,9 @@ int main(int, char *[])
 		SetControllers();
 
 		platform->getVideo()->setFrameTimer(0);
-		setFrameTimerMethod(); // set frametimer method every time a ROM is loaded
 
 		platform->getVideo()->getEmulatorVideo()->forceVideoUpdate();
+		setFrameTimerMethod(); // set frametimer method every time a ROM is loaded
 #if defined(HW_RVL) || defined(HW_DOL)
 		SelectFilterMethod(EmuSettings.videoUpscalingFilter); // Initialize / Re-evaluate active filter
 #endif

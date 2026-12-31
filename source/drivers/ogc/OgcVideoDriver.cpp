@@ -133,9 +133,10 @@ void OgcVideoDriver::consumeFrameTick()
 void OgcVideoDriver::setupVideoMode(GXRModeObj * mode)
 {
 	static u32 last_fbWidth = 0;
+	static u32 last_viWidth = 0;
 
 	// Force a video reset and XFB clear if the width was dynamically mutated
-	if(videoMode == mode && last_fbWidth == mode->fbWidth)
+	if(videoMode == mode && last_fbWidth == mode->fbWidth && last_viWidth == mode->viWidth)
 		return;
 
 	// Detect if we are transitioning between Progressive and Interlaced
@@ -149,6 +150,7 @@ void OgcVideoDriver::setupVideoMode(GXRModeObj * mode)
 	}
 
 	last_fbWidth = mode->fbWidth;
+	last_viWidth = mode->viWidth;
 
 	VIDEO_SetPostRetraceCallback (nullptr);
 	copynow = GX_FALSE;
@@ -218,44 +220,44 @@ GXRModeObj* OgcVideoDriver::findVideoMode()
 			break;
 	}
 
-	// detect broadcast standard, for playback rate / vsync purposes
-	if ((mode->viTVMode >> 2) == VI_PAL)
-		vmode_60hz = false;
-	else
-		vmode_60hz = true;
+	setTiming(mode);
+	fitToTv(mode);
+	return mode;
+}
 
-	// check for progressive scan
-	if ((mode->viTVMode & 3) == VI_PROGRESSIVE)
-		progressive = true;
-	else
-		progressive = false;
+/****************************************************************************
+ * setTiming / fitToTv
+ *
+ * The refresh rate follows the mode in use. A wide picture stretched by the
+ * TV can use more of the line
+ ***************************************************************************/
+void OgcVideoDriver::setTiming(const GXRModeObj * mode)
+{
+	vmode_60hz = (mode->viTVMode >> 2) != VI_PAL;
+	progressive = (mode->viTVMode & 3) == VI_PROGRESSIVE;
+}
 
-	// A wide picture stretched by the TV can use more of the line
-	#ifdef HW_RVL
-	if (CONF_GetAspectRatio() == CONF_ASPECT_16_9) {
-		WiiPlatform * wiiPlatform = static_cast<WiiPlatform*>(platform);
-		if(wiiPlatform->isWiiU())
-			mode->viWidth = 720;
-		else
-			mode->viWidth = 678;
-	}
-	else {
+void OgcVideoDriver::fitToTv(GXRModeObj * mode)
+{
+#ifdef HW_RVL
+	if (CONF_GetAspectRatio() == CONF_ASPECT_16_9)
+		mode->viWidth = static_cast<WiiPlatform*>(platform)->isWiiU() ? 720 : 678;
+	else
 		mode->viWidth = 672;
-	}
-	#else
+#else
 	mode->viWidth = EmuSettings.tvShape == TV_SHAPE_16_9 ? 678 : 672;
-	#endif
+#endif
 
-	if (vmode_60hz)
-	{
-		mode->viXOrigin = (VI_MAX_WIDTH_NTSC - mode->viWidth) / 2;
-		mode->viYOrigin = (VI_MAX_HEIGHT_NTSC - mode->viHeight) / 2;
-	}
-	else
-	{
-		mode->viXOrigin = (VI_MAX_WIDTH_PAL - mode->viWidth) / 2;
-		mode->viYOrigin = (VI_MAX_HEIGHT_PAL - mode->viHeight) / 2;
-	}
+	const bool pal = (mode->viTVMode >> 2) == VI_PAL;
+	mode->viXOrigin = ((pal ? VI_MAX_WIDTH_PAL : VI_MAX_WIDTH_NTSC) - mode->viWidth) / 2;
+	mode->viYOrigin = ((pal ? VI_MAX_HEIGHT_PAL : VI_MAX_HEIGHT_NTSC) - mode->viHeight) / 2;
+}
+
+//! The menu's mode: the console's own, whatever Output Mode the game uses
+GXRModeObj* OgcVideoDriver::findMenuMode()
+{
+	GXRModeObj * mode = VIDEO_GetPreferredMode(NULL);
+	fitToTv(mode);
 	return mode;
 }
 
@@ -264,7 +266,14 @@ void OgcVideoDriver::startMenuVideo()
 	Mtx44 p;
 	f32 yscale;
 	u32 xfbHeight;
-	GXRModeObj * rmode = findVideoMode();
+	GXRModeObj * rmode = findMenuMode();
+	setTiming(rmode);
+
+#ifdef HW_DOL
+	// TV Shape can change while we run
+	tvAspect = EmuSettings.tvShape == TV_SHAPE_16_9 ? 16.0f / 9.0f : 4.0f / 3.0f;
+	screenWidth = ViewTransform::CanvasWidth(screenHeight, tvAspect);
+#endif
 
 	// The emulator narrows the frame buffer of this same mode to suit the game picture
 	// (OgcEmulatorVideo::resetFbWidth), so the menu has to ask for its full width back
@@ -390,7 +399,8 @@ void OgcVideoDriver::init(int canvasHeight, DisplayAspect aspect)
 	xfb[0] = (u32 *) MEM_K0_TO_K1 (xfb[0]);
 	xfb[1] = (u32 *) MEM_K0_TO_K1 (xfb[1]);
 
-	GXRModeObj *rmode = findVideoMode();
+	GXRModeObj *rmode = findMenuMode();
+	setTiming(rmode);
 
 #ifdef HW_RVL
 if (CONF_GetAspectRatio() == CONF_ASPECT_16_9 && (*(u32*)(0xCD8005A0) >> 16) == 0xCAFE) // Wii U

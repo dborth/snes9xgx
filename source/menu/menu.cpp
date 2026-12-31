@@ -4320,6 +4320,9 @@ static int MenuSettings()
 				ApplySettings();
 				SetStickPointerEnabled(EmuSettings.stickPointer);
 				RunWithGuiUpdates(AutoDetectDevicesTask);
+				#ifdef HW_DOL
+				selection = MENU_SETTINGS; // built again, in case TV Shape changed
+				#endif
 			}
 		}
 		else if(creditsBtn.getState() == STATE::CLICKED)
@@ -4624,6 +4627,11 @@ static int MenuSettingsMenu()
 	sprintf(options.name[i++], "Preview Image");
 	sprintf(options.name[i++], "Game List View");
 	sprintf(options.name[i++], "Left Stick Pointer");
+#ifdef HW_DOL
+	sprintf(options.name[i++], "TV Shape");
+#else
+	options.name[i++][0] = 0; // TV Shape is GameCube only
+#endif
 	options.length = i;
 
 	for(i=0; i < options.length; i++)
@@ -4659,6 +4667,11 @@ static int MenuSettingsMenu()
 
 		switch (ret)
 		{
+#ifdef HW_DOL
+			case 9:
+				StepSetting(EmuSettings.tvShape, dir, TV_SHAPE_LENGTH);
+				break;
+#endif
 			case 0:
 				#ifdef HW_RVL
 				StepSetting(EmuSettings.exitAction, dir, EXITACTION_WII_LENGTH);
@@ -4787,6 +4800,10 @@ static int MenuSettingsMenu()
 			}
 			
 			sprintf (options.value[8], "%s", EmuSettings.stickPointer ? "On" : "Off");
+
+#ifdef HW_DOL
+			sprintf (options.value[9], "%s", EmuSettings.tvShape == TV_SHAPE_16_9 ? "16:9" : "4:3");
+#endif
 
 			optionBrowser.triggerUpdate();
 		}
@@ -5106,6 +5123,67 @@ static void * CreateBlurredGameTexture() {
 	return texture;
 }
 
+#ifdef HW_DOL
+/****************************************************************************
+ * FitMenuToTv
+ *
+ * TV Shape was changed (or has just been loaded): the canvas is a different
+ * width, so the text and the menu are built again to suit it
+ ***************************************************************************/
+static void FitMenuToTv(std::unique_ptr<Menu> & menuInstance)
+{
+	static int fontWidth = 640; // the font is first made before the settings are read
+
+	const bool wide = EmuSettings.tvShape == TV_SHAPE_16_9;
+	if(wide != (platform->getVideo()->getScreenWidth() > 640))
+		platform->getVideo()->startMenuVideo();
+
+	const int width = platform->getVideo()->getScreenWidth();
+	const int oldWidth = menuInstance->mainWindow.getWidth();
+
+	if(width == oldWidth && width == fontWidth)
+		return;
+
+	// the game menu's pages have the logo at the bottom
+	const bool logoAtBottom = menuInstance->btnLogo.getTop() > platform->getVideo()->getScreenHeight() / 2;
+
+	menuInstance->mainWindow.remove(gameScreenImg);
+	menu = nullptr;
+	menuInstance.reset();
+	GuiMeshCache::flush();
+	delete gameScreenImg;
+	gameScreenImg = nullptr;
+
+	delete fontSystem;
+	fontSystem = new GuiTextRenderer(font_ttf, font_ttf_size, platform->getVideo()->getGlyphRenderer(),
+		platform->getVideo()->getTextScaleX(), platform->getVideo()->getTextScaleY());
+	fontWidth = width;
+
+	if(gameScreenTexture != nullptr)
+	{
+		// the screenshot stays where the game's picture was on the TV
+		gameScreenPng.scaleX *= (float)width / oldWidth;
+		gameScreenPng.xoffset *= (float)width / oldWidth;
+		platform->getVideo()->getImageRenderer()->destroyTexture(gameScreenTexture);
+		gameScreenTexture = CreateBlurredGameTexture();
+		if(gameScreenTexture != nullptr)
+			gameScreenImg = new GuiImage((uint8_t *)gameScreenTexture, width, platform->getVideo()->getScreenHeight());
+	}
+
+	if(gameScreenImg == nullptr)
+		gameScreenImg = new MenuBackgroundShape();
+
+	menuInstance = std::make_unique<Menu>();
+	menu = menuInstance.get();
+
+	if(logoAtBottom)
+	{
+		menu->btnLogo.setAlignment(ALIGN_H::RIGHT, ALIGN_V::BOTTOM);
+		menu->btnLogo.setPosition(-MENU_LOGO_RIGHT, menu->gameLogoOffsetY());
+	}
+}
+#endif
+
 /****************************************************************************
  * MainMenu
  ***************************************************************************/
@@ -5192,6 +5270,10 @@ void MainMenu (int selection)
 		#endif
 	}
 
+	#ifdef HW_DOL
+	FitMenuToTv(menuInstance);
+	#endif
+
 	if(currentMenu == MENU_GAMESELECTION)
 		bgMusic->play();
 
@@ -5254,6 +5336,10 @@ void MainMenu (int selection)
 
 		if(guiExiting)
 			break;
+
+		#ifdef HW_DOL
+		FitMenuToTv(menuInstance);
+		#endif
 	}
 
 	CancelAction();
