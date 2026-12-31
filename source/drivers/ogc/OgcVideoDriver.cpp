@@ -230,6 +230,7 @@ GXRModeObj* OgcVideoDriver::findVideoMode()
 	else
 		progressive = false;
 
+	// A wide picture stretched by the TV can use more of the line
 	#ifdef HW_RVL
 	if (CONF_GetAspectRatio() == CONF_ASPECT_16_9) {
 		WiiPlatform * wiiPlatform = static_cast<WiiPlatform*>(platform);
@@ -241,6 +242,9 @@ GXRModeObj* OgcVideoDriver::findVideoMode()
 	else {
 		mode->viWidth = 672;
 	}
+	#else
+	mode->viWidth = EmuSettings.tvShape == TV_SHAPE_16_9 ? 678 : 672;
+	#endif
 
 	if (vmode_60hz)
 	{
@@ -252,7 +256,6 @@ GXRModeObj* OgcVideoDriver::findVideoMode()
 		mode->viXOrigin = (VI_MAX_WIDTH_PAL - mode->viWidth) / 2;
 		mode->viYOrigin = (VI_MAX_HEIGHT_PAL - mode->viHeight) / 2;
 	}
-	#endif
 	return mode;
 }
 
