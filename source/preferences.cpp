@@ -8,6 +8,7 @@
  * Preferences save/load to XML file
  ***************************************************************************/
 
+#include <algorithm>
 #include <stdio.h>
 #include <string.h>
 #include <dirent.h>
@@ -363,7 +364,14 @@ static void loadXMLControllers()
 		{
 			if(!ctrlMapName(name, sizeof(name), description, sizeof(description), kind, hw))
 				continue;
+
+			uint32_t defaults[MAXJP];
+			memcpy(defaults, btnmap[kind.ctrl][hw], sizeof(defaults));
 			loadXMLController(btnmap[kind.ctrl][hw], name);
+
+			// A gun or mouse with no buttons at all was saved before that controller had any defaults: keep them
+			if(kind.ctrl != CTRL_PAD && std::all_of(btnmap[kind.ctrl][hw], btnmap[kind.ctrl][hw] + MAXJP, [](uint32_t b){ return b == 0; }))
+				memcpy(btnmap[kind.ctrl][hw], defaults, sizeof(defaults));
 		}
 	}
 }

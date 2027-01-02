@@ -3,6 +3,8 @@
 All notable changes to Snes9x GX are recorded here, newest first. For the current features and setup instructions, see [README.md](README.md).
 
 ## Unreleased
+* **Light guns and the SNES Mouse can be mapped on any controller.** Button Mappings offered only the Wiimote and GameCube controller for the Super Scope, Justifier and Mouse; it now offers every controller the pad does, including the Wii U GamePad and Pro Controller
+* Fixed **Reset** on a light gun or Mouse also resetting every other controller’s buttons for it
 * **Aspect Ratio** replaces Aspect Ratio Correction, with choices named for what you see: **Stretch to Fit**, **4:3**, **Square Pixels** (new) and **Pixel Perfect** (Wii U, Switch and Linux)
 * GameCube / Wii: **4:3 (2x)** replaces 16:9 (Fixed Pixel Ratio), drawing 4:3 at exactly twice the console’s height. Saved settings carry over
 * **4:3** is now exactly 4:3. On Wii U, Switch and Linux the picture is about 7% narrower than the old 16:9 setting

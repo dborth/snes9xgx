@@ -49,15 +49,14 @@ bool Contains(const std::vector<int>& v, int x)
 	return std::find(v.begin(), v.end(), x) != v.end();
 }
 
-// The hardware that can be mapped for an emulated device: as the old hardware screen offered it. The pad
-// can be any controller (a USB or GamePad one only while it is connected); the other devices point, so
-// only the GameCube pad and the Wiimote.
-std::vector<int> HardwareList(int ctrl)
+// The hardware that can be mapped, whatever is being emulated: a light gun or mouse is aimed with a Wiimote's pointer,
+// the GamePad's touch screen or a stick, and its buttons can be on any controller. A GamePad or USB one is listed only
+// while it is connected; on GameCube there is only the GameCube pad.
+std::vector<int> HardwareList()
 {
-	(void)ctrl;	// only the pad has more than the GameCube pad and Wiimote (and on GameCube, only the GameCube pad)
 	std::vector<int> v;
 #ifdef __SWITCH__
-	// Only the Switch's own controllers (a mouse needs none)
+	// Only the Switch's own controllers
 	v.push_back(INPUT_HW_SWITCH_PRO);
 	v.push_back(INPUT_HW_SWITCH_JOYCONS);
 	v.push_back(INPUT_HW_SWITCH_JOYCON_L);
@@ -74,17 +73,14 @@ std::vector<int> HardwareList(int ctrl)
 #endif
 #ifndef HW_DOL
 	v.push_back(INPUT_HW_WIIMOTE);
-	if(ctrl == CTRL_PAD)
-	{
-		v.push_back(INPUT_HW_NUNCHUK);
-		v.push_back(INPUT_HW_CLASSIC);
-		v.push_back(INPUT_HW_WUPC);
-		const InputPadData * pad = PadData();
-		static const int optional[] = { INPUT_HW_DRC, INPUT_HW_DS4, INPUT_HW_XBOX360, INPUT_HW_GENERIC_USB };
-		for(size_t i = 0; i < sizeof(optional) / sizeof(optional[0]); i++)
-			if(pad && pad->hw_connected[optional[i]])
-				v.push_back(optional[i]);
-	}
+	v.push_back(INPUT_HW_NUNCHUK);
+	v.push_back(INPUT_HW_CLASSIC);
+	v.push_back(INPUT_HW_WUPC);
+	const InputPadData * pad = PadData();
+	static const int optional[] = { INPUT_HW_DRC, INPUT_HW_DS4, INPUT_HW_XBOX360, INPUT_HW_GENERIC_USB };
+	for(size_t i = 0; i < sizeof(optional) / sizeof(optional[0]); i++)
+		if(pad && pad->hw_connected[optional[i]])
+			v.push_back(optional[i]);
 #endif
 	return v;
 }
@@ -151,7 +147,7 @@ int DefaultHardware(const std::vector<int>& list)
 		const int hw = ControllerOrder::InUse(*pad);
 		if(Contains(list, hw))
 			return hw;
-		// not one this device can use (a USB or Classic controller pointing the Super Scope): the Wiimote it rides on
+		// not one that can be mapped: the Wiimote it rides on
 		if(Contains(list, INPUT_HW_WIIMOTE) && pad->hw_connected[INPUT_HW_WIIMOTE])
 			return INPUT_HW_WIIMOTE;
 	}
@@ -160,7 +156,7 @@ int DefaultHardware(const std::vector<int>& list)
 
 void ResolveHardware()
 {
-	const std::vector<int> list = HardwareList(mapSnesCtrl);
+	const std::vector<int> list = HardwareList();
 	if(mapHardware < 0 || !Contains(list, mapHardware))
 		mapHardware = DefaultHardware(list);
 }
@@ -584,7 +580,7 @@ int MappingScreen()
 						chosen = MenuPopover_Pick(Tr("Which device is being emulated?"), EmulatingItems(), anchor);
 					else
 					{
-						list = HardwareList(mapSnesCtrl);
+						list = HardwareList();
 						chosen = MenuPopover_Pick(Tr("Which controller is being mapped?"), HardwareItems(list), anchor);
 					}
 				}

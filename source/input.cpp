@@ -55,6 +55,17 @@ uint32_t btnmap[CTRL_BTN_MAPPINGS][INPUT_HW_MAX][MAXJP]; // button mapping
 void ResetControls(int consoleCtrl, int wiiCtrl)
 {
 	int i;
+
+	// The guns and mouse set every controller's defaults together: for one controller, set them all and keep its own
+	if(consoleCtrl != -1 && consoleCtrl != CTRL_PAD && wiiCtrl != -1)
+	{
+		uint32_t current[INPUT_HW_MAX][MAXJP];
+		memcpy(current, btnmap[consoleCtrl], sizeof(current));
+		ResetControls(consoleCtrl);
+		memcpy(current[wiiCtrl], btnmap[consoleCtrl][wiiCtrl], sizeof(current[wiiCtrl]));
+		memcpy(btnmap[consoleCtrl], current, sizeof(current));
+		return;
+	}
 	/*** Gamecube controller Padmap ***/
 	if(consoleCtrl == -1 || (consoleCtrl == CTRL_PAD && wiiCtrl == INPUT_HW_GAMECUBE))
 	{
@@ -330,6 +341,13 @@ void ResetControls(int consoleCtrl, int wiiCtrl)
 		btnmap[CTRL_SCOPE][INPUT_HW_WIIMOTE][i++] = INPUT_BTN_DOWN;
 		btnmap[CTRL_SCOPE][INPUT_HW_WIIMOTE][i++] = INPUT_BTN_PLUS;
 		i=0;
+		btnmap[CTRL_SCOPE][INPUT_HW_NUNCHUK][i++] = INPUT_BTN_B;
+		btnmap[CTRL_SCOPE][INPUT_HW_NUNCHUK][i++] = INPUT_BTN_A;
+		btnmap[CTRL_SCOPE][INPUT_HW_NUNCHUK][i++] = INPUT_BTN_MINUS;
+		btnmap[CTRL_SCOPE][INPUT_HW_NUNCHUK][i++] = INPUT_BTN_UP;
+		btnmap[CTRL_SCOPE][INPUT_HW_NUNCHUK][i++] = INPUT_BTN_DOWN;
+		btnmap[CTRL_SCOPE][INPUT_HW_NUNCHUK][i++] = INPUT_BTN_PLUS;
+		i=0;
 		btnmap[CTRL_SCOPE][INPUT_HW_CLASSIC][i++] = INPUT_BTN_B;
 		btnmap[CTRL_SCOPE][INPUT_HW_CLASSIC][i++] = INPUT_BTN_A;
 		btnmap[CTRL_SCOPE][INPUT_HW_CLASSIC][i++] = INPUT_BTN_MINUS;
@@ -430,6 +448,8 @@ void ResetControls(int consoleCtrl, int wiiCtrl)
         btnmap[CTRL_MOUSE][INPUT_HW_GAMECUBE][1] = INPUT_BTN_B;
         btnmap[CTRL_MOUSE][INPUT_HW_WIIMOTE][0] = INPUT_BTN_A;
         btnmap[CTRL_MOUSE][INPUT_HW_WIIMOTE][1] = INPUT_BTN_B;
+        btnmap[CTRL_MOUSE][INPUT_HW_NUNCHUK][0] = INPUT_BTN_A;
+        btnmap[CTRL_MOUSE][INPUT_HW_NUNCHUK][1] = INPUT_BTN_B;
         btnmap[CTRL_MOUSE][INPUT_HW_CLASSIC][0] = INPUT_BTN_A;
         btnmap[CTRL_MOUSE][INPUT_HW_CLASSIC][1] = INPUT_BTN_B;
         btnmap[CTRL_MOUSE][INPUT_HW_WUPC][0] = INPUT_BTN_A;
@@ -465,6 +485,9 @@ void ResetControls(int consoleCtrl, int wiiCtrl)
         btnmap[CTRL_JUST][INPUT_HW_WIIMOTE][0] = INPUT_BTN_B;
         btnmap[CTRL_JUST][INPUT_HW_WIIMOTE][1] = INPUT_BTN_A;
         btnmap[CTRL_JUST][INPUT_HW_WIIMOTE][2] = INPUT_BTN_PLUS;
+        btnmap[CTRL_JUST][INPUT_HW_NUNCHUK][0] = INPUT_BTN_B;
+        btnmap[CTRL_JUST][INPUT_HW_NUNCHUK][1] = INPUT_BTN_A;
+        btnmap[CTRL_JUST][INPUT_HW_NUNCHUK][2] = INPUT_BTN_PLUS;
         btnmap[CTRL_JUST][INPUT_HW_CLASSIC][0] = INPUT_BTN_B;
         btnmap[CTRL_JUST][INPUT_HW_CLASSIC][1] = INPUT_BTN_A;
         btnmap[CTRL_JUST][INPUT_HW_CLASSIC][2] = INPUT_BTN_PLUS;
