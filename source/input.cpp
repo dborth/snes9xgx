@@ -671,8 +671,12 @@ static void decodepad (int emuChan, int places)
 	{
 		for (int c = 0; c < PlayerSeats::COUNT; c++)
 			for (uint32_t hw = 0; source[c] && hw < INPUT_HW_MAX; hw++)
-				if ((source[c] & (1u << hw)) && (controller[c]->getPadData().hw_buttons_h[hw] & btnmap[type][hw][button]))
+			{
+				if (!(source[c] & (1u << hw))) continue;
+				if (hw == INPUT_HW_WIIMOTE && (source[c] & (1u << INPUT_HW_NUNCHUK))) continue;
+				if (MappingProfileButtons(controller[c]->getPadData().hw_buttons_h, hw) & btnmap[type][hw][button])
 					return true;
+			}
 		return false;
 	};
 

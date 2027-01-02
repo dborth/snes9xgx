@@ -34,4 +34,12 @@ typedef struct _ctrlr_map {
 
 extern CtrlrMap ctrlr_def[INPUT_HW_MAX];
 
+//!The buttons the mapping for `hw` reads, from one channel's per-profile buttons (held or pressed). A Nunchuk
+//!only has C and Z of its own: its mapping is for the pair, so it reads the Wiimote's buttons too. In a game the
+//!Wiimote's own mapping stands aside while a Nunchuk is plugged into it.
+inline uint32_t MappingProfileButtons(const uint32_t (&buttons)[INPUT_HW_MAX], int hw)
+{
+	return hw == INPUT_HW_NUNCHUK ? (buttons[INPUT_HW_NUNCHUK] | buttons[INPUT_HW_WIIMOTE]) : buttons[hw];
+}
+
 #endif

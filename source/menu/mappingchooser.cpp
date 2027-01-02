@@ -84,12 +84,12 @@ void ChooserView::poll()
 	if(done || !listening() || !controller[0])
 		return;
 	const InputPadData& pad = controller[0]->getPadData();
-	uint32_t pressed = pad.hw_buttons_d[hardware];
+	uint32_t pressed = MappingProfileButtons(pad.hw_buttons_d, hardware);
 
 	// the A (or click) that chose to listen is still down: wait for it to be let go of, or it would be the answer
 	if(!ready)
 	{
-		if(pad.hw_buttons_h[hardware] == 0)
+		if(MappingProfileButtons(pad.hw_buttons_h, hardware) == 0)
 			ready = true;
 		return;
 	}

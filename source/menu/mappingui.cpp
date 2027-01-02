@@ -366,7 +366,7 @@ MappingView::MappingView(int ctrl, int hw) :
 		// a single Joy-Con's stick lights when pushed, being its D-pad
 		if(id == INPUT_THUMB_L && (hw == INPUT_HW_SWITCH_JOYCON_L || hw == INPUT_HW_SWITCH_JOYCON_R))
 			mask |= INPUT_BTN_UP | INPUT_BTN_DOWN | INPUT_BTN_LEFT | INPUT_BTN_RIGHT;
-		return (pad->hw_buttons_h[hw] & mask) != 0;
+		return (MappingProfileButtons(pad->hw_buttons_h, hw) & mask) != 0;
 	});
 
 	const auto column = [this, kSideW](const std::vector<MapGroup>& groups, bool onLeft) -> GuiLayout& {
